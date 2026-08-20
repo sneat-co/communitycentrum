@@ -10,6 +10,7 @@ import { createSitemapConfig } from "@sneat/astro/scripts/sitemap.mjs";
 // host (e.g. a preview environment); otherwise the committed default is used.
 const SITE_URL = process.env.PUBLIC_SITE_URL || "https://noticeboard.cc";
 
+
 // https://astro.build/config
 export default defineConfig({
   site: SITE_URL,
@@ -24,6 +25,11 @@ export default defineConfig({
         site: SITE_URL,
         locales: ["en", "pl", "fr", "de"],
         defaultLocale: "en",
+        // The per-segment SEO pages exist in English only — "village hall" and
+        // "church hall" are English institutions, so there are no siblings to
+        // advertise. Must stay in step with `localeIndependent` on the page
+        // itself; a page whose head and sitemap disagree is its own error.
+        localeIndependent: [/-booking-system\/?$/],
       }),
     ),
   ],

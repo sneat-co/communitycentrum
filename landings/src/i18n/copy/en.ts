@@ -211,6 +211,9 @@ export const en: Copy = {
     product: [
       { label: 'How it works', href: '#how-it-works' },
       { label: 'Rooms', href: '#rooms' },
+      { label: 'For village halls', href: '/village-hall-booking-system' },
+      { label: 'For community centres', href: '/community-centre-booking-system' },
+      { label: 'For church halls', href: '/church-hall-booking-system' },
       { label: 'Features', href: '#features' },
       { label: 'Pricing', href: '#pricing' },
       { label: 'Sign in', href: '/app/login' },
