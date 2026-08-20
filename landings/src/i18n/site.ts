@@ -25,8 +25,12 @@ export const siteMeta: SiteMeta = {
   // GoogleAnalytics from BaseLayout.
   gaMeasurementId: null,
   favicon: '/favicon.svg',
-  // Global app routes that must NOT be localised (Angular SPA under /app/).
-  appRoutes: ['/app'],
+  // App routes that must NOT be localised (Angular SPA under /app/).
+  // NOTE: makeHrefResolver matches these by EXACT string (Array.includes), not
+  // by prefix — so every app href used in a resolved link (Header CTA + Footer
+  // "Sign in") must be listed verbatim. '/app' alone does NOT cover '/app/login'
+  // (that produced /en/app/login). List each one used.
+  appRoutes: ['/app', '/app/', '/app/login'],
 };
 
 export function getChrome(locale: LangCode): SiteChrome {
