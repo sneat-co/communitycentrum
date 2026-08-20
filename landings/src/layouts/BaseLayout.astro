@@ -31,9 +31,22 @@ interface Props {
   image?: string;
   /** Float the header over a photographic hero. */
   transparentNav?: boolean;
+  /**
+   * Extra JSON-LD nodes, merged into the shared SeoHead's @graph alongside the
+   * Organization and WebSite it always emits. The segment pages use it for
+   * FAQPage; the wrapper has to declare it or the prop is silently dropped here
+   * and never reaches the package.
+   */
+  jsonld?: Record<string, unknown>[];
+  /**
+   * This page exists in one language only, so it has no hreflang cluster —
+   * see @sneat/astro's SeoHead. The per-segment SEO pages set it.
+   */
+  localeIndependent?: boolean;
 }
 
-const { locale, image = '/og.png', transparentNav = false } = Astro.props;
+const { locale, image = '/og.png', transparentNav = false, jsonld = [], localeIndependent = false } =
+  Astro.props;
 const copy = getCopy(locale);
 const { title = copy.site.seoTitle, description = copy.site.seoDescription } = Astro.props;
 ---
@@ -48,6 +61,8 @@ const { title = copy.site.seoTitle, description = copy.site.seoDescription } = A
   siteDescription={copy.site.seoDescription}
   ogImage={image}
   transparentNav={transparentNav}
+  jsonld={jsonld}
+  localeIndependent={localeIndependent}
   langLabel={copy.langLabel}
 >
   <Fragment slot="head">

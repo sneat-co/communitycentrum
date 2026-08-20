@@ -1,0 +1,246 @@
+---
+/**
+ * The per-segment landing pages: /village-hall-booking-system/ and friends.
+ *
+ * One dynamic route rather than three near-identical page files, because the
+ * PAGE is the same shape every time and only the CONTENT differs — and content
+ * lives in src/data/segments.ts, where the difference is reviewable side by
+ * side. Three page files would invite exactly the copy-paste drift that turns
+ * segment pages into doorway pages.
+ *
+ * These are English-only and deliberately NOT under a locale prefix: the terms
+ * they target ("village hall", "church hall") are English institutions. The
+ * equivalents elsewhere are different segments, not translations. See
+ * segments.ts.
+ *
+ * ⚠️ A new slug here also needs adding to worker.js's RESERVED_PAGES. Without
+ * it, an asset miss on the path falls through to the /app back-compat 301 and
+ * bounces a visitor who wanted the landing into the Angular app. The two lists
+ * are kept in step by hand — worker.js is dependency-free and cannot import
+ * this file, the same trade-off RESERVED_LOCALES already makes.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhotoHero from '../components/PhotoHero.astro';
+import PainPoints from '../components/PainPoints.astro';
+import RoomGallery from '../components/RoomGallery.astro';
+import PhotoBand from '../components/PhotoBand.astro';
+import PricingTiers from '@sneat/astro/components/PricingTiers.astro';
+import { segments } from '../data/segments';
+import { photos } from '../data/photos';
+import { getCopy } from '../i18n/copy';
+
+export function getStaticPaths() {
+  return segments.map((segment) => ({ params: { segment: segment.slug }, props: { segment } }));
+}
+
+const { segment } = Astro.props;
+const copy = getCopy('en');
+
+/*
+ * FAQPage structured data. Worth emitting on these pages specifically: the
+ * questions ARE the long-tail queries this page is trying to answer, and the
+ * answers are already written honestly, including the ones that say "not yet".
+ */
+const jsonld = [
+  {
+    '@type': 'FAQPage',
+    mainEntity: segment.faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  locale="en"
+  title={segment.seoTitle}
+  description={segment.seoDescription}
+  transparentNav
+  jsonld={jsonld}
+  localeIndependent
+>
+  <PhotoHero
+    headlineBefore={segment.h1Before}
+    headlineAccent={segment.h1Accent}
+    headlineAfter={segment.h1After}
+    lede={segment.lede}
+    ctaPrimary={{ label: copy.site.ctaPrimary, href: '/app/login' }}
+    ctaSecondary={{ label: copy.site.ctaSecondary, href: '#how-it-works' }}
+    microcopy={copy.site.microcopy}
+    photo={photos[segment.photo]}
+  />
+
+  <PainPoints
+    eyebrow={segment.eyebrow}
+    title="Sound familiar?"
+    notes={segment.notes}
+    conclusion={segment.hook}
+  />
+
+  <!-- How it works — the remedy is the same everywhere, so it is shared copy. -->
+  <section id="how-it-works" class="section">
+    <div class="container">
+      <div class="text-center section-head">
+        <p class="eyebrow">{copy.howItWorks.eyebrow}</p>
+        <h2>{copy.howItWorks.title}</h2>
+      </div>
+      <ol class="grid grid-4 steps">
+        {
+          copy.howItWorks.steps.map((s, i) => (
+            <li class="step">
+              <span class="step-num" aria-hidden="true">{i + 1}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <PhotoBand photo={photos.aroundTheTable} quote={copy.bands.one} objectPosition="50% 45%" />
+
+  <RoomGallery
+    eyebrow={copy.rooms.eyebrow}
+    title="The rooms you hire out"
+    lede={copy.rooms.lede}
+    rooms={segment.rooms}
+    note={copy.rooms.note}
+  />
+
+  <!-- FAQ -->
+  <section id="faq" class="section">
+    <div class="container">
+      <div class="text-center section-head">
+        <p class="eyebrow">Questions</p>
+        <h2>Before you ask</h2>
+      </div>
+      <dl class="faq">
+        {
+          segment.faq.map((f) => (
+            <div class="faq-item">
+              <dt>{f.q}</dt>
+              <dd>{f.a}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="section soft">
+    <div class="container pricing">
+      <div class="text-center section-head">
+        <p class="eyebrow">{copy.pricing.eyebrow}</p>
+        <h2>{copy.pricing.title}</h2>
+        <p class="pricing-note">{copy.pricing.note}</p>
+      </div>
+      <PricingTiers
+        tiers={copy.pricing.tiers.map((t) => ({
+          id: t.id,
+          name: t.name,
+          price: t.price,
+          priceNote: t.priceNote,
+          features: t.features,
+          badge: t.badge,
+          featured: t.featured,
+          unit: 'account' as const,
+          cta: { label: t.ctaLabel, href: '/app/login' },
+        }))}
+      />
+    </div>
+  </section>
+
+  <section class="section cta-band">
+    <div class="container text-center">
+      <h2>{copy.ctaBand.title}</h2>
+      <p>{copy.ctaBand.text}</p>
+      <a class="btn btn-primary" href="/app/login">{copy.ctaBand.cta}</a>
+      <p class="back"><a href="/">← NoticeBoard.cc home</a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .step {
+    text-align: center;
+    padding: var(--space-2);
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    border: 1px solid var(--color-border);
+    color: var(--brand-primary-ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+  .step h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-top: 0.7rem;
+  }
+
+  .faq {
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+  .faq-item + .faq-item {
+    margin-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-3);
+  }
+  .faq dt {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.15rem;
+    margin-bottom: 0.4rem;
+  }
+  .faq dd {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .pricing-note {
+    max-width: 54ch;
+    margin-inline: auto;
+    color: var(--color-text-muted);
+  }
+
+  .cta-band {
+    background: var(--brand-ink);
+    text-align: center;
+  }
+  .cta-band h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: #fff;
+  }
+  .cta-band p {
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .cta-band .btn {
+    margin-top: var(--space-1);
+  }
+  .back {
+    margin-top: var(--space-3);
+    font-size: 0.9rem;
+  }
+  .back a {
+    color: rgba(255, 255, 255, 0.78);
+  }
+</style>

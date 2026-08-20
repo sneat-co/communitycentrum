@@ -1,0 +1,203 @@
+/**
+ * Per-segment landing pages — one per term this market actually searches.
+ *
+ * WHY THESE EXIST
+ * ---------------
+ * Every established competitor ranks through a dedicated page per venue type:
+ * MIDAS has /village-hall-booking-system, Hallmaster
+ * /where-its-used/community-centre-booking-system/, Bookteq
+ * /community-centre-booking-system/. The homepage cannot rank for all three
+ * terms at once, and "village hall" in particular is its own high-intent term
+ * rather than a synonym for "community centre".
+ *
+ * THE RULE THAT MAKES OR BREAKS THEM
+ * ----------------------------------
+ * Each page must say genuinely different things. Three pages that differ only
+ * in a swapped noun are doorway pages — Google has demoted that pattern for
+ * over a decade, and it would earn us the penalty rather than the traffic. So
+ * every segment below carries its OWN pain notes, its OWN rooms, its OWN FAQ
+ * and its OWN photograph, because these venues really do differ:
+ *
+ *   - a village hall is run by volunteer trustees, and its diary retires when
+ *     the booking secretary does;
+ *   - a community centre has paid staff who need to not ask each other;
+ *   - a church hall has TWO diaries, and a funeral booked at short notice
+ *     outranks the badminton club.
+ *
+ * If a future segment cannot be given its own honest content, do not add it.
+ *
+ * ENGLISH ONLY, deliberately. The equivalent institution is a dom kultury or
+ * świetlica in Poland, a salle des fêtes in France, a Bürgerhaus or
+ * Dorfgemeinschaftshaus in Germany — those are different segments needing their
+ * own copy, not translations of "village hall". They are the follow-up.
+ */
+import type { PhotoKey } from './photos';
+
+export interface SegmentFaq {
+  q: string;
+  a: string;
+}
+
+export interface Segment {
+  /** URL slug — the page is served at /{slug}/. Also the search term. */
+  slug: string;
+  seoTitle: string;
+  seoDescription: string;
+  /** Breadcrumb-ish eyebrow above the h1. */
+  eyebrow: string;
+  /**
+   * The h1 in three parts, same device as the homepage: the venue term itself
+   * is highlighted, which both keeps the .cc colour link and puts the search
+   * term in the most prominent position on the page.
+   */
+  h1Before: string;
+  h1Accent: string;
+  h1After: string;
+  lede: string;
+  photo: PhotoKey;
+  /** The one-line argument specific to this venue type. */
+  hook: string;
+  /** Pain notes tuned to THIS venue. No names, no speakers — see PainPoints. */
+  notes: string[];
+  /** Rooms this venue actually has, named the way it names them. */
+  rooms: { photo: PhotoKey; name: string; detail: string }[];
+  faq: SegmentFaq[];
+}
+
+const SHARED_FAQ: SegmentFaq[] = [
+  {
+    q: 'What does it cost?',
+    a: 'US$15 a month, or US$99 a year, per centre — not per person, so your whole team and every trustee is included. There is a 30-day money-back guarantee on the monthly plan and 90 days on the annual one.',
+  },
+  {
+    q: 'Can hirers book online themselves?',
+    a: 'Not yet — that is the next thing we are building, and we would rather say so than imply otherwise. Today the shared calendar and rooms are live, so anyone on your team can answer “is it free?” without finding the person who knows. When online requests land, you will decide room by room whether a booking confirms straight away or comes to you to approve first.',
+  },
+  {
+    q: 'Does it do invoicing?',
+    a: 'No. Invoicing is a financial record with its own rules — sequential numbering, credit notes rather than edits, and VAT treatment that for hall hire depends on what is hired and to whom. We would rather not do it than do it badly, so today NoticeBoard.cc covers the diary and the rooms, and leaves the money to whatever your treasurer already uses.',
+  },
+];
+
+export const segments: Segment[] = [
+  {
+    slug: 'village-hall-booking-system',
+    seoTitle: 'Village hall booking system — NoticeBoard.cc',
+    seoDescription:
+      'A booking system and shared calendar for village halls — so the diary is not stuck in the booking secretary’s head. $15 a month per hall, whole committee included.',
+    eyebrow: 'For village halls',
+    h1Before: 'A',
+    h1Accent: 'village hall',
+    h1After: 'booking system that outlives its booking secretary',
+    lede:
+      'Most village halls are run by volunteers, and the diary usually lives with one of them. That works right up until the week they are away — or the year they stand down.',
+    photo: 'mainHall',
+    hook: 'Your booking secretary is a volunteer. The hall’s diary should not retire when they do.',
+    notes: [
+      '“Only Pat knows what’s booked, and Pat is on holiday.”',
+      '“The diary is a paper book in the kitchen drawer.”',
+      '“We lost a year of bookings when the last secretary stood down.”',
+      '“Committee meets monthly — so a clash waits a month to be spotted.”',
+      '“The hall sat empty every Tuesday all winter.”',
+      '“Is it term-time only, or did they mean every week?”',
+    ],
+    rooms: [
+      { photo: 'mainHall', name: 'Main Hall', detail: 'Socials, markets, parish meetings and the odd wedding reception.' },
+      { photo: 'meetingRoom', name: 'Committee Room', detail: 'The small room for trustees, tutorials and clubs.' },
+      { photo: 'kitchen', name: 'Kitchen', detail: 'Hired with the hall, or on its own for community meals.' },
+    ],
+    faq: [
+      {
+        q: 'We are a charity run entirely by volunteers. Is this overkill?',
+        a: 'It is built for exactly that. Everything is per hall rather than per person, so adding every trustee costs nothing, and the point of the shared calendar is that no single volunteer has to be reachable for the hall to answer a question.',
+      },
+      {
+        q: 'What happens when our booking secretary stands down?',
+        a: 'Nothing. The diary is in the hall’s own space rather than in a personal notebook or inbox, so the next person inherits it complete instead of rebuilding it from memory.',
+      },
+      ...SHARED_FAQ,
+    ],
+  },
+  {
+    slug: 'community-centre-booking-system',
+    seoTitle: 'Community centre booking system — NoticeBoard.cc',
+    seoDescription:
+      'A booking system and shared calendar for community centres — so every member of staff can answer “is the hall free?”. $15 a month per centre, whole team included.',
+    eyebrow: 'For community centres',
+    h1Before: 'A',
+    h1Accent: 'community centre',
+    h1After: 'booking system your whole team can answer from',
+    lede:
+      'A busy centre has several rooms, dozens of regular hirers and more than one person answering the phone. The problem is not the building — it is that only one of those people can say what is free.',
+    photo: 'hero',
+    hook: 'Three people answer the phone. They should not have to ask each other.',
+    notes: [
+      '“Reception said yes. The manager had already promised it.”',
+      '“Which of the three rooms is the badminton club actually in?”',
+      '“The caretaker knows. The caretaker finishes at four.”',
+      '“We hire out six rooms and track them in four places.”',
+      '“The studio was free all Thursday and nobody knew.”',
+      '“Half the regulars book by text, the rest by email.”',
+    ],
+    rooms: [
+      { photo: 'mainHall', name: 'Main Hall', detail: 'Your biggest space — markets, socials, performances.' },
+      { photo: 'sportsHall', name: 'Sports Hall', detail: 'Courts, clubs and league fixtures.' },
+      { photo: 'studio', name: 'Studio', detail: 'Yoga, dance and anything needing a sprung floor.' },
+      { photo: 'meetingRoom', name: 'Meeting Room', detail: 'Committees, tutorials and small groups.' },
+      { photo: 'classroom', name: 'Classroom', detail: 'Craft, courses and children’s activities.' },
+      { photo: 'kitchen', name: 'Kitchen', detail: 'Community meals, catering and volunteer sessions.' },
+    ],
+    faq: [
+      {
+        q: 'We have several staff. Do we pay per person?',
+        a: 'No. Pricing is per centre, so reception, the caretaker, the manager and every trustee can all be on it for the same price. Charging per seat would work directly against the thing the product is for.',
+      },
+      {
+        q: 'Can we see which rooms are underused?',
+        a: 'The shared calendar shows every room side by side, so the empty Thursday afternoon is visible rather than something you find out about afterwards. Reporting on utilisation over time is not built yet.',
+      },
+      ...SHARED_FAQ,
+    ],
+  },
+  {
+    slug: 'church-hall-booking-system',
+    seoTitle: 'Church hall booking system — NoticeBoard.cc',
+    seoDescription:
+      'A booking system and shared calendar for church halls — one diary for services, church groups and outside hirers. $15 a month per hall, whole PCC included.',
+    eyebrow: 'For church halls',
+    h1Before: 'A',
+    h1Accent: 'church hall',
+    h1After: 'booking system that keeps one diary, not two',
+    lede:
+      'A church hall is booked against two calendars at once: the church’s own life, and the groups who hire the hall. They are usually kept in different books, by different people.',
+    photo: 'aroundTheTable',
+    hook: 'The church diary and the hall diary are different books. That is how a funeral ends up double-booked.',
+    notes: [
+      '“The funeral was booked on Tuesday. So was the toddler group.”',
+      '“The church diary is in the office. The hall diary is in the vestry.”',
+      '“The wedding party needs the hall — who tells the Brownies?”',
+      '“Half our hirers are church groups and half are not.”',
+      '“The PCC wants to know what the hall actually earned.”',
+      '“Nobody outside the congregation knows the hall can be hired.”',
+    ],
+    rooms: [
+      { photo: 'mainHall', name: 'Church Hall', detail: 'Groups, parties, lunches and after-service gatherings.' },
+      { photo: 'meetingRoom', name: 'Meeting Room', detail: 'PCC, study groups and small meetings.' },
+      { photo: 'kitchen', name: 'Kitchen', detail: 'Serving for hall events and church catering.' },
+    ],
+    faq: [
+      {
+        q: 'Can we keep church bookings and hall lettings in one place?',
+        a: 'That is the point of it. Services, church groups and outside hirers all land on the same calendar, so a short-notice funeral is visible to whoever takes the next booking enquiry instead of being discovered on the day.',
+      },
+      {
+        q: 'Can we treat church groups differently from outside hirers?',
+        a: 'You can record them separately as contacts, which is what most halls need first. Different price bands per hirer type are not built yet — today the calendar and rooms are the live part.',
+      },
+      ...SHARED_FAQ,
+    ],
+  },
+];
+
+export const segmentBySlug = (slug: string): Segment | undefined =>
+  segments.find((s) => s.slug === slug);

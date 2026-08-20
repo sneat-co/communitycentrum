@@ -31,11 +31,25 @@ const FIREBASE_AUTH_ORIGIN = 'https://sneat-eur3-1.firebaseapp.com';
 // That is the single easiest way to break this landing, and it hides well.
 const RESERVED_LOCALES = ['en', 'pl', 'fr', 'de'];
 
+// Top-level landing pages that are NOT under a locale prefix: the per-segment
+// SEO pages (src/pages/[segment].astro). They must be listed here for the same
+// reason RESERVED_LOCALES exists — anything not recognised as a public landing
+// path falls through to the /app back-compat 301 below, so a visitor who typed
+// /village-hall-booking-system would be bounced into the Angular app. Keep in
+// step with src/data/segments.ts by hand; this file is deliberately
+// dependency-free and cannot import it.
+const RESERVED_PAGES = [
+  '/village-hall-booking-system',
+  '/community-centre-booking-system',
+  '/church-hall-booking-system',
+];
+
 function isReservedPublicPath(pathname) {
   let p = pathname || '/';
   if (p.length > 1 && p.endsWith('/')) p = p.replace(/\/+$/, '') || '/';
   if (p === '/') return true;
   if (RESERVED_LOCALES.includes(p.split('/')[1])) return true;
+  if (RESERVED_PAGES.includes(p)) return true;
   if (p === '/static' || p.startsWith('/static/')) return true;
   if (p === '/.well-known' || p.startsWith('/.well-known/')) return true;
   if (p === '/robots.txt') return true;
