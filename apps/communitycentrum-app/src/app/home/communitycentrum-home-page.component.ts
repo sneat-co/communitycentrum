@@ -11,9 +11,10 @@ import { UserRequiredFieldsService } from '@sneat/auth-ui';
 import { SpacesCardComponent } from '@sneat/space-components';
 import { SpaceService } from '@sneat/space-services';
 
-// Authenticated landing page for communitycentrum.app. Reuses the shared
-// SpacesCardComponent to list the user's spaces. The menu button opens the side
-// menu (in the app shell) which shows the signed-in user + sign-out.
+// Authenticated landing page for NoticeBoard.cc. Reuses the shared
+// SpacesCardComponent to list the user's community centres (spaces). The menu
+// button opens the side menu (in the app shell) which shows the signed-in user
+// + sign-out.
 @Component({
   selector: 'communitycentrum-home-page',
   imports: [
@@ -35,7 +36,7 @@ import { SpaceService } from '@sneat/space-services';
         <ion-buttons slot="start">
           <ion-menu-button />
         </ion-buttons>
-        <ion-title>Communitycentrum.app</ion-title>
+        <ion-title>NoticeBoard.cc</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">

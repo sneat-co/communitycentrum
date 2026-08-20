@@ -1,6 +1,6 @@
 import { Provider } from '@angular/core';
 import { COMMUNITYCENTRUM_SERVICE } from '@sneat/extension-communitycentrum-contract';
-import { ListService } from './services';
+import { CommunitycentrumService } from './services';
 
 // The extension's single root register function: binds EVERY always-on contract
 // token to its concrete implementation in one place, so a host enables the whole
@@ -14,5 +14,8 @@ import { ListService } from './services';
 // README "Wiring extension services (DI)" section and the frontend-apps standard:
 // https://github.com/sneat-co/sneat-libs/blob/main/docs/extension-standards/frontend-apps.md
 export function provideCommunitycentrum(): Provider[] {
-  return [ListService, { provide: COMMUNITYCENTRUM_SERVICE, useExisting: ListService }];
+  return [
+    CommunitycentrumService,
+    { provide: COMMUNITYCENTRUM_SERVICE, useExisting: CommunitycentrumService },
+  ];
 }

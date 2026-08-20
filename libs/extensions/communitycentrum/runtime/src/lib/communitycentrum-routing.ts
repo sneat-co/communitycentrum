@@ -1,80 +1,72 @@
 import { Route } from '@angular/router';
-// import {AuthGuard} from '../../services/auth-guard.service';
-// import {guardRoute} from '../../utils/guard-route';
 
+// The community-centre section routes, mounted under
+// /space/:spaceType/:spaceID/ by communitycentrumSpaceRoutes. One lazy route per
+// navigation section (see communitycentrum-sections.ts), plus the room detail
+// route. Every page is a standalone component, loaded via loadComponent.
 export const communitycentrumRoutes: Route[] = [
   {
-    path: 'lists',
-    data: { title: 'Lists' },
-    // canActivate: [AuthGuard],
+    path: 'dashboard',
+    data: { title: 'Dashboard' },
     loadComponent: () =>
-      import('./pages/lists/lists-page.component').then(
-        (m) => m.ListsPageComponent,
+      import('./pages/dashboard/dashboard-page.component').then(
+        (m) => m.DashboardPageComponent,
       ),
-    // ...guardRoute,
   },
   {
-    path: 'list/:listType/:listID',
-    data: { title: 'List' },
-    // canActivate: [AuthGuard],
+    path: 'calendar',
+    data: { title: 'Calendar' },
     loadComponent: () =>
-      import('./pages/list/list-page.component').then(
-        (m) => m.ListPageComponent,
+      import('./pages/calendar/calendar-page.component').then(
+        (m) => m.CalendarPageComponent,
       ),
   },
-  // {   // TODO: How not to list dynamic components in routes?
-  // 	path: 'new-list-dialog',
-  // 	loadChildren: () => import('./pages/lists/new-list-dialog.module')
-  // 		.then(m => m.NewListDialogModule),
-  // 	// ...guardRoute,
-  // },
-  // {
-  // 	path: 'list/:id',
-  // 	// canActivate: [AuthGuard],
-  // 	loadChildren: () => import('./pages/list/list.module')
-  // 		.then(m => m.ListPageModule),
-  // },
-  // {
-  // 	path: 'recipe',
-  // 	// canActivate: [AuthGuard],
-  // 	loadChildren: () => import('./pages/list/list.module')
-  // 		.then(m => m.ListPageModule),
-  // },
-  // {
-  // 	path: 'recipe/:id',
-  // 	// canActivate: [AuthGuard],
-  // 	loadChildren: () => import('./pages/list/list.module')
-  // 		.then(m => m.ListPageModule),
-  // },
-  // {
-  // 	path: 'recipes',
-  // 	// canActivate: [AuthGuard],
-  // 	loadChildren: () => import('./pages/list/list.module')
-  // 		.then(m => m.ListPageModule),
-  // },
-  // {
-  // 	path: 'rspv',
-  // 	// canActivate: [AuthGuard],
-  // 	loadChildren: () => import('./pages/list/list.module')
-  // 		.then(m => m.ListPageModule),
-  // },
-  // {
-  // 	path: 'buy',
-  // 	// canActivate: [AuthGuard],
-  // 	loadChildren: () => import('./pages/list/list.module')
-  // 		.then(m => m.ListPageModule),
-  // 	// ...guardRoute,
-  // },
-  // {
-  // 	path: 'do',
-  // 	// canActivate: [AuthGuard],
-  // 	loadChildren: () => import('./pages/list/list.module')
-  // 		.then(m => m.ListPageModule),
-  // 	// ...guardRoute,
-  // },
-  // {
-  // 	path: 'movie-info',
-  // 	loadChildren: () => import('sneat-shared/extensions/communitycentrum/pages/movie-info/movie-info-page.module')
-  // 		.then(m => m.MovieInfoPageModule),
-  // },
+  {
+    path: 'rooms',
+    data: { title: 'Rooms' },
+    loadComponent: () =>
+      import('./pages/rooms/rooms-page.component').then(
+        (m) => m.RoomsPageComponent,
+      ),
+  },
+  {
+    path: 'rooms/:roomID',
+    data: { title: 'Room' },
+    loadComponent: () =>
+      import('./pages/rooms/room/room-page.component').then(
+        (m) => m.RoomPageComponent,
+      ),
+  },
+  {
+    path: 'bookings',
+    data: { title: 'Bookings' },
+    loadComponent: () =>
+      import('./pages/bookings/bookings-page.component').then(
+        (m) => m.BookingsPageComponent,
+      ),
+  },
+  {
+    path: 'contacts',
+    data: { title: 'Contacts' },
+    loadComponent: () =>
+      import('./pages/contacts/contacts-page.component').then(
+        (m) => m.ContactsPageComponent,
+      ),
+  },
+  {
+    path: 'activities',
+    data: { title: 'Activities' },
+    loadComponent: () =>
+      import('./pages/activities/activities-page.component').then(
+        (m) => m.ActivitiesPageComponent,
+      ),
+  },
+  {
+    path: 'competitions',
+    data: { title: 'Competitions' },
+    loadComponent: () =>
+      import('./pages/competitions/competitions-page.component').then(
+        (m) => m.CompetitionsPageComponent,
+      ),
+  },
 ];

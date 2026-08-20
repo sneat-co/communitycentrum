@@ -17,6 +17,9 @@
     "paths": {
       "@sneat/extension-communitycentrum": [
         "./libs/extensions/communitycentrum/runtime/src/index.ts"
+      ],
+      "@sneat/extension-communitycentrum-contract": [
+        "./libs/extensions/communitycentrum/contract/src/index.ts"
       ]
     }
   },

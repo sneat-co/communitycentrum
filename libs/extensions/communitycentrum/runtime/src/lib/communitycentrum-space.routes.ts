@@ -16,7 +16,7 @@ export const communitycentrumSpaceRoutes: Route[] = [
       {
         path: '',
         pathMatch: 'full',
-        redirectTo: 'lists',
+        redirectTo: 'dashboard',
       },
       ...communitycentrumRoutes,
     ],

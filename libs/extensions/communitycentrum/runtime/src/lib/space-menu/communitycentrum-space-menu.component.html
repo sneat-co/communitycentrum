@@ -29,34 +29,18 @@
     </ion-select>
   </ion-item>
 
-  <!-- Lists of the selected space. -->
-  <ion-item
-    tappable
-    [routerLink]="spacePageUrl('lists')"
-    routerDirection="root"
-    [disabled]="$disabled()"
-    (click)="closeMenu()"
-  >
-    <ion-icon name="list-outline" slot="start" />
-    <ion-label>Lists</ion-label>
-  </ion-item>
-
-  @for (group of $listGroups(); track group.id) {
-    @for (list of group.lists || []; track list.id) {
-      <ion-item
-        tappable
-        class="ion-padding-start"
-        [routerLink]="spacePageUrl('list/' + list.type + '/' + list.id)"
-        routerDirection="root"
-        [disabled]="$disabled()"
-        (click)="closeMenu()"
-      >
-        @if (list.emoji) {
-          <ion-note slot="start">{{ list.emoji }}</ion-note>
-        }
-        <ion-label>{{ list.title || list.id }}</ion-label>
-      </ion-item>
-    }
+  <!-- The seven community-centre sections. -->
+  @for (section of sections; track section.segment) {
+    <ion-item
+      tappable
+      [routerLink]="spacePageUrl(section.segment)"
+      routerDirection="root"
+      [disabled]="$disabled()"
+      (click)="closeMenu()"
+    >
+      <ion-icon [name]="section.icon" slot="start" />
+      <ion-label>{{ section.title }}</ion-label>
+    </ion-item>
   }
 
   <sneat-auth-menu-item />
