@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import {
   IonButtons,
   IonCard,
@@ -13,6 +13,7 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
+import { CommunitycentrumLanguageService } from '../../services/communitycentrum-language.service';
 
 // Contacts section. Backed by the Contactus extension (production): centre
 // members, staff, instructors and partner organisations. Roles are group-scoped
@@ -40,28 +41,26 @@ import {
         <ion-buttons slot="start">
           <ion-menu-button />
         </ion-buttons>
-        <ion-title>Contacts</ion-title>
+        <ion-title>{{ page().title }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
       <ion-card>
         <ion-card-header>
-          <ion-card-title>People &amp; organisations</ion-card-title>
-          <ion-card-subtitle>Backed by Contactus</ion-card-subtitle>
+          <ion-card-title>{{ page().cardTitle }}</ion-card-title>
+          <ion-card-subtitle>{{ page().subtitle }}</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
-          Members, staff, instructors and partner organisations of the centre —
-          using the production Contactus extension.
+          {{ page().lead }}
           <p>
-            <ion-note
-              >Contactus roles are group-scoped (member / customer). A dedicated
-              instructor / organisation partition would need customisation and is
-              tracked as a known gap.</ion-note
-            >
+            <ion-note>{{ page().note }}</ion-note>
           </p>
         </ion-card-content>
       </ion-card>
     </ion-content>
   `,
 })
-export class ContactsPageComponent {}
+export class ContactsPageComponent {
+  private readonly languageService = inject(CommunitycentrumLanguageService);
+  protected page = () => this.languageService.$copy().pages.contacts;
+}

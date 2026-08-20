@@ -1,0 +1,110 @@
+/**
+ * Polish copy. Translated against en.ts.
+ *
+ * Term choices worth noting: "Contacts" → "Kontakty" (people), not the Sneat Go
+ * set's "Łączność" (which reads as "connectivity"); "Rooms" → "Sale" (halls);
+ * "Activities" → "Zajęcia" (community classes); "Competitions" → "Zawody".
+ */
+import type { Copy } from './types';
+
+export const pl: Copy = {
+  common: {
+    back: 'Wstecz',
+    capacity: 'Pojemność',
+    availability: 'Dostępność',
+    today: 'Dzisiaj',
+    loading: 'Ładowanie…',
+    language: 'Język',
+    space: 'Przestrzeń',
+    upToPeople: 'Do {n} osób',
+    localeDatesNote: 'Daty i godziny są wyświetlane w wybranym języku.',
+  },
+
+  nav: {
+    dashboard: 'Panel',
+    calendar: 'Kalendarz',
+    rooms: 'Sale',
+    bookings: 'Rezerwacje',
+    contacts: 'Kontakty',
+    activities: 'Zajęcia',
+    competitions: 'Zawody',
+  },
+
+  rooms: {
+    'main-hall': 'Sala główna',
+    'sports-hall': 'Sala sportowa',
+    'meeting-room': 'Sala konferencyjna',
+    classroom: 'Sala lekcyjna',
+    kitchen: 'Kuchnia',
+    studio: 'Studio',
+  },
+
+  pages: {
+    dashboard: {
+      title: 'Panel',
+      cardTitle: 'Twoje centrum społecznościowe',
+      subtitle: 'NoticeBoard.cc',
+      lead: 'Prowadź swoje centrum społecznościowe w jednym miejscu — kalendarz, sale, rezerwacje, osoby i zajęcia społecznościowe. Przejdź do sekcji poniżej.',
+    },
+
+    calendar: {
+      title: 'Kalendarz',
+      cardTitle: 'Kalendarz centrum',
+      subtitle: 'Oparte na Calendarius',
+      lead: 'Harmonogram centrum społecznościowego — zajęcia, wydarzenia i cykliczne spotkania — z wykorzystaniem silnika powtarzalności Calendarius.',
+      note: 'Integracja listy wydarzeń i edytora Calendarius czeka na podłączenie jego usługi kontraktowej do NoticeBoard.cc. Daty i godziny będą wyświetlane w wybranym języku.',
+    },
+
+    rooms: {
+      title: 'Sale',
+      cardTitle: 'Sale centrum',
+      subtitle: 'Oparte na Assetus',
+      leadBefore: 'Sale centrum dostępne do rezerwacji, modelowane jako zasoby Assetus ',
+      leadAfter: '. Wybierz salę, aby zobaczyć szczegóły.',
+      note: 'Poniższe sale to przykłady początkowe; prawdziwe sale wczytają się z Assetus po podłączeniu jego usługi zasobów.',
+    },
+
+    room: {
+      fallbackTitle: 'Sala',
+      subtitle: 'Oparte na Assetus',
+      mappingLabel: 'Mapowanie Assetus',
+      note: 'Wyposażenie, dostępność i rezerwacje pojawią się, gdy ta sala stanie się prawdziwym zasobem Assetus z kalendarzem Calendarius. Godziny są wyświetlane w wybranym języku.',
+      notFound: 'Nie znaleziono sali.',
+    },
+
+    bookings: {
+      title: 'Rezerwacje',
+      cardTitle: 'Rezerwacje sal',
+      subtitle: 'Planowane: Bookius',
+      lead: 'Pozwól członkom rezerwować sale i zasoby na wybrany przedział czasu.',
+      note: 'Model danych Bookius istnieje, ale jego punkty końcowe backendu to wciąż zaślepki — rezerwacje nie są jeszcze tworzone. Odnotowane jako znana luka. Godziny przedziałów będą wyświetlane w wybranym języku.',
+      comingSoon: 'Wkrótce',
+    },
+
+    contacts: {
+      title: 'Kontakty',
+      cardTitle: 'Osoby i organizacje',
+      subtitle: 'Oparte na Contactus',
+      lead: 'Członkowie, personel, instruktorzy i organizacje partnerskie centrum — z wykorzystaniem produkcyjnego rozszerzenia Contactus.',
+      note: 'Role w Contactus są przypisane do grup (członek / klient). Osobny podział na instruktorów / organizacje wymagałby dostosowania i jest odnotowany jako znana luka.',
+    },
+
+    activities: {
+      title: 'Zajęcia',
+      cardTitle: 'Zajęcia społecznościowe',
+      subtitle: 'Planowane: ToGethered',
+      lead: 'Tygodniowy harmonogram, stałe grupy i społecznościowa tablica ogłoszeń.',
+      note: 'Wykorzystuje model regularActivities, regularOccurrences i regularNotices z ToGethered. Interfejs ToGethered to wczesny szkielet, więc ta sekcja to element planu rozwoju. Odnotowane jako znana luka.',
+      comingSoon: 'Wkrótce',
+    },
+
+    competitions: {
+      title: 'Zawody',
+      cardTitle: 'Lokalne zawody',
+      subtitle: 'Planowane: Competios',
+      lead: 'Organizuj i śledź lokalne zawody i turnieje w centrum.',
+      note: 'Competios ma działający interfejs, ale jest samodzielną aplikacją, która nie jest jeszcze komponowalnym rozszerzeniem Sneat. Ta sekcja to element planu rozwoju do czasu wyodrębnienia tej biblioteki. Odnotowane jako znana luka.',
+      comingSoon: 'Wkrótce',
+    },
+  },
+};

@@ -1,0 +1,16 @@
+---
+/**
+ * Terms, German. Structure: ../../components/Legal.astro.
+ * Words: ../../i18n/copy/de.ts (termsPage) — including the CLAIMS DISCIPLINE
+ * rules, which apply to every language.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Legal from "../../components/Legal.astro";
+import { getCopy } from "../../i18n/copy";
+
+const c = getCopy("de").termsPage;
+---
+
+<BaseLayout locale="de" title={c.seoTitle} description={c.seoDescription}>
+  <Legal locale="de" copy={c} />
+</BaseLayout>

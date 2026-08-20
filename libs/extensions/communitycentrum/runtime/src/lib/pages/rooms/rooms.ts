@@ -4,6 +4,11 @@
 // records the intended Assetus mapping so the eventual wiring is unambiguous.
 export interface ICommunitycentrumRoom {
   readonly id: string;
+  /**
+   * English FALLBACK name only. The UI renders the localised room name via
+   * CommunitycentrumLanguageService.roomName(id), keyed on `id` (which matches
+   * the Copy `rooms` keys).
+   */
   readonly name: string;
   /** Assetus `dwelling` subtype this room maps to once wired to Assetus. */
   readonly assetSubtype: string;

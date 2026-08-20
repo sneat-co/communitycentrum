@@ -5,9 +5,11 @@
 import type { LangCode } from '../languages';
 import type { Copy } from './types';
 import { en } from './en';
-import { ru } from './ru';
+import { pl } from './pl';
+import { fr } from './fr';
+import { de } from './de';
 
-const COPY: Record<LangCode, Copy> = { en, ru };
+const COPY: Record<LangCode, Copy> = { en, pl, fr, de };
 
 export const getCopy = (locale: LangCode): Copy => COPY[locale];
 

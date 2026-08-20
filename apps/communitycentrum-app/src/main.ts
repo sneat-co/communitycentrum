@@ -1,4 +1,9 @@
 // Main entry point for communitycentrum.app
+import { registerLocaleData } from '@angular/common';
+import localeDe from '@angular/common/locales/de';
+import localeFr from '@angular/common/locales/fr';
+import localePl from '@angular/common/locales/pl';
+import { LOCALE_ID } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import {
@@ -9,11 +14,23 @@ import {
 import type { SneatApp } from '@sneat/core';
 import { authRoutes } from '@sneat/auth-ui';
 import { provideContactus } from '@sneat/extension-contactus';
-import { provideCommunitycentrum } from '@sneat/extension-communitycentrum';
+import {
+  initialLocaleTag,
+  provideCommunitycentrum,
+} from '@sneat/extension-communitycentrum';
 import { App } from './app/app';
 import { appRoutes } from './app/app.routes';
 import { communitycentrumAppEnvironmentConfig } from './environments/environment';
 import { registerIonicons } from './register-ionicons';
+
+// Angular resolves LOCALE_ID ONCE at bootstrap (a DatePipe/DecimalPipe cannot
+// change locale at runtime), so register the extra locales' data and seed
+// LOCALE_ID from the same rule the language service uses (localStorage →
+// navigator → 'en'). Runtime language switching for NoticeBoard.cc's own UI is
+// handled by the Intl-based LocaleFormatService instead.
+registerLocaleData(localePl);
+registerLocaleData(localeFr);
+registerLocaleData(localeDe);
 
 bootstrapApplication(App, {
   providers: [
@@ -22,6 +39,7 @@ bootstrapApplication(App, {
     // implementation. The app is the composition root and may wire the runtime.
     ...provideContactus(),
     ...provideCommunitycentrum(),
+    { provide: LOCALE_ID, useFactory: initialLocaleTag },
     // `as SneatApp`: the template's placeholder appId isn't in @sneat/core's
     // SneatApp union yet. Remove the cast once @sneat/core allows any string
     // (or once the renamed app's id is registered).

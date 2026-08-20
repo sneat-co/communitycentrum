@@ -37,7 +37,7 @@
  */
 import { createI18n, type Lang as SharedLang } from '@sneat/astro/i18n';
 
-export type LangCode = 'en' | 'ru';
+export type LangCode = 'en' | 'pl' | 'fr' | 'de';
 export type Lang = SharedLang;
 
 /** English is the default and owns the bare root. */
@@ -47,7 +47,9 @@ export const i18n = createI18n({
   defaultLocale: DEFAULT_LOCALE,
   langs: [
     { code: 'en', label: 'English', short: 'EN', tag: 'en', ogLocale: 'en_GB' },
-    { code: 'ru', label: 'Русский', short: 'RU', tag: 'ru', ogLocale: 'ru_RU' },
+    { code: 'pl', label: 'Polski', short: 'PL', tag: 'pl', ogLocale: 'pl_PL' },
+    { code: 'fr', label: 'Français', short: 'FR', tag: 'fr', ogLocale: 'fr_FR' },
+    { code: 'de', label: 'Deutsch', short: 'DE', tag: 'de', ogLocale: 'de_DE' },
   ],
 });
 

@@ -18,7 +18,7 @@
 // but is missing here does NOT 404 — it falls through to the SPA and answers 200
 // with the app shell, so the landing looks "deployed" while being unreachable.
 // That is the single easiest way to break this landing, and it hides well.
-const RESERVED_LOCALES = ['en', 'ru'];
+const RESERVED_LOCALES = ['en', 'pl', 'fr', 'de'];
 
 function isReservedPublicPath(pathname) {
   let p = pathname || '/';

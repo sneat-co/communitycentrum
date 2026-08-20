@@ -72,6 +72,16 @@ Coordinated with GameTable.space via [`backstage/NoticeBoard.cc.md`](https://git
 - Firestore rules are read-only + membership-gated → a **public, no-account surface needs a server-side read endpoint** (the Astro marketing site is fine; the app is authed).
 - Competios **CORS** does not list `noticeboard.cc`; adding it, a shared public read path, a shared bookings port, and space-type role registration are **shared changes** to agree in backstage — NoticeBoard must not edit `sneat-go/pkg/modules/competios/*` or `sneat-core-modules/linkage/*` directly (GameTable actively changes them).
 
+## Internationalisation (i18n)
+
+NoticeBoard.cc ships **English (default), Polish (`pl`), French (`fr`), German (`de`)** from the start, across both the landing site and the app.
+
+- **Convention:** there is no established Sneat *Ionic* i18n mechanism (all Sneat apps are English-only today), so both surfaces reuse the Sneat **`@sneat/astro` typed-copy idiom** — a `Copy` interface + per-locale TS modules + a `getCopy(lang)` registry + a native-label `langs` list (no flag emoji). No new i18n framework (ngx-translate/transloco/`@angular/localize`) was introduced.
+- **Landing:** locales are URL-based — English at `/`, others under `/<lang>/` — via `@sneat/astro`'s `createI18n`. Three lists must stay in sync: `langs` (`src/i18n/languages.ts`) ↔ `RESERVED_LOCALES` (`worker.js`) ↔ sitemap `locales` (`astro.config.mjs`). A header language switcher, `hreflang` alternates, and per-locale sitemap entries follow automatically. `pnpm --dir landings check` validates every locale implements `Copy`.
+- **App:** `libs/extensions/communitycentrum/runtime/src/lib/i18n/` holds the copy modules; `CommunitycentrumLanguageService` resolves the initial language (`localStorage['preferredLanguage']` → `navigator.language` → `en`), persists the choice, and sets `<html lang>`/`dir`. An `ion-select` in the space menu switches language at runtime (signal-driven, works with OnPush). `LocaleFormatService` uses `Intl` keyed on the active language so **Calendar / Rooms / Bookings render locale-appropriate dates, times and numbers** (e.g. 12-h clock in `en`, 24-h elsewhere); `registerLocaleData(pl/fr/de)` + a bootstrap `LOCALE_ID` cover Angular pipes.
+- **Scope:** only NoticeBoard's own strings are localised (nav, room names, page scaffolds). The composed extensions (Calendarius/Contactus/Assetus/Bookius/ToGethered/Competios) have no i18n upstream yet, so their surfaces render in English until each gains its own — a documented gap, not a parallel NoticeBoard translation.
+- **RTL:** all four languages are LTR, but the app is kept RTL-adaptable — `isRtlLang()` drives a `dir` toggle (one line to enable Hebrew later) and custom CSS uses logical properties, not hard-coded left/right. Hebrew is intentionally not implemented now.
+
 ## Commands
 
 ```sh

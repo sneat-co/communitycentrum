@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import {
   IonButtons,
   IonCard,
@@ -13,6 +13,7 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
+import { CommunitycentrumLanguageService } from '../../services/communitycentrum-language.service';
 
 // Calendar section. Backed by the Calendarius extension (the Sneat recurrence
 // engine): centre-wide schedule of happenings, classes and events. This page is
@@ -41,27 +42,26 @@ import {
         <ion-buttons slot="start">
           <ion-menu-button />
         </ion-buttons>
-        <ion-title>Calendar</ion-title>
+        <ion-title>{{ page().title }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
       <ion-card>
         <ion-card-header>
-          <ion-card-title>Centre calendar</ion-card-title>
-          <ion-card-subtitle>Backed by Calendarius</ion-card-subtitle>
+          <ion-card-title>{{ page().cardTitle }}</ion-card-title>
+          <ion-card-subtitle>{{ page().subtitle }}</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
-          The community-centre schedule — classes, events and recurring
-          happenings — using the Calendarius recurrence engine.
+          {{ page().lead }}
           <p>
-            <ion-note
-              >Composition of the Calendarius happening list and editor is
-              pending its contract service being wired into NoticeBoard.cc.</ion-note
-            >
+            <ion-note>{{ page().note }}</ion-note>
           </p>
         </ion-card-content>
       </ion-card>
     </ion-content>
   `,
 })
-export class CalendarPageComponent {}
+export class CalendarPageComponent {
+  private readonly languageService = inject(CommunitycentrumLanguageService);
+  protected page = () => this.languageService.$copy().pages.calendar;
+}

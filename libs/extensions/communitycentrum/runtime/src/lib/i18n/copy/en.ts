@@ -1,0 +1,110 @@
+/**
+ * English copy — the base locale. This is the current, hand-written NoticeBoard.cc
+ * wording; the other locales are translated against it.
+ *
+ * The Copy contract makes a MISSING string a type error, but it cannot tell you a
+ * translation has gone STALE. If you change a claim here, change it in pl/fr/de too.
+ */
+import type { Copy } from './types';
+
+export const en: Copy = {
+  common: {
+    back: 'Back',
+    capacity: 'Capacity',
+    availability: 'Availability',
+    today: 'Today',
+    loading: 'Loading…',
+    language: 'Language',
+    space: 'Space',
+    upToPeople: 'Up to {n} people',
+    localeDatesNote: 'Dates and times are shown in your chosen language.',
+  },
+
+  nav: {
+    dashboard: 'Dashboard',
+    calendar: 'Calendar',
+    rooms: 'Rooms',
+    bookings: 'Bookings',
+    contacts: 'Contacts',
+    activities: 'Activities',
+    competitions: 'Competitions',
+  },
+
+  rooms: {
+    'main-hall': 'Main Hall',
+    'sports-hall': 'Sports Hall',
+    'meeting-room': 'Meeting Room',
+    classroom: 'Classroom',
+    kitchen: 'Kitchen',
+    studio: 'Studio',
+  },
+
+  pages: {
+    dashboard: {
+      title: 'Dashboard',
+      cardTitle: 'Your community centre',
+      subtitle: 'NoticeBoard.cc',
+      lead: 'Run your community centre in one place — calendar, rooms, bookings, people and community activities. Jump into a section below.',
+    },
+
+    calendar: {
+      title: 'Calendar',
+      cardTitle: 'Centre calendar',
+      subtitle: 'Backed by Calendarius',
+      lead: 'The community-centre schedule — classes, events and recurring happenings — using the Calendarius recurrence engine.',
+      note: 'Composition of the Calendarius happening list and editor is pending its contract service being wired into NoticeBoard.cc. Dates and times will be shown in your chosen language.',
+    },
+
+    rooms: {
+      title: 'Rooms',
+      cardTitle: 'Centre rooms',
+      subtitle: 'Backed by Assetus',
+      leadBefore: "The centre's bookable spaces, modelled as Assetus ",
+      leadAfter: ' assets. Select a room to see its details.',
+      note: 'Rooms below are seed examples; real rooms load from Assetus once its asset service is wired.',
+    },
+
+    room: {
+      fallbackTitle: 'Room',
+      subtitle: 'Backed by Assetus',
+      mappingLabel: 'Assetus mapping',
+      note: 'Facilities, availability and bookings appear once this room is a real Assetus asset with a Calendarius calendar. Times are shown in your chosen language.',
+      notFound: 'Room not found.',
+    },
+
+    bookings: {
+      title: 'Bookings',
+      cardTitle: 'Room bookings',
+      subtitle: 'Planned: Bookius',
+      lead: 'Let members reserve rooms and resources for a time slot.',
+      note: 'The Bookius data model exists, but its backend endpoints are still stubs — bookings are not yet created. Tracked as a known gap. Slot times will be shown in your chosen language.',
+      comingSoon: 'Coming soon',
+    },
+
+    contacts: {
+      title: 'Contacts',
+      cardTitle: 'People & organisations',
+      subtitle: 'Backed by Contactus',
+      lead: 'Members, staff, instructors and partner organisations of the centre — using the production Contactus extension.',
+      note: 'Contactus roles are group-scoped (member / customer). A dedicated instructor / organisation partition would need customisation and is tracked as a known gap.',
+    },
+
+    activities: {
+      title: 'Activities',
+      cardTitle: 'Community activities',
+      subtitle: 'Planned: ToGethered',
+      lead: 'Weekly timetable, regular groups and the community notice board.',
+      note: "This reuses ToGethered's regularActivities, regularOccurrences and regularNotices model. The ToGethered UI is an early scaffold, so this section is a roadmap placeholder. Tracked as a known gap.",
+      comingSoon: 'Coming soon',
+    },
+
+    competitions: {
+      title: 'Competitions',
+      cardTitle: 'Local competitions',
+      subtitle: 'Planned: Competios',
+      lead: 'Run and follow local competitions and tournaments at the centre.',
+      note: 'Competios has a working UI, but it is a standalone app that is not yet a composable Sneat extension. This section is a roadmap placeholder until that library extraction lands. Tracked as a known gap.',
+      comingSoon: 'Coming soon',
+    },
+  },
+};

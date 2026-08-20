@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import {
   IonBadge,
   IonButtons,
@@ -14,6 +14,7 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
+import { CommunitycentrumLanguageService } from '../../services/communitycentrum-language.service';
 
 // Competitions section. Intended to surface local competitions via Competios.
 // Competios has a real frontend, but it is a standalone app package — not yet
@@ -43,30 +44,29 @@ import {
         <ion-buttons slot="start">
           <ion-menu-button />
         </ion-buttons>
-        <ion-title>Competitions</ion-title>
+        <ion-title>{{ page().title }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
       <ion-card>
         <ion-card-header>
           <ion-card-title>
-            Local competitions <ion-badge color="medium">Coming soon</ion-badge>
+            {{ page().cardTitle }}
+            <ion-badge color="medium">{{ page().comingSoon }}</ion-badge>
           </ion-card-title>
-          <ion-card-subtitle>Planned: Competios</ion-card-subtitle>
+          <ion-card-subtitle>{{ page().subtitle }}</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
-          Run and follow local competitions and tournaments at the centre.
+          {{ page().lead }}
           <p>
-            <ion-note
-              >Competios has a working UI, but it is a standalone app that is not
-              yet a composable Sneat extension. This section is a roadmap
-              placeholder until that library extraction lands. Tracked as a known
-              gap.</ion-note
-            >
+            <ion-note>{{ page().note }}</ion-note>
           </p>
         </ion-card-content>
       </ion-card>
     </ion-content>
   `,
 })
-export class CompetitionsPageComponent {}
+export class CompetitionsPageComponent {
+  private readonly languageService = inject(CommunitycentrumLanguageService);
+  protected page = () => this.languageService.$copy().pages.competitions;
+}

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import {
   IonBadge,
   IonButtons,
@@ -14,6 +14,7 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
+import { CommunitycentrumLanguageService } from '../../services/communitycentrum-language.service';
 
 // Activities section. Intended to surface the ToGethered extension's regular
 // activities, occurrences and notices (the "notice board" primitive). The
@@ -43,30 +44,29 @@ import {
         <ion-buttons slot="start">
           <ion-menu-button />
         </ion-buttons>
-        <ion-title>Activities</ion-title>
+        <ion-title>{{ page().title }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
       <ion-card>
         <ion-card-header>
           <ion-card-title>
-            Community activities <ion-badge color="medium">Coming soon</ion-badge>
+            {{ page().cardTitle }}
+            <ion-badge color="medium">{{ page().comingSoon }}</ion-badge>
           </ion-card-title>
-          <ion-card-subtitle>Planned: ToGethered</ion-card-subtitle>
+          <ion-card-subtitle>{{ page().subtitle }}</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
-          Weekly timetable, regular groups and the community notice board.
+          {{ page().lead }}
           <p>
-            <ion-note
-              >This reuses ToGethered's <code>regularActivities</code>,
-              <code>regularOccurrences</code> and <code>regularNotices</code>
-              model. The ToGethered UI is an early scaffold, so this section is a
-              roadmap placeholder. Tracked as a known gap.</ion-note
-            >
+            <ion-note>{{ page().note }}</ion-note>
           </p>
         </ion-card-content>
       </ion-card>
     </ion-content>
   `,
 })
-export class ActivitiesPageComponent {}
+export class ActivitiesPageComponent {
+  private readonly languageService = inject(CommunitycentrumLanguageService);
+  protected page = () => this.languageService.$copy().pages.activities;
+}

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import {
   IonBadge,
   IonButtons,
@@ -14,6 +14,7 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
+import { CommunitycentrumLanguageService } from '../../services/communitycentrum-language.service';
 
 // Bookings section. Intended to be backed by the Bookius extension (room /
 // resource bookings). Bookius's data model is solid but its API endpoints are
@@ -42,28 +43,29 @@ import {
         <ion-buttons slot="start">
           <ion-menu-button />
         </ion-buttons>
-        <ion-title>Bookings</ion-title>
+        <ion-title>{{ page().title }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
       <ion-card>
         <ion-card-header>
           <ion-card-title>
-            Room bookings <ion-badge color="medium">Coming soon</ion-badge>
+            {{ page().cardTitle }}
+            <ion-badge color="medium">{{ page().comingSoon }}</ion-badge>
           </ion-card-title>
-          <ion-card-subtitle>Planned: Bookius</ion-card-subtitle>
+          <ion-card-subtitle>{{ page().subtitle }}</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
-          Let members reserve rooms and resources for a time slot.
+          {{ page().lead }}
           <p>
-            <ion-note
-              >The Bookius data model exists, but its backend endpoints are still
-              stubs — bookings are not yet created. Tracked as a known gap.</ion-note
-            >
+            <ion-note>{{ page().note }}</ion-note>
           </p>
         </ion-card-content>
       </ion-card>
     </ion-content>
   `,
 })
-export class BookingsPageComponent {}
+export class BookingsPageComponent {
+  private readonly languageService = inject(CommunitycentrumLanguageService);
+  protected page = () => this.languageService.$copy().pages.bookings;
+}

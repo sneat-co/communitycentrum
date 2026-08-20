@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonButtons,
@@ -19,6 +19,8 @@ import {
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { COMMUNITYCENTRUM_ROOMS } from './rooms';
+import { CommunitycentrumLanguageService } from '../../services/communitycentrum-language.service';
+import { LocaleFormatService } from '../../services/locale-format.service';
 
 // Rooms section — a first-class NoticeBoard.cc experience over the Assetus
 // extension (rooms are Assetus `dwelling` assets). Lists the centre's rooms;
@@ -51,23 +53,19 @@ import { COMMUNITYCENTRUM_ROOMS } from './rooms';
         <ion-buttons slot="start">
           <ion-menu-button />
         </ion-buttons>
-        <ion-title>Rooms</ion-title>
+        <ion-title>{{ page().title }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
       <ion-card>
         <ion-card-header>
-          <ion-card-title>Centre rooms</ion-card-title>
-          <ion-card-subtitle>Backed by Assetus</ion-card-subtitle>
+          <ion-card-title>{{ page().cardTitle }}</ion-card-title>
+          <ion-card-subtitle>{{ page().subtitle }}</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
-          The centre's bookable spaces, modelled as Assetus <code>dwelling</code>
-          assets. Select a room to see its details.
+          {{ page().leadBefore }}<code>dwelling</code>{{ page().leadAfter }}
           <p>
-            <ion-note
-              >Rooms below are seed examples; real rooms load from Assetus once
-              its asset service is wired.</ion-note
-            >
+            <ion-note>{{ page().note }}</ion-note>
           </p>
         </ion-card-content>
         <ion-list>
@@ -75,8 +73,8 @@ import { COMMUNITYCENTRUM_ROOMS } from './rooms';
             <ion-item button [routerLink]="[room.id]" routerDirection="root">
               <ion-icon name="albums" slot="start" />
               <ion-label>
-                {{ room.name }}
-                <p>Up to {{ room.capacity }} people</p>
+                {{ languageService.roomName(room.id) }}
+                <p>{{ capacityLabel(room.capacity) }}</p>
               </ion-label>
             </ion-item>
           }
@@ -86,5 +84,16 @@ import { COMMUNITYCENTRUM_ROOMS } from './rooms';
   `,
 })
 export class RoomsPageComponent {
+  protected readonly languageService = inject(CommunitycentrumLanguageService);
+  private readonly localeFormat = inject(LocaleFormatService);
+
   protected readonly rooms = COMMUNITYCENTRUM_ROOMS;
+  protected page = () => this.languageService.$copy().pages.rooms;
+
+  // "Up to {n} people" with the number formatted for the current locale.
+  protected capacityLabel(capacity: number): string {
+    return this.languageService
+      .$copy()
+      .common.upToPeople.replace('{n}', this.localeFormat.formatNumber(capacity));
+  }
 }

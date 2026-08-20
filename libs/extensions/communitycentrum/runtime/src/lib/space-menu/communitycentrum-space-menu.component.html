@@ -2,7 +2,7 @@
   <!-- Space selector: switch between the user's spaces (like sneat-app). -->
   <ion-item>
     <ion-select
-      label="Space"
+      [label]="languageService.$copy().common.space"
       [value]="$space().id"
       interface="popover"
       (ionChange)="onSpaceSelected($event)"
@@ -20,7 +20,7 @@
         @let space = $space();
         <ion-select-option [value]="space?.id">
           @if (!space || (!space.id && !space.type)) {
-            Loading...
+            {{ languageService.$copy().common.loading }}
           } @else {
             {{ space.brief?.title || (space.type | titlecase) || space.id }}
           }
@@ -29,7 +29,7 @@
     </ion-select>
   </ion-item>
 
-  <!-- The seven community-centre sections. -->
+  <!-- The seven community-centre sections. Labels are localised per section. -->
   @for (section of sections; track section.segment) {
     <ion-item
       tappable
@@ -39,9 +39,23 @@
       (click)="closeMenu()"
     >
       <ion-icon [name]="section.icon" slot="start" />
-      <ion-label>{{ section.title }}</ion-label>
+      <ion-label>{{ languageService.navLabel(section.segment) }}</ion-label>
     </ion-item>
   }
+
+  <!-- Language switcher: native labels, no flags. -->
+  <ion-item>
+    <ion-select
+      [label]="languageService.$copy().common.language"
+      [value]="languageService.$lang()"
+      interface="popover"
+      (ionChange)="languageService.onLangSelected($event)"
+    >
+      @for (lang of languageService.langs; track lang.code) {
+        <ion-select-option [value]="lang.code">{{ lang.label }}</ion-select-option>
+      }
+    </ion-select>
+  </ion-item>
 
   <sneat-auth-menu-item />
 </ion-list>

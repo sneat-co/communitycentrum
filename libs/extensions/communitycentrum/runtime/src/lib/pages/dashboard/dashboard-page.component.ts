@@ -14,10 +14,13 @@ import {
   IonLabel,
   IonList,
   IonMenuButton,
+  IonNote,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { COMMUNITYCENTRUM_SERVICE } from '@sneat/extension-communitycentrum-contract';
+import { CommunitycentrumLanguageService } from '../../services/communitycentrum-language.service';
+import { LocaleFormatService } from '../../services/locale-format.service';
 
 // NoticeBoard.cc dashboard: the community-centre home screen. A native summary
 // that links out to the other six sections. Sections come from the extension
@@ -42,6 +45,7 @@ import { COMMUNITYCENTRUM_SERVICE } from '@sneat/extension-communitycentrum-cont
     IonItem,
     IonIcon,
     IonLabel,
+    IonNote,
   ],
   template: `
     <ion-header>
@@ -49,18 +53,24 @@ import { COMMUNITYCENTRUM_SERVICE } from '@sneat/extension-communitycentrum-cont
         <ion-buttons slot="start">
           <ion-menu-button />
         </ion-buttons>
-        <ion-title>Dashboard</ion-title>
+        <ion-title>{{ copy().pages.dashboard.title }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
       <ion-card>
         <ion-card-header>
-          <ion-card-title>Your community centre</ion-card-title>
-          <ion-card-subtitle>NoticeBoard.cc</ion-card-subtitle>
+          <ion-card-title>{{ copy().pages.dashboard.cardTitle }}</ion-card-title>
+          <ion-card-subtitle>{{
+            copy().pages.dashboard.subtitle
+          }}</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
-          Run your community centre in one place — calendar, rooms, bookings,
-          people and community activities. Jump into a section below.
+          {{ copy().pages.dashboard.lead }}
+          <p>
+            <ion-note
+              >{{ copy().common.today }}: {{ todayLabel() }}</ion-note
+            >
+          </p>
         </ion-card-content>
         <ion-list>
           @for (section of sections; track section.segment) {
@@ -70,7 +80,7 @@ import { COMMUNITYCENTRUM_SERVICE } from '@sneat/extension-communitycentrum-cont
               routerDirection="root"
             >
               <ion-icon [name]="section.icon" slot="start" />
-              <ion-label>{{ section.title }}</ion-label>
+              <ion-label>{{ languageService.navLabel(section.segment) }}</ion-label>
             </ion-item>
           }
         </ion-list>
@@ -80,9 +90,19 @@ import { COMMUNITYCENTRUM_SERVICE } from '@sneat/extension-communitycentrum-cont
 })
 export class DashboardPageComponent {
   private readonly service = inject(COMMUNITYCENTRUM_SERVICE);
+  protected readonly languageService = inject(CommunitycentrumLanguageService);
+  private readonly localeFormat = inject(LocaleFormatService);
+
+  protected readonly copy = this.languageService.$copy;
 
   // Every section except the dashboard itself (this is the dashboard).
   protected readonly sections = this.service
     .sections()
     .filter((s) => s.segment !== 'dashboard');
+
+  // Today's date, formatted for the current language via Intl (not a DatePipe,
+  // which is locked to the bootstrap LOCALE_ID). Re-formats on language switch.
+  protected todayLabel(): string {
+    return this.localeFormat.formatDate(new Date());
+  }
 }

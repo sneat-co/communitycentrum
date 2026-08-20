@@ -1,9 +1,9 @@
 /**
  * English copy — the base locale.
  *
- * Keep in step with ru.ts: the Copy contract makes a missing string a type
- * error, but it cannot tell you a translation has gone stale. If you change a
- * claim here, change it there.
+ * Keep in step with pl.ts, fr.ts and de.ts: the Copy contract makes a missing
+ * string a type error, but it cannot tell you a translation has gone stale.
+ * If you change a claim here, change it there.
  *
  * Honesty note: the feature cards mark what is usable today ('live') vs. what
  * is on the roadmap ('soon'). Calendar, Rooms and Contacts are wired; Bookings,

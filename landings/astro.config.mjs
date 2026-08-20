@@ -22,7 +22,7 @@ export default defineConfig({
     sitemap(
       createSitemapConfig({
         site: SITE_URL,
-        locales: ["en", "ru"],
+        locales: ["en", "pl", "fr", "de"],
         defaultLocale: "en",
       }),
     ),
