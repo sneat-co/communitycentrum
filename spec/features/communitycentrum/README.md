@@ -1,0 +1,175 @@
+---
+format: https://specscore.md/feature-specification
+status: Draft
+---
+
+# Feature: NoticeBoard.cc — Community centre in one place (communitycentrum)
+
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/communitycentrum/spec/features/communitycentrum?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/communitycentrum/spec/features/communitycentrum?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/communitycentrum/spec/features/communitycentrum?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/communitycentrum/spec/features/communitycentrum?op=request-change) |
+**Status:** Draft
+**Date:** 2026-08-20
+**Owner:** alex
+**Source Ideas:** communitycentrum
+**Supersedes:** —
+**Grade:** A
+
+## Summary
+
+Umbrella for **NoticeBoard.cc** (`communitycentrum`): a thin composition product that gives a community centre one coherent home over the Sneat extension ecosystem, with a centre modelled as a `community-center` space.
+NoticeBoard is deliberately thin — its capabilities come from existing Sneat
+extensions rather than from new domain logic of its own.
+A centre is a Sneat **space** of the typed `community-center` space type; a user
+registers one, navigates it through a seven-item space menu, and manages rooms,
+calendar, people, bookings, activities and local competitions — each surface
+delegated to Calendarius, the Contactus extension, Assetus, Bookius, ToGethered or
+Competios via their contract packages. This Feature owns the composition contract
+(what NoticeBoard itself is responsible for) and points to its child Features for
+the concrete slices: [centre-registration](centre-registration/README.md),
+[centre-navigation](centre-navigation/README.md) and [rooms](rooms/README.md).
+
+## Contents
+
+| Child | Description |
+|---|---|
+| [centre-registration](centre-registration/README.md) | Registering a community centre by creating a Sneat space of type `community-center` (`POST /v0/spaces/create_space {type:'community-center', title}`, title required) and redirecting into the new space. |
+| [centre-navigation](centre-navigation/README.md) | The space-scoped nav scaffold of seven items (Dashboard, Calendar, Rooms, Bookings, Contacts, Community/Activities, Competitions), each routing under `/space/community-center/:spaceID/<segment>` to a resolvable page. |
+| [rooms](rooms/README.md) | Rooms as a first-class NoticeBoard experience over Assetus `dwelling` assets (Main Hall, Sports Hall, Meeting Room, Classroom, Kitchen, Studio), exposing details/capacity/facilities/calendar/availability/bookings at scaffold level. |
+
+## Problem
+
+A small community centre needs rooms, a calendar, people and organisations, room
+bookings, community activities and local competitions — and today it either buys
+and integrates several separate SaaS tools or goes without. The Sneat ecosystem
+already provides every one of those primitives as an extension, but nothing frames
+them as a single coherent product for a centre operator. The risk in building this
+is the opposite failure: reinventing Calendarius, Contactus, Assetus, Bookius,
+ToGethered and Competios inside a new app (the maintenance-multiplying mistake), or
+inventing a parallel tenant model for "a centre" instead of using a Sneat space
+(the cross-app-recognition-breaking mistake that `gametable`'s free-form untyped
+space type edges toward). This umbrella pins down what NoticeBoard **is** — a thin
+composition layer over a `community-center` space — so its child Features stay
+small, honest, and free of duplicated domain logic.
+
+## Behavior
+
+### Thin composition
+
+#### REQ: thin-composition
+
+NoticeBoard.cc MUST deliver its capabilities by **composing existing Sneat
+extensions** (Calendarius, the Contactus extension, Assetus, Bookius, ToGethered,
+Competios) through their `@sneat/extension-<id>-contract` packages — declared as
+peer dependencies and consumed via injected contract service tokens. NoticeBoard
+MUST NOT import another extension's runtime, and MUST NOT reimplement a capability an
+existing extension already owns. Where a composed extension is incomplete, NoticeBoard
+MUST integrate to its **current** capability and document the gap in the relevant
+child Feature rather than forking or rebuilding it.
+
+### A centre is a space
+
+#### REQ: centre-is-a-space
+
+A community centre MUST be represented as a Sneat **space** of the typed
+`community-center` space type — not a new parallel tenant/organisation model. The
+`community-center` type MUST be a first-class value of the typed space model
+(frontend union + validation set, backend `coretypes` enum + validator), so that
+`create_space` validates it and other Sneat surfaces recognise a centre space.
+Space membership, authentication (Firebase) and space-scoped routing
+(`/space/community-center/:spaceID/...`) MUST be reused unchanged.
+
+### Complete but honest scaffold
+
+#### REQ: seven-item-scaffold
+
+NoticeBoard MUST present all **seven** centre surfaces — Dashboard, Calendar, Rooms,
+Bookings, Contacts, Community/Activities, Competitions — as a complete nav scaffold.
+The three surfaces with mature reuse (Calendar, Contacts, Rooms) MUST be wired to
+real extension capability; the three thinner surfaces (Bookings, Community/Activities,
+Competitions) MUST be scaffolded to current capability with their integration gaps
+documented, so the navigation is complete and each thin surface can harden in place
+without a redesign. Dashboard MUST be a NoticeBoard-native summary surface.
+
+## Acceptance Criteria
+
+### AC: capability-via-contracts (verifies REQ:thin-composition)
+
+**Scenario:** composed capability comes from extension contracts, not new logic
+**Given** a NoticeBoard surface backed by a reused extension (e.g. Contacts over the Contactus extension)
+**When** the surface renders its data
+**Then** it obtains that data through the extension's injected contract service token, with the extension declared as a peer dependency and no import of the extension's runtime.
+
+### AC: incomplete-extension-documents-gap (verifies REQ:thin-composition)
+
+**Scenario:** an incomplete extension is integrated to current capability, not forked
+**Given** a reused extension that is incomplete (e.g. Bookius endpoints are stubs)
+**When** NoticeBoard surfaces its capability
+**Then** it integrates to the extension's current capability and the gap is documented in the relevant child Feature, with no duplicated or forked implementation.
+
+### AC: centre-space-is-typed (verifies REQ:centre-is-a-space)
+
+**Scenario:** a centre is a typed community-center space
+**Given** the typed space model with `community-center` added to the frontend union/validation set and the backend `coretypes` enum/validator
+**When** a centre is created
+**Then** it is a Sneat space of type `community-center` (not a parallel tenant model), reusing space membership, Firebase auth and `/space/community-center/:spaceID/...` routing.
+
+### AC: nav-complete-and-honest (verifies REQ:seven-item-scaffold)
+
+**Scenario:** all seven surfaces present; solid wired, thin scaffolded
+**Given** a centre space
+**When** the space menu renders
+**Then** all seven items appear — Calendar, Contacts and Rooms wired to real extension capability; Bookings, Community/Activities and Competitions scaffolded with documented gaps; and Dashboard as a NoticeBoard-native summary.
+
+## Architecture & Dependencies
+
+- **Owning space** — `spaceus`; the new typed `community-center` space type added to
+  the frontend space-type union + validation set and the backend
+  `sneat-go-core/coretypes` enum + `IsValidSpaceType` validator. Auth and membership
+  via Sneat/Firebase.
+- **Composed extensions (contract-only)** — Calendarius (Calendar), the Contactus
+  extension (Contacts), Assetus (Rooms), Bookius (Bookings), ToGethered
+  (Community/Activities), Competios (Competitions), each via
+  `@sneat/extension-<id>-contract` and injected service tokens.
+- **App shape** — mirrors `sneat-ext-template`: an Nx Angular/Ionic app with an
+  app-level `communitycentrum-space-menu`, a runtime routing module of lazy standalone
+  pages, an Astro `landings/` site, and the reusable Cloudflare `cf-deploy` CI.
+- **Repos** — implementation repo `communitycentrum`; public contract repo
+  `ext-communitycentrum` publishing `@sneat/extension-communitycentrum-contract`.
+- **Reference only (not a dependency)** — `gametable` (venue-operating-system) is a
+  structural/domain reference; NoticeBoard composes the real extensions instead of
+  `gametable`'s local mocks.
+
+**Integration-maturity map:** solid, wireable reuse today — Calendarius, the
+Contactus extension, Assetus. Thin/placeholder — Bookius (endpoints are stubs),
+ToGethered (UI is an early scaffold), Competios (a standalone `@competios/frontend`
+app, not yet a composable `@sneat/extension-competios`). See each child Feature for
+the specific gap.
+
+## Not Doing
+
+- **New domain logic for any composed capability** — calendar, contacts, assets,
+  bookings, activities and competitions logic stay in their extensions.
+- **A new tenant/organisation model** — a centre is a `community-center` space.
+- **Payments, CRM, messaging, analytics or membership subsystems** — out of scope
+  for this product.
+- **Multi-centre hierarchies / franchises / cross-centre rollups** — one space = one
+  centre in this slice.
+- **The concrete registration, navigation and rooms behavior** — owned by the child
+  Features [centre-registration](centre-registration/README.md),
+  [centre-navigation](centre-navigation/README.md) and [rooms](rooms/README.md).
+
+## Open Questions
+
+- **`community-center` slug format** — kebab-case `community-center` (owner's literal,
+  URL-friendly, current default) vs snake_case `community_center` (matching existing
+  multiword frontend types like `sport_club`); one consistent slug must span the
+  frontend union/validation set, the backend `coretypes` enum/validator and the URL
+  segment.
+- **Competitions composition path** — extract a composable `@sneat/extension-competios`
+  library, embed, or link the standalone `@competios/frontend` app? (Detailed in
+  [centre-navigation](centre-navigation/README.md).)
+- **Feature-spec home** — these Features live in the `communitycentrum` implementation
+  repo (product-repo convention, as Sourcer does) rather than the public
+  `ext-communitycentrum` contract repo; confirm this is intended.
+
+---
+*This document follows the https://specscore.md/feature-specification*

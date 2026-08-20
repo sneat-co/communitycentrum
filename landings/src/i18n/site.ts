@@ -3,8 +3,8 @@
  * locale-independent SiteMeta (identity) and a per-locale SiteChrome (the words
  * the shared Header/Footer render). BaseLayout passes both down.
  *
- * TODO(fork): set `url` to match astro.config `site:`, set the GA4 id (or leave
- * analytics off), and adjust `appRoutes` if the app mounts more root paths.
+ * Analytics is off (gaMeasurementId: null). `appRoutes` lists the root paths
+ * the Angular SPA owns and that must NOT be localised.
  */
 import type { SiteMeta, SiteChrome } from '@sneat/astro/config';
 import { getCopy } from './copy';
@@ -13,7 +13,7 @@ import type { LangCode } from './languages';
 export const siteMeta: SiteMeta = {
   name: getCopy('en').site.brand,
   // Keep in step with astro.config `site:`.
-  url: 'https://example.com',
+  url: 'https://noticeboard.cc',
   // Fallback only. SiteMeta is locale-independent, so this line can only ever be
   // one language; BaseLayout passes the page locale's own seoDescription as
   // `siteDescription`, and that is what reaches the JSON-LD graph.

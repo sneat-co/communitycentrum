@@ -1,80 +1,92 @@
-# sneat-ext-template
+# NoticeBoard.cc — `communitycentrum`
 
-Starter implementation repository for a Sneat extension. It contains an Nx
-workspace, Angular/Ionic app, and one host-facing runtime package.
+**Run your community centre in one place.**
+
+NoticeBoard.cc is a Sneat product for **community centres and similar local venues**. It brings a centre's **calendar, rooms, bookings, people & organisations, community activities, and local competitions** into one place. It is deliberately a **thin composition layer** over existing Sneat extensions — it owns presentation and a small backend seam, not parallel stores for spaces, contacts, calendars, bookings, or competitions.
+
+- **Brand:** NoticeBoard.cc · **Domain:** `noticeboard.cc` · **Extension id:** `communitycentrum`
+- A **community centre = a Sneat space** of type **`community-center`** (no parallel tenant model).
+- Not an ERP. Small on purpose; capabilities come from the extensions it composes.
 
 ## Repository model
 
-- `<id>` owns the implementation app and `@sneat/extension-<id>` runtime.
-- `ext-<id>` owns the public `@sneat/extension-<id>-contract` package.
+This repo (`communitycentrum`) is the **implementation** — the Ionic app, the Go backend seam, the Astro landing site, and a local **starter contract** package. It was scaffolded from [`sneat-ext-template`](../sneat-ext-template) via `./customize.sh communitycentrum`.
 
-The implementation never copies contract source. It consumes the published
-contract package just as another extension would.
+The public contract package `@sneat/extension-communitycentrum-contract` starts life **local** (in `libs/extensions/communitycentrum/contract/`, a workspace package) and can graduate to a separate `ext-communitycentrum` repo + npm publish once it has cross-repo consumers.
 
 ## Layout
 
 ```text
 apps/
-  communitycentrum-app/        # Ionic composition root
-  communitycentrum-app-e2e/    # Playwright harness
+  communitycentrum-app/         # Ionic composition root (the NoticeBoard app)
+  communitycentrum-app-e2e/     # Playwright harness
 libs/extensions/communitycentrum/
-  runtime/             # @sneat/extension-communitycentrum
-landings/               # Astro marketing site (see landings/README.md)
-backend/                # Go domain module (see backend/README.md)
+  contract/                     # @sneat/extension-communitycentrum-contract (local starter surface)
+  runtime/                      # @sneat/extension-communitycentrum (pages, space-menu, provide fn, routes)
+backend/                        # Go module github.com/sneat-co/communitycentrum/backend (thin ports seam)
+landings/                       # Astro marketing site → noticeboard.cc (Cloudflare Worker)
+spec/                           # SpecScore feature specs (see below)
+docs/                           # design notes incl. the Competios UI-extraction proposal
+.github/workflows/              # backend-ci, frontend-ci, deploy-landings (Cloudflare)
 ```
 
-The corresponding [`sneat-ext-contract-template`](../sneat-ext-contract-template)
-repository owns
-`@sneat/extension-communitycentrum-contract`.
+## Navigation & centre context
 
-## Backend
+The app mounts space-scoped routes at `/space/:spaceType/:spaceID/…` (standard Sneat). Inside a centre (`/space/community-center/:spaceID/…`) the side menu exposes seven items:
 
-`backend/` is a Go domain module (`github.com/sneat-co/communitycentrum/backend`) built
-to the org's
-[ports-and-adapters standard](https://github.com/sneat-co/sneat-specs/blob/main/standards/extension-backend-architecture.md):
-it depends on `dal-go/dalgo` only — never `sneat-go-core`, `sneat-core-modules`,
-or another extension's backend — and expresses platform/cross-extension needs
-as ports, satisfied by adapters in the host composition root (`sneat-go`). See
-[`backend/README.md`](backend/README.md).
+| Nav item | Route segment | Backed by | Status |
+|---|---|---|---|
+| Dashboard | `dashboard` | NoticeBoard-native summary | scaffold |
+| Calendar | `calendar` | **Calendarius** (`@sneat/extension-calendarius-*`) | reuse |
+| Rooms | `rooms` (+ `rooms/:roomID`) | **Assetus** `dwelling` assets | reuse (dedicated NoticeBoard experience) |
+| Bookings | `bookings` | **Bookius** | stub — see gaps |
+| Contacts | `contacts` | **Contactus** (`@sneat/extension-contactus-*`) | reuse |
+| Community / Activities | `activities` | **ToGethered** `regularActivities/regularNotices` | stub — see gaps |
+| Competitions | `competitions` | **Competios** | placeholder — see gaps |
 
-CI (`.github/workflows/backend-ci.yml`) runs lint/test/build on every push and
-PR touching `backend/**`, and auto-tags the next `backend/vX.Y.Z` release on
-push to `main`.
+### Centre registration
 
-This is distinct from `ext-<id>`'s own `backend/` (the **contract** module —
-`dto4<id>` types, briefs, facade interfaces). This one is the
-**implementation** — DBOs, storage, facade bodies.
+A user registers a centre → a Sneat space is created with type **`community-center`** via `POST /v0/spaces/create_space { type: 'community-center', title }` (title required), then the app redirects into the new space. See `spec/features/communitycentrum/centre-registration`.
 
-## Runtime API
+> ⚠️ **The `community-center` space type needs a platform release to work end-to-end.** The app consumes published `@sneat/*` and the deployed backend uses published `sneat-go-core`; the backend's `IsValidSpaceType` must accept `community-center` for `create_space` to succeed. The exact additions are prepared on the `communitycentrum-space-type` branch of `sneat-libs` (`SpaceType` union + `concreteSpaceTypes`) and `sneat-go-core` (`coretypes/space_type.go`), pending a coordinated core release + backend redeploy. Until then, registration submits the type as a string but the backend will reject it.
 
-The runtime package is deliberately an application-integration surface. Its
-root entry point exports provider functions and route arrays only. It does not
-export concrete services, pages, or components for other extension libraries to
-consume.
+### Rooms (dedicated, over Assetus)
 
-```ts
-import { provideCommunitycentrum, communitycentrumSpaceRoutes } from '@sneat/extension-communitycentrum';
+Rooms are a first-class NoticeBoard feature implemented on Assetus `dwelling` assets. Seed room types: **Main Hall, Sports Hall, Meeting Room, Classroom, Kitchen, Studio** (mapped onto dwelling subtypes / `utility`). A room is scaffolded to expose details, capacity, features, calendar, availability and bookings. See `spec/features/communitycentrum/rooms`.
 
-bootstrapApplication(App, {
-  providers: [...provideCommunitycentrum(), provideRouter(communitycentrumSpaceRoutes)],
-});
-```
+## Reused extensions & known integration gaps
 
-Extension libraries use contract tokens; only the app composition root imports a
-different extension's runtime package. Reusable components deserve a separate
-`@sneat/extension-<id>-ui` package only when another extension needs them.
+NoticeBoard integrates each extension **at its current capability** and documents the gap rather than rebuilding it:
 
-## Create a new extension
+- **Calendarius** — production; drives Calendar. ✅
+- **Contactus** — production; drives Contacts. Contact roles are **group-scoped**, not hard member/instructor/organisation types (a hard partition would need Contactus changes). Roles per the platform model: centre staff = `member`, public = `customer` (Competios decision 0009) — NoticeBoard does **not** invent roles.
+- **Assetus** — MVP; rooms modelled as `dwelling` assets. No lending/sharing layer (deferred to a future Yardius). ✅ for inventory.
+- **Bookius** — **scaffold/stub**: booking model is solid but endpoints are placeholders. Bookings is a stub surface until the Bookius backend lands. A shared bookings port (rooms ↔ tables) is a cross-product coordination item.
+- **ToGethered** — the closest fit: it already models `regularActivities`, `regularOccurrences`, `regularNotices`, `regularMembers` and a `competitionSchedulingRequests` seam. NoticeBoard should **extend** this rather than design a schema. UI is an early scaffold, so Activities is a stub.
+- **Competios** — real UI exists but only as a **standalone SSR app** (`@competios/frontend`), not yet a composable `@sneat/extension-competios-*` library; its public read API is live (`/v0/api4competios/v1/public/…`). Competitions is a placeholder until the UI is extracted — see [`docs/competios-ui-extraction-proposal.md`](docs/competios-ui-extraction-proposal.md).
 
-Clone this repository as `<id>`, rename `template` with `./customize.sh <id>`,
-and create a paired `ext-<id>` repository from `sneat-ext-contract-template`. Publish the
-contract first, update the implementation's dependency range, then build:
+### Platform / cross-product coordination (do not change unilaterally)
+
+Coordinated with GameTable.space via [`backstage/NoticeBoard.cc.md`](https://github.com/sneat-co/backstage/blob/main/NoticeBoard.cc.md):
+
+- Firestore rules are read-only + membership-gated → a **public, no-account surface needs a server-side read endpoint** (the Astro marketing site is fine; the app is authed).
+- Competios **CORS** does not list `noticeboard.cc`; adding it, a shared public read path, a shared bookings port, and space-type role registration are **shared changes** to agree in backstage — NoticeBoard must not edit `sneat-go/pkg/modules/competios/*` or `sneat-core-modules/linkage/*` directly (GameTable actively changes them).
+
+## Commands
 
 ```sh
-pnpm install
-pnpm exec nx run-many -t lint test build
-(cd backend && go build ./... && go test ./...)
+pnpm install                                   # install workspace deps
+pnpm exec nx build communitycentrum-app        # build the Ionic app
+pnpm exec nx test extension-communitycentrum-runtime   # runtime lib unit tests
+(cd backend && gofmt -l . && go build ./... && go test ./... -cover)   # backend
+pnpm --dir landings dev                        # run the landing site locally
 ```
 
-See the [extension standards](https://github.com/sneat-co/sneat-libs/tree/main/docs/extension-standards)
-for dependency rules and release sequencing.
+## Deployment (Cloudflare)
+
+The landing site + app are deployed to **Cloudflare** on push to `main` via `.github/workflows/deploy-landings.yml` (reusable `sneat-co/cicd/.github/workflows/cf-deploy.yml@main`), using org-level `CLOUDFLARE_API_TOKEN` (secret) + `CLOUDFLARE_ACCOUNT_ID` (var). The worker is named `communitycentrum` and serves the custom domain **`noticeboard.cc`** (`landings/wrangler.jsonc`). The `noticeboard.cc` DNS zone already exists.
+
+## Specs
+
+- **Idea:** [`backstage/spec/ideas/communitycentrum.md`](https://github.com/sneat-co/backstage/blob/main/spec/ideas/communitycentrum.md) (SpecScore).
+- **Features:** `spec/features/communitycentrum/{centre-registration,centre-navigation,rooms}` — validate with `specscore spec lint`.

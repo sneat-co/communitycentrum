@@ -107,6 +107,16 @@ const home = localeHref(locale, "/");
   </div>
 </section>
 
+<!-- Pricing -->
+<section id="pricing" class="section soft">
+  <div class="container text-center pricing">
+    <p class="eyebrow">{copy.pricing.eyebrow}</p>
+    <h2>{copy.pricing.title}</h2>
+    <p class="pricing-note">{copy.pricing.note}</p>
+    <a class="btn btn-primary" href="/login">{copy.pricing.cta}</a>
+  </div>
+</section>
+
 <!-- Final CTA -->
 <section class="section cta-band">
   <div class="container text-center">
@@ -184,6 +194,15 @@ const home = localeHref(locale, "/");
   .why-tile h3 {
     font-size: 1rem;
     margin: 0.4rem 0 0;
+  }
+
+  .pricing-note {
+    max-width: 52ch;
+    margin-inline: auto;
+    color: var(--color-text-muted);
+  }
+  .pricing .btn {
+    margin-top: var(--space-2);
   }
 
   .cta-band {

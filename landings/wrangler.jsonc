@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // `template` is renamed to your extension id by ./customize.sh.
+  // Worker name = the extension id (set by ./customize.sh).
   "name": "communitycentrum",
   "compatibility_date": "2026-06-23",
   "workers_dev": true,
@@ -14,15 +14,9 @@
     "run_worker_first": true,
     "not_found_handling": "none"
   },
-  // APEX / CUSTOM DOMAIN — commented out by default so this repo deploys to
-  // `workers.dev` immediately (a working preview) with no dependency on a
-  // registered domain. To go live on your apex: uncomment the `routes` block
-  // below, set your real domain, and attach it once (needs Zone:DNS:Edit — see
-  // docs/HOSTING.md). Until then every push deploys a green preview.
-  //
-  // APEX-ONLY BY DEFAULT (recommended). The apex is the single canonical host.
-  // It is attached to this worker as a Cloudflare **Custom Domain** (Cloudflare
-  // manages the proxied DNS record + TLS cert).
+  // APEX / CUSTOM DOMAIN. `noticeboard.cc` is the single canonical host, attached
+  // to this worker as a Cloudflare **Custom Domain** (Cloudflare manages the
+  // proxied DNS record + TLS cert).
   //
   // We deliberately do NOT add a `www.` custom domain here. If you want `www`
   // to work, do NOT add it as a second custom domain (that serves duplicate
@@ -33,7 +27,7 @@
   // Zone:DNS:Edit — a plain OAuth/`workers`-only token cannot create them.
   // Do it once in the Cloudflare dashboard (or with a DNS-scoped token), then
   // CI keeps the worker in sync. See docs/HOSTING.md.
-  // "routes": [
-  //   { "pattern": "example.com", "custom_domain": true }
-  // ]
+  "routes": [
+    { "pattern": "noticeboard.cc", "custom_domain": true }
+  ]
 }

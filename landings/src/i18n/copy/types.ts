@@ -7,10 +7,9 @@
  * copies of the layout to change N copies of the words, and every structural
  * fix has to land N times. So: one template, N copy modules.
  *
- * TODO(copy): this ships as a generic skeleton. Replace the strings in en.ts
- * and ru.ts with your product's real messaging — but keep the SHAPE. Adding a
- * field here is what forces every locale to supply it; the type-checker is the
- * only thing standing between you and a half-translated page.
+ * Keep the SHAPE stable across locales. Adding a field here is what forces every
+ * locale to supply it; the type-checker is the only thing standing between you
+ * and a half-translated page.
  *
  * Deleting a section you don't need is fine — remove it from this interface and
  * every locale module at the same time, and `astro check` will confirm you got
@@ -102,6 +101,9 @@ export interface Copy {
   features: { eyebrow: string; title: string; items: FeatureCopy[] };
 
   why: { eyebrow: string; title: string; tiles: { icon: string; title: string }[] };
+
+  /** A deliberately simple pricing placeholder — free while in early access. */
+  pricing: { eyebrow: string; title: string; note: string; cta: string };
 
   ctaBand: { title: string; text: string; cta: string };
 

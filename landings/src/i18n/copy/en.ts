@@ -1,96 +1,134 @@
 /**
  * English copy — the base locale.
  *
- * TODO(copy): replace every string below with your product's real messaging.
- * This is a working skeleton, not a starting style — see debtus.app or
- * requoter.app for landings built from these same components.
- *
  * Keep in step with ru.ts: the Copy contract makes a missing string a type
  * error, but it cannot tell you a translation has gone stale. If you change a
  * claim here, change it there.
+ *
+ * Honesty note: the feature cards mark what is usable today ('live') vs. what
+ * is on the roadmap ('soon'). Calendar, Rooms and Contacts are wired; Bookings,
+ * Community activities and Local competitions are still coming — say so.
  */
 import type { Copy } from './types';
 
 export const en: Copy = {
   site: {
-    brand: 'Communitycentrum',
-    // tld: '.app',
-    headline: 'A clear, benefit-led',
-    headlineAccent: 'headline.',
-    lede: 'One or two sentences that explain the promise of your product in plain language — what changes for the user, stated as an outcome.',
+    brand: 'NoticeBoard.cc',
+    headline: 'Run your community centre in',
+    headlineAccent: 'one place.',
+    lede: 'NoticeBoard.cc brings your calendar, rooms and bookings together with the people, organisations, activities and local competitions that keep your centre running.',
     navCta: 'Sign in',
     navCtaShort: 'Sign in',
-    ctaPrimary: 'Get started free',
+    ctaPrimary: 'Get started',
     ctaSecondary: 'See how it works',
-    microcopy: '✨ A few trust signals · 🔒 Privacy-first · 🆓 Free to start',
-    seoTitle: 'Communitycentrum — a short, benefit-led tagline.',
+    microcopy: '🗓️ Calendar, rooms & bookings in one place · 🔒 Your centre owns its data · 🆓 Free while in early access',
+    seoTitle: 'NoticeBoard.cc — run your community centre in one place.',
     seoDescription:
-      "One or two sentences describing what your product does and who it's for. This is the default meta description; override it per page.",
+      "NoticeBoard.cc brings your community centre's calendar, rooms, bookings, people, activities and local competitions together in one place.",
   },
 
   nav: [
     { label: 'How it works', href: '#how-it-works' },
     { label: 'Features', href: '#features' },
-    { label: 'Why us', href: '#why' },
+    { label: 'Pricing', href: '#pricing' },
   ],
 
   howItWorks: {
     eyebrow: 'How it works',
-    title: 'Three or four simple steps',
+    title: 'From set-up to a full season',
     steps: [
-      { icon: '1️⃣', title: 'First step', text: 'Describe the first thing a user does.' },
-      { icon: '2️⃣', title: 'Second step', text: 'Describe the second thing a user does.' },
-      { icon: '3️⃣', title: 'Third step', text: 'Describe the third thing a user does.' },
-      { icon: '4️⃣', title: 'Fourth step', text: 'Describe the payoff.' },
+      { icon: '🏢', title: 'Create your centre', text: 'Register your community centre and get a shared space for your team.' },
+      { icon: '🗓️', title: 'Add rooms & calendar', text: 'List your halls, studios and meeting rooms, and put every event on one calendar.' },
+      { icon: '✅', title: 'Open bookings', text: 'Let groups and residents request a room or a slot.' },
+      { icon: '🤝', title: 'Run the season', text: 'Keep people, activities and local competitions in one place.' },
     ],
   },
 
   features: {
     eyebrow: 'Features',
-    title: "What you get today — and what's coming",
+    title: 'What you can do today — and what’s coming',
     items: [
       {
-        icon: '✅',
-        title: 'A live capability',
+        icon: '🗓️',
+        title: 'Shared calendar',
         examples:
-          "Describe a thing the product does today. Use status 'live' and an href to drive the primary action.",
+          'Every class, event and hall booking on one calendar the whole centre can see.',
         status: 'live',
         href: '/login',
-        cta: 'Try it',
+        cta: 'Open',
       },
       {
-        icon: '🧩',
-        title: 'Something on the roadmap',
+        icon: '🏛️',
+        title: 'Rooms',
         examples:
-          "Describe a capability that's coming soon. Use status 'soon' to show a 'Coming soon' pill.",
+          'List your halls, studios, meeting rooms and kitchen — with capacity and facilities in one place.',
+        status: 'live',
+        href: '/login',
+        cta: 'Open',
+      },
+      {
+        icon: '👥',
+        title: 'People & organisations',
+        examples:
+          'Keep members, volunteers, tutors and local groups together as your centre’s contacts.',
+        status: 'live',
+        href: '/login',
+        cta: 'Open',
+      },
+      {
+        icon: '📋',
+        title: 'Bookings',
+        examples:
+          'Let groups and residents request a room or a slot, and confirm bookings without the back-and-forth.',
+        status: 'soon',
+      },
+      {
+        icon: '🎈',
+        title: 'Community activities',
+        examples:
+          'Organise clubs, classes and community activities, and keep everyone in the loop.',
+        status: 'soon',
+      },
+      {
+        icon: '🏆',
+        title: 'Local competitions',
+        examples:
+          'Run local leagues and competitions from the same place you run the centre.',
         status: 'soon',
       },
     ],
   },
 
   why: {
-    eyebrow: 'Why us',
-    title: 'The reasons to choose this',
+    eyebrow: 'Why NoticeBoard.cc',
+    title: 'One home for the whole centre',
     tiles: [
-      { icon: '⏱️', title: 'Save time' },
-      { icon: '💸', title: 'Save money' },
-      { icon: '🔒', title: 'You own your data' },
+      { icon: '🗂️', title: 'One place, not five spreadsheets' },
+      { icon: '🤝', title: 'Built for community centres' },
+      { icon: '🔒', title: 'Your centre owns its data' },
     ],
   },
 
+  pricing: {
+    eyebrow: 'Pricing',
+    title: 'Free while we’re in early access',
+    note: 'NoticeBoard.cc is free to use while we’re in early access. We’ll add clear, community-friendly pricing before that changes — no surprises.',
+    cta: 'Get started',
+  },
+
   ctaBand: {
-    title: 'A closing call to action',
-    text: "One line that removes the last bit of friction — it's free, fast, private, etc.",
-    cta: 'Get started free',
+    title: 'Ready to run your centre in one place?',
+    text: 'Set up your community centre in minutes — it’s free to start.',
+    cta: 'Get started',
   },
 
   footer: {
-    tagline: 'A short one-line description of your product.',
+    tagline: 'Run your community centre in one place.',
     productTitle: 'Product',
     product: [
       { label: 'How it works', href: '#how-it-works' },
       { label: 'Features', href: '#features' },
-      { label: 'Why us', href: '#why' },
+      { label: 'Pricing', href: '#pricing' },
       { label: 'Sign in', href: '/login' },
     ],
     moreTitle: 'More',
@@ -102,65 +140,59 @@ export const en: Copy = {
   },
 
   privacyPage: {
-    seoTitle: 'Privacy — Communitycentrum',
+    seoTitle: 'Privacy — NoticeBoard.cc',
     seoDescription:
-      'How Communitycentrum handles your information: privacy-first, you own your data.',
+      "How NoticeBoard.cc handles your community centre's information: privacy-first, your centre owns its data.",
     eyebrow: 'Privacy',
-    title: 'Your information, handled with care',
-    lede: 'TODO(copy): write your privacy stance. Keep it plain-language and honest. Below are starter headings you can adapt.',
+    title: 'Your centre’s information, handled with care',
+    lede: 'NoticeBoard.cc is where a community centre keeps its calendar, rooms, bookings and people. Here is how we handle that information.',
     sections: [
       {
-        title: 'You own your data',
-        body: 'Your data belongs to you — you can review, update and remove it at any time, and it is never sold.',
+        title: 'Your centre owns its data',
+        body: 'The information you add belongs to your centre — you can review, update and remove it at any time, and it is never sold.',
       },
       {
         title: 'Privacy-first by design',
-        body: "State what you collect, why, and what you deliberately don't do with it.",
+        body: 'We collect only what is needed to run your centre: sign-in details, and the calendar, rooms, bookings and contacts you choose to add.',
       },
     ],
     early: {
       title: 'This is an early page',
-      body: 'This product is in active development. This page will grow into a full privacy policy as it launches. Questions in the meantime? Reach us via the',
+      body: 'NoticeBoard.cc is in active development. This page will grow into a full privacy policy as it launches. Questions in the meantime? Reach us via the',
       linkLabel: 'Sneat platform',
     },
     back: '← Back to home',
   },
 
-  // TODO(copy): a stub, and deliberately a thin one. Terms are the page most
-  // likely to be filled with clauses nobody read and nobody meant — say only
-  // what is true of YOUR product. If it touches money, records debts, arranges
-  // people to meet, or holds anything on someone else's behalf, say what you
-  // are NOT (not a bank, not a broker, not the organiser) before you say
-  // anything else. Delete the sections that don't apply.
   termsPage: {
-    seoTitle: 'Terms — Communitycentrum',
+    seoTitle: 'Terms — NoticeBoard.cc',
     seoDescription:
-      'The rules of the road for using Communitycentrum: what you agree to, and what we owe you.',
+      'The rules of the road for using NoticeBoard.cc: what you agree to, and what we owe you.',
     eyebrow: 'Terms',
     title: 'The rules of the road',
-    lede: "TODO(copy): write the deal in plain English — what someone is agreeing to by using this, and what you owe them back. Written to be read, not to be defensible.",
-    updated: 'Last updated: 16 July 2026',
+    lede: 'The plain-English deal for using NoticeBoard.cc to run your community centre — what you are agreeing to, and what we owe you back.',
+    updated: 'Last updated: 20 August 2026',
     sections: [
       {
         title: 'What this is, and what it is not',
-        body: 'State the boundary before anything else. If the product records money without moving it, say so: not a bank, not a payment service, not a party to anything between two other people.',
+        body: 'NoticeBoard.cc is a tool for running a community centre — its calendar, rooms, bookings and people. It is not the organiser of your events, and not a party to any booking or arrangement between your centre and the groups it hosts.',
       },
       {
         title: 'Your account',
-        body: "You sign in with your Sneat account. Keep your sign-in details to yourself — you're responsible for what happens under your account, and you can leave whenever you like and take your data with you.",
+        body: 'You sign in with your Sneat account. Keep your sign-in details to yourself — you’re responsible for what happens under your account, and you can leave whenever you like and take your data with you.',
       },
       {
         title: 'Fair use',
-        body: "Don't use it for anything illegal, and don't abuse it. Say what would get an account suspended, in the words you'd actually use.",
+        body: 'Don’t use it for anything illegal, and don’t abuse it. Misusing the service, or using it to harm others, can get an account suspended.',
       },
       {
         title: 'No warranties, and things change',
-        body: "It's provided as-is. Say plainly that it can be wrong or unavailable, that features may change, and that you'll flag material changes to these terms rather than quietly swapping the page.",
+        body: 'It’s provided as-is. It can be wrong or unavailable, features may change, and we’ll flag material changes to these terms rather than quietly swapping the page.',
       },
     ],
     early: {
       title: 'This is an early page',
-      body: 'This product is in active development, and these terms will grow into a fuller agreement as it launches. They deliberately carry no legal entity, jurisdiction or liability clauses yet — those need a real entity and a lawyer, not a template. Questions in the meantime? Reach us via the',
+      body: 'NoticeBoard.cc is in active development, and these terms will grow into a fuller agreement as it launches. They deliberately carry no legal entity, jurisdiction or liability clauses yet — those need a real entity and a lawyer, not a template. Questions in the meantime? Reach us via the',
       linkLabel: 'Sneat platform',
     },
     back: '← Back to home',
@@ -171,7 +203,7 @@ export const en: Copy = {
   a11y: {
     skipToContent: 'Skip to content',
     primaryNav: 'Primary',
-    brandHome: 'Communitycentrum home',
+    brandHome: 'NoticeBoard.cc home',
     productNav: 'Product',
     moreNav: 'More',
   },
