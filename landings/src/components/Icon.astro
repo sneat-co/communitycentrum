@@ -1,0 +1,74 @@
+---
+/**
+ * The landing's icon set — inline, stroked, one weight.
+ *
+ * These replaced emoji (🗓️ 🏛️ 👥 …), which were the single loudest "this is a
+ * template" signal left on the page after the palette. Emoji also render as
+ * someone else's artwork: platform-specific, differently coloured on every OS,
+ * and impossible to tune to a brand.
+ *
+ * Rules for adding one: 24×24 box, 1.6 stroke, `currentColor`, round caps and
+ * joins, no fills. Anything that needs a fill is a picture, not an icon, and
+ * belongs in the photo registry instead.
+ *
+ * Decorative by default — the label next to an icon is the accessible name, so
+ * the SVG is aria-hidden. Pass a `title` only for an icon that stands alone.
+ */
+interface Props {
+  name:
+    | 'calendar'
+    | 'rooms'
+    | 'people'
+    | 'bookings'
+    | 'activities'
+    | 'trophy'
+    | 'stack'
+    | 'community'
+    | 'lock';
+  /** Accessible name. Omit for decorative icons that sit beside a text label. */
+  title?: string;
+  class?: string;
+}
+const { name, title, class: className } = Astro.props;
+
+const PATHS: Record<Props['name'], string> = {
+  // A month grid with its binding rings.
+  calendar:
+    '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 14h2M14.5 14h2M7.5 17.5h2M14.5 17.5h2"/>',
+  // A hall: pitched roof over an open span.
+  rooms: '<path d="M3 10.5 12 4l9 6.5"/><path d="M5 10v10h14V10"/><path d="M9.5 20v-5h5v5"/>',
+  // Three people, because a centre's contacts are never one person.
+  people:
+    '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8"/><path d="M17.5 14.4A6 6 0 0 1 21 20"/>',
+  // A slot claimed on a sheet.
+  bookings:
+    '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16"/><path d="m8.5 14.5 2.2 2.2 4.3-4.3"/>',
+  // A gathering: dots converging on a point.
+  activities:
+    '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="m5.6 5.6 2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+  trophy:
+    '<path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 2.5"/><path d="M17 6h2.5a2.5 2.5 0 0 1-2.5 2.5"/><path d="M12 14v3M9 20h6"/>',
+  // Layers collapsing into one — "one place, not five spreadsheets".
+  stack: '<path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z"/><path d="m4 12 8 4.5 8-4.5"/><path d="m4 16.5 8 4.5 8-4.5"/>',
+  community: '<path d="M12 20s-7-4.2-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.8-7 9-7 9Z"/>',
+  lock: '<rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2.5"/>',
+};
+---
+
+<svg
+  class={className}
+  viewBox="0 0 24 24"
+  width="24"
+  height="24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role={title ? 'img' : undefined}
+  aria-hidden={title ? undefined : 'true'}
+  focusable="false"
+>
+  {title && <title>{title}</title>}
+  <Fragment set:html={PATHS[name]} />
+</svg>

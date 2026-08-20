@@ -1,0 +1,101 @@
+---
+/**
+ * A full-bleed photograph with one line of copy over it — a breath between two
+ * blocks of explanation, and a reminder of who the explanation is for.
+ *
+ * Text-light on purpose: the photograph is doing the talking. If a band ever
+ * needs a paragraph, it wants to be a section instead.
+ *
+ * Lazy by default — a band is never the LCP element. Only PhotoHero loads eagerly.
+ */
+import { Image } from 'astro:assets';
+import type { Photo } from '../data/photos';
+
+interface Props {
+  photo: Photo;
+  quote: string;
+  /** Optional second line, one size down — a qualifier, not a paragraph. */
+  attribution?: string;
+  /** Shifts the focal point when a photo's subject is not centred. */
+  objectPosition?: string;
+}
+const { photo, quote, attribution, objectPosition = '50% 50%' } = Astro.props;
+---
+
+<section class="photo-band">
+  <div class="photo-band-media" style={`--band-pos: ${objectPosition}`}>
+    <Image
+      src={photo.src}
+      alt={photo.alt}
+      widths={[640, 960, 1440, 2000]}
+      sizes="100vw"
+      format="webp"
+      quality={70}
+      loading="lazy"
+    />
+  </div>
+  <div class="container photo-band-body">
+    <p class="photo-band-quote">{quote}</p>
+    {attribution && <p class="photo-band-attr">{attribution}</p>}
+  </div>
+</section>
+
+<style>
+  .photo-band {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 42vh;
+    padding-block: var(--space-5);
+    isolation: isolate;
+    background: var(--brand-ink);
+  }
+
+  .photo-band-media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+  }
+
+  .photo-band-media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--band-pos);
+  }
+
+  /* Flat wash rather than a gradient: the copy is centred here, so there is no
+     single edge to anchor a gradient to. */
+  .photo-band::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(30, 23, 16, 0.6);
+  }
+
+  .photo-band-body {
+    position: relative;
+    text-align: center;
+  }
+
+  .photo-band-quote {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.35rem, 3.4vw, 2.3rem);
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+    color: #fff;
+    max-width: 24ch;
+    margin-inline: auto;
+    margin-bottom: 0;
+    text-wrap: balance;
+  }
+
+  .photo-band-attr {
+    margin: var(--space-2) 0 0;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.74);
+  }
+</style>

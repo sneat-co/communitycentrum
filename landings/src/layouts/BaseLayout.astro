@@ -53,10 +53,15 @@ const { title = copy.site.seoTitle, description = copy.site.seoDescription } = A
   <Fragment slot="head">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    {/* Montserrat ships Latin + Cyrillic; check subsets before swapping (a face
-        without a script you ship fails silently in that locale only). */}
+    {/* Two faces: Fraunces (variable serif) for headlines, Montserrat for body
+        and UI. Both ship latin + latin-ext, which covers every locale this
+        landing publishes (en, pl, fr, de) — Polish needs latin-ext. Check the
+        subsets before swapping either: a face without a script you ship fails
+        silently, and only in the language you don't read. Fraunces has NO
+        Cyrillic, so adding a Cyrillic locale means gating the headline face,
+        not just adding a copy module. See styles/tokens.css. */}
     <link
-      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Montserrat:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
     {

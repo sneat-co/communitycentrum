@@ -1,32 +1,60 @@
 ---
+/**
+ * A feature card: icon, title, one sentence, and an honest status.
+ *
+ * The live/soon split is the point of this component. NoticeBoard composes
+ * several Sneat extensions that are at different stages, and the landing says
+ * which is which rather than implying the whole set is ready. Do not "simplify"
+ * that away — a card that promises Bookings today is a claim we cannot meet.
+ */
+import Icon from './Icon.astro';
+import type { IconName } from '../i18n/copy/types';
+
 interface Props {
-  icon: string;
+  icon: IconName;
   title: string;
   examples: string;
-  status?: "live" | "soon";
+  status?: 'live' | 'soon';
   href?: string;
   cta?: string;
+  /** Localised pill labels — these used to be hardcoded English. */
+  liveLabel: string;
+  soonLabel: string;
+  roadmapLabel: string;
 }
 
-const { icon, title, examples, status = "soon", href, cta = "Get started" } =
-  Astro.props;
-const isLive = status === "live";
+const {
+  icon,
+  title,
+  examples,
+  status = 'soon',
+  href,
+  cta = 'Get started',
+  liveLabel,
+  soonLabel,
+  roadmapLabel,
+} = Astro.props;
+const isLive = status === 'live';
 ---
 
 <article class="service-card">
   <div class="top">
-    <span class="icon" aria-hidden="true">{icon}</span>
-    <span class={`pill ${isLive ? "pill-live" : "pill-soon"}`}>
-      {isLive ? "Live now" : "Coming soon"}
+    <span class="icon" aria-hidden="true"><Icon name={icon} /></span>
+    <span class={`pill ${isLive ? 'pill-live' : 'pill-soon'}`}>
+      {isLive ? liveLabel : soonLabel}
     </span>
   </div>
   <h3>{title}</h3>
   <p class="examples">{examples}</p>
-  {isLive && href ? (
-    <a class="btn btn-primary cta" href={href}>{cta} →</a>
-  ) : (
-    <span class="cta-soon">On the roadmap</span>
-  )}
+  {
+    isLive && href ? (
+      <a class="btn btn-primary cta" href={href}>
+        {cta} →
+      </a>
+    ) : (
+      <span class="cta-soon">{roadmapLabel}</span>
+    )
+  }
 </article>
 
 <style>
@@ -38,31 +66,48 @@ const isLive = status === "live";
     border: 1px solid var(--color-border);
     border-radius: var(--brand-radius);
     padding: var(--space-3);
-    box-shadow: var(--shadow);
+    box-shadow: 0 6px 18px rgba(42, 33, 24, 0.06);
   }
+
   .top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-1);
   }
+
+  /* A cork disc behind the icon — the pin holding the note to the board. */
   .icon {
-    font-size: 2.2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--color-accent-strong);
+    flex: none;
   }
+
   h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
     font-size: 1.2rem;
-    margin: 0.6rem 0 0.3rem;
+    margin: 0.9rem 0 0.3rem;
   }
+
   .examples {
     font-size: 0.9rem;
     color: var(--color-text-muted);
     margin: 0 0 0.9rem;
   }
+
   /* margin-top:auto pins the CTA row to the bottom so cards align */
   .cta {
     margin-top: auto;
     align-self: flex-start;
   }
+
   .cta-soon {
     margin-top: auto;
     font-size: 0.82rem;

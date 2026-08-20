@@ -20,7 +20,7 @@ export const fr: Copy = {
     navCtaShort: 'Connexion',
     ctaPrimary: 'Commencer',
     ctaSecondary: 'Voir comment ça marche',
-    microcopy: '🗓️ Calendrier, salles et réservations réunis · 🔒 Vos données appartiennent à votre centre · 🆓 Gratuit pendant l’accès anticipé',
+    microcopy: 'Calendrier, salles et réservations réunis · Vos données appartiennent à votre centre · Garantie satisfait ou remboursé 30 jours',
     seoTitle: 'NoticeBoard.cc — gérez votre centre communautaire en un seul endroit.',
     seoDescription:
       'NoticeBoard.cc réunit le calendrier, les salles, les réservations, les personnes, les activités et les compétitions locales de votre centre communautaire en un seul endroit.',
@@ -28,6 +28,7 @@ export const fr: Copy = {
 
   nav: [
     { label: 'Comment ça marche', href: '#how-it-works' },
+    { label: 'Salles', href: '#rooms' },
     { label: 'Fonctionnalités', href: '#features' },
     { label: 'Tarifs', href: '#pricing' },
   ],
@@ -36,11 +37,45 @@ export const fr: Copy = {
     eyebrow: 'Comment ça marche',
     title: 'De la mise en place à une saison complète',
     steps: [
-      { icon: '🏢', title: 'Créez votre centre', text: 'Enregistrez votre centre communautaire et obtenez un espace partagé pour votre équipe.' },
-      { icon: '🗓️', title: 'Ajoutez vos salles et votre calendrier', text: 'Répertoriez vos salles, studios et salles de réunion, et regroupez tous les événements dans un seul calendrier.' },
-      { icon: '✅', title: 'Ouvrez les réservations', text: 'Permettez aux groupes et aux habitants de demander une salle ou un créneau.' },
-      { icon: '🤝', title: 'Faites vivre la saison', text: 'Gardez les personnes, les activités et les compétitions locales en un seul endroit.' },
+      { title: 'Créez votre centre', text: 'Enregistrez votre centre communautaire et obtenez un espace partagé pour votre équipe.' },
+      { title: 'Ajoutez vos salles et votre calendrier', text: 'Répertoriez vos salles, studios et salles de réunion, et regroupez tous les événements dans un seul calendrier.' },
+      { title: 'Ouvrez les réservations', text: 'Permettez aux groupes et aux habitants de demander une salle ou un créneau.' },
+      { title: 'Faites vivre la saison', text: 'Gardez les personnes, les activités et les compétitions locales en un seul endroit.' },
     ],
+  },
+
+  week: {
+    eyebrow: 'Une semaine partagée',
+    title: 'Cette semaine au centre',
+    rows: [
+      { day: 'Lun', time: '09:30', what: 'Gym sur chaise', room: 'Grande salle' },
+      { day: 'Mar', time: '18:00', what: 'Club de badminton', room: 'Salle de sport' },
+      { day: 'Mer', time: '10:00', what: 'Groupe petite enfance', room: 'Studio' },
+      { day: 'Jeu', time: '19:30', what: 'Conseil de quartier', room: 'Salle de réunion' },
+      { day: 'Sam', time: '09:00', what: 'Marché de producteurs', room: 'Grande salle', highlight: true },
+    ],
+    roomLabel: 'Salle',
+    note: 'Une semaine d’exemple, pas celle d’un vrai centre — mais c’est bien l’idée : chaque réservation, chaque cours et chaque salle au même endroit, visibles par toute l’équipe.',
+  },
+
+  rooms: {
+    eyebrow: 'Salles',
+    title: 'Toutes vos salles à louer, sur une seule liste',
+    lede: 'Répertoriez vos salles, studios et salles de réunion avec leur capacité et leurs équipements — le calendrier et les réservations s’appuient ensuite sur cette même liste.',
+    items: [
+      { photo: 'mainHall', name: 'Grande salle', detail: 'Votre plus grand espace — marchés, fêtes, spectacles.' },
+      { photo: 'sportsHall', name: 'Salle de sport', detail: 'Terrains, clubs et rencontres de championnat.' },
+      { photo: 'studio', name: 'Studio', detail: 'Yoga, danse et tout ce qui demande un plancher souple.' },
+      { photo: 'meetingRoom', name: 'Salle de réunion', detail: 'Commissions, cours particuliers et petits groupes.' },
+      { photo: 'classroom', name: 'Salle d’activités', detail: 'Loisirs créatifs, cours et activités pour enfants.' },
+      { photo: 'kitchen', name: 'Cuisine', detail: 'Repas partagés, traiteur et permanences de bénévoles.' },
+    ],
+    note: 'Ces six types de salles sont créés pour vous à l’ouverture d’un centre. Renommez-les, supprimez-les ou ajoutez les vôtres.',
+  },
+
+  bands: {
+    one: 'Une salle est occupée six soirs par semaine. Son planning ne devrait pas tenir dans la tête d’une seule personne.',
+    two: 'Ceux qui font tourner le centre savent déjà ce qui s’y passe. Tous les autres doivent demander.',
   },
 
   features: {
@@ -48,7 +83,7 @@ export const fr: Copy = {
     title: 'Ce que vous pouvez faire dès aujourd’hui — et ce qui arrive',
     items: [
       {
-        icon: '🗓️',
+        icon: 'calendar',
         title: 'Calendrier partagé',
         examples:
           'Chaque cours, événement et réservation de salle sur un seul calendrier visible par tout le centre.',
@@ -57,7 +92,7 @@ export const fr: Copy = {
         cta: 'Ouvrir',
       },
       {
-        icon: '🏛️',
+        icon: 'rooms',
         title: 'Salles',
         examples:
           'Répertoriez vos salles, studios, salles de réunion et cuisine — avec capacité et équipements réunis en un seul endroit.',
@@ -66,7 +101,7 @@ export const fr: Copy = {
         cta: 'Ouvrir',
       },
       {
-        icon: '👥',
+        icon: 'people',
         title: 'Personnes et organisations',
         examples:
           'Regroupez membres, bénévoles, animateurs et associations locales en tant que contacts de votre centre.',
@@ -75,49 +110,78 @@ export const fr: Copy = {
         cta: 'Ouvrir',
       },
       {
-        icon: '📋',
+        icon: 'bookings',
         title: 'Réservations',
         examples:
           'Permettez aux groupes et aux habitants de demander une salle ou un créneau, et confirmez les réservations sans allers-retours interminables.',
         status: 'soon',
       },
       {
-        icon: '🎈',
+        icon: 'activities',
         title: 'Activités communautaires',
         examples:
           'Organisez clubs, cours et activités communautaires, et tenez tout le monde informé.',
         status: 'soon',
       },
       {
-        icon: '🏆',
+        icon: 'trophy',
         title: 'Compétitions locales',
         examples:
           'Organisez des ligues et compétitions locales depuis l’endroit même où vous gérez votre centre.',
         status: 'soon',
       },
     ],
+    liveLabel: 'Disponible',
+    soonLabel: 'Bientôt',
+    roadmapLabel: 'Au programme',
   },
 
   why: {
     eyebrow: 'Pourquoi NoticeBoard.cc',
     title: 'Un seul foyer pour tout le centre',
     tiles: [
-      { icon: '🗂️', title: 'Un seul endroit, pas cinq tableurs' },
-      { icon: '🤝', title: 'Conçu pour les centres communautaires' },
-      { icon: '🔒', title: 'Vos données appartiennent à votre centre' },
+      { icon: 'stack', title: 'Un seul endroit, pas cinq tableurs' },
+      { icon: 'community', title: 'Conçu pour les centres communautaires' },
+      { icon: 'lock', title: 'Vos données appartiennent à votre centre' },
     ],
   },
 
   pricing: {
     eyebrow: 'Tarifs',
-    title: 'Gratuit pendant l’accès anticipé',
-    note: 'NoticeBoard.cc est gratuit tant que nous sommes en accès anticipé. Nous mettrons en place une tarification claire et adaptée aux communautés avant que cela change — sans surprise.',
-    cta: 'Commencer',
+    title: 'Un seul tarif pour tout le centre',
+    note: 'Toutes les fonctionnalités, toute votre équipe, un seul abonnement — NoticeBoard.cc se facture par centre, pas par utilisateur.',
+    tiers: [
+      {
+        id: 'monthly',
+        name: 'Mensuel',
+        price: '15 $/mois',
+        priceNote: 'Facturé chaque mois',
+        features: [
+          'Tout NoticeBoard.cc',
+          'Toute votre équipe, sans frais par utilisateur',
+          'Garantie satisfait ou remboursé 30 jours',
+        ],
+        ctaLabel: 'Commencer',
+      },
+      {
+        id: 'yearly',
+        name: 'Annuel',
+        price: '99 $/an',
+        priceNote: 'Soit 8,25 $ par mois',
+        features: [
+          'Tout NoticeBoard.cc',
+          'Toute votre équipe, sans frais par utilisateur',
+          'Garantie satisfait ou remboursé 90 jours',
+        ],
+        badge: 'Économisez 81 $ par an',
+        featured: true,
+        ctaLabel: 'Commencer',
+      },
+    ],
   },
-
   ctaBand: {
     title: 'Prêt à gérer votre centre en un seul endroit ?',
-    text: 'Configurez votre centre communautaire en quelques minutes — c’est gratuit pour démarrer.',
+    text: 'Mettez votre centre en place en quelques minutes — avec une garantie satisfait ou remboursé de 30 jours.',
     cta: 'Commencer',
   },
 
@@ -126,6 +190,7 @@ export const fr: Copy = {
     productTitle: 'Produit',
     product: [
       { label: 'Comment ça marche', href: '#how-it-works' },
+      { label: 'Salles', href: '#rooms' },
       { label: 'Fonctionnalités', href: '#features' },
       { label: 'Tarifs', href: '#pricing' },
       { label: 'Se connecter', href: '/app/login' },
