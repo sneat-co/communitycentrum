@@ -54,7 +54,7 @@ export const de: Copy = {
         examples:
           'Jeder Kurs, jede Veranstaltung und jede Saalbuchung in einem Kalender, den das ganze Zentrum sehen kann.',
         status: 'live',
-        href: '/login',
+        href: '/app/login',
         cta: 'Öffnen',
       },
       {
@@ -63,7 +63,7 @@ export const de: Copy = {
         examples:
           'Erfassen Sie Ihre Säle, Studios, Besprechungsräume und Küche — mit Kapazität und Ausstattung an einem Ort.',
         status: 'live',
-        href: '/login',
+        href: '/app/login',
         cta: 'Öffnen',
       },
       {
@@ -72,7 +72,7 @@ export const de: Copy = {
         examples:
           'Führen Sie Mitglieder, Ehrenamtliche, Kursleiter und lokale Gruppen als Kontakte Ihres Zentrums zusammen.',
         status: 'live',
-        href: '/login',
+        href: '/app/login',
         cta: 'Öffnen',
       },
       {
@@ -129,7 +129,7 @@ export const de: Copy = {
       { label: 'So funktioniert’s', href: '#how-it-works' },
       { label: 'Funktionen', href: '#features' },
       { label: 'Preise', href: '#pricing' },
-      { label: 'Anmelden', href: '/login' },
+      { label: 'Anmelden', href: '/app/login' },
     ],
     moreTitle: 'Mehr',
     more: [

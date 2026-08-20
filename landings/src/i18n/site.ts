@@ -25,8 +25,8 @@ export const siteMeta: SiteMeta = {
   // GoogleAnalytics from BaseLayout.
   gaMeasurementId: null,
   favicon: '/favicon.svg',
-  // Global app routes that must NOT be localised (root-mounted SPA).
-  appRoutes: ['/login'],
+  // Global app routes that must NOT be localised (Angular SPA under /app/).
+  appRoutes: ['/app'],
 };
 
 export function getChrome(locale: LangCode): SiteChrome {
@@ -35,7 +35,7 @@ export function getChrome(locale: LangCode): SiteChrome {
     brand: c.site.brand,
     tld: c.site.tld,
     nav: c.nav,
-    cta: { href: '/login', label: c.site.navCta, labelShort: c.site.navCtaShort },
+    cta: { href: '/app/login', label: c.site.navCta, labelShort: c.site.navCtaShort },
     footer: {
       tagline: c.footer.tagline,
       groups: [

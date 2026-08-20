@@ -17,13 +17,16 @@ export const communitycentrumAppEnvironmentConfig: IEnvironmentConfig =
       projectId: 'sneat-eur3-1',
       appId: '1:588648831063:web:303af7e0c5f8a7b10d6b12',
       apiKey: 'AIzaSyCeQu1WC182yD0VHrRm4nHUxVf27fY-MLQ',
-      // Shared Sneat auth domain. NoticeBoard.cc is served by a Cloudflare
-      // Worker, which does NOT serve Firebase's /__/auth/handler — so the
-      // appEnvironmentConfig current-origin default would send the Google
-      // redirect to noticeboard.cc/__/auth/handler, which the SPA then swallows
-      // (NG04002). auth.sneat.co is Firebase-hosted, serves /__/auth/*, and is a
-      // shared authorized OAuth redirect domain used across Sneat products.
-      authDomain: 'auth.sneat.co',
+      // Same-origin auth domain. The app is now served under /app/, and the
+      // Cloudflare Worker reverse-proxies Firebase's /__/auth/handler (the whole
+      // /__/* subtree) to sneat-eur3-1.firebaseapp.com. So authDomain is this
+      // origin itself (noticeboard.cc): signInWithRedirect stays first-party,
+      // which fixes the cross-origin third-party-storage completion race that a
+      // Firebase-hosted authDomain (e.g. auth.sneat.co) triggers on Safari/iOS.
+      // Ops prerequisites (not code): noticeboard.cc/__/auth/handler must be in
+      // the Google OAuth authorized redirect URIs, and noticeboard.cc must be a
+      // Firebase authorized domain.
+      authDomain: 'noticeboard.cc',
       messagingSenderId: '588648831063',
       measurementId: 'G-TYBDTV738R',
     },

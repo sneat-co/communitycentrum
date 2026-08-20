@@ -1,19 +1,18 @@
 // Merge the Angular app build into the landing `dist/` to produce the single
 // distribution the Cloudflare Worker serves.
 //
-// The landing owns `dist/index.html` (the `/` home). The app is root-mounted, so
-// its own `index.html` would clobber the landing home — instead we store it as
-// `dist/index.app.html` (the SPA shell the Worker serves for app deep links).
-// Angular's hashed JS/CSS and `assets/` do not collide with Astro's `_astro/`.
+// The landing owns `dist/index.html` (the `/` home). The app is served under
+// `/app/`, so its whole build — including its own `index.html`, which becomes
+// the SPA shell for `/app/*` — is copied wholesale into `dist/app/`. Nothing
+// under `dist/app/` collides with the Astro landing at `dist/`.
 //
 // Run AFTER `astro build` (writes dist/) and the app build (writes browser/).
 import { cp, access } from 'node:fs/promises';
-import { sep } from 'node:path';
 
 // This template is a single Nx workspace: the app builds to
 // <repo-root>/dist/apps/communitycentrum-app/browser, and landings/ is one level down.
 const BROWSER = '../dist/apps/communitycentrum-app/browser';
-const DIST = './dist';
+const DIST_APP = './dist/app';
 
 try {
   await access(`${BROWSER}/index.html`);
@@ -24,16 +23,10 @@ try {
   );
 }
 
-// Copy the app build into dist, but never overwrite the landing's index.html.
-await cp(BROWSER, DIST, {
-  recursive: true,
-  force: true,
-  filter: (src) => !src.endsWith(`${sep}index.html`),
-});
-
-// The app's index.html becomes the SPA shell served for application deep links.
-await cp(`${BROWSER}/index.html`, `${DIST}/index.app.html`, { force: true });
+// Copy the whole app build under dist/app/. The app's own index.html lands at
+// dist/app/index.html — the SPA shell the Worker serves for /app/* deep links.
+await cp(BROWSER, DIST_APP, { recursive: true, force: true });
 
 console.log(
-  'Assembled Angular app into landing dist (SPA shell: dist/index.app.html).',
+  'Assembled Angular app into landing dist/app/ (SPA shell: dist/app/index.html).',
 );

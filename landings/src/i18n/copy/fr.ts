@@ -53,7 +53,7 @@ export const fr: Copy = {
         examples:
           'Chaque cours, événement et réservation de salle sur un seul calendrier visible par tout le centre.',
         status: 'live',
-        href: '/login',
+        href: '/app/login',
         cta: 'Ouvrir',
       },
       {
@@ -62,7 +62,7 @@ export const fr: Copy = {
         examples:
           'Répertoriez vos salles, studios, salles de réunion et cuisine — avec capacité et équipements réunis en un seul endroit.',
         status: 'live',
-        href: '/login',
+        href: '/app/login',
         cta: 'Ouvrir',
       },
       {
@@ -71,7 +71,7 @@ export const fr: Copy = {
         examples:
           'Regroupez membres, bénévoles, animateurs et associations locales en tant que contacts de votre centre.',
         status: 'live',
-        href: '/login',
+        href: '/app/login',
         cta: 'Ouvrir',
       },
       {
@@ -128,7 +128,7 @@ export const fr: Copy = {
       { label: 'Comment ça marche', href: '#how-it-works' },
       { label: 'Fonctionnalités', href: '#features' },
       { label: 'Tarifs', href: '#pricing' },
-      { label: 'Se connecter', href: '/login' },
+      { label: 'Se connecter', href: '/app/login' },
     ],
     moreTitle: 'Plus',
     more: [

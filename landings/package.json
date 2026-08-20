@@ -8,7 +8,7 @@
     "start": "astro dev",
     "build": "astro check && astro build && pnpm run build:app && node scripts/assemble-app.mjs",
     "build:landing": "astro check && astro build",
-    "build:app": "cd .. && npx nx build communitycentrum-app --base-href=/",
+    "build:app": "cd .. && npx nx build communitycentrum-app --base-href=/app/",
     "check": "astro check",
     "preview": "astro preview",
     "astro": "astro"

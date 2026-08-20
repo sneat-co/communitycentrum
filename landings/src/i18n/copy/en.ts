@@ -54,7 +54,7 @@ export const en: Copy = {
         examples:
           'Every class, event and hall booking on one calendar the whole centre can see.',
         status: 'live',
-        href: '/login',
+        href: '/app/login',
         cta: 'Open',
       },
       {
@@ -63,7 +63,7 @@ export const en: Copy = {
         examples:
           'List your halls, studios, meeting rooms and kitchen — with capacity and facilities in one place.',
         status: 'live',
-        href: '/login',
+        href: '/app/login',
         cta: 'Open',
       },
       {
@@ -72,7 +72,7 @@ export const en: Copy = {
         examples:
           'Keep members, volunteers, tutors and local groups together as your centre’s contacts.',
         status: 'live',
-        href: '/login',
+        href: '/app/login',
         cta: 'Open',
       },
       {
@@ -129,7 +129,7 @@ export const en: Copy = {
       { label: 'How it works', href: '#how-it-works' },
       { label: 'Features', href: '#features' },
       { label: 'Pricing', href: '#pricing' },
-      { label: 'Sign in', href: '/login' },
+      { label: 'Sign in', href: '/app/login' },
     ],
     moreTitle: 'More',
     more: [

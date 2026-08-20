@@ -53,7 +53,7 @@ export const pl: Copy = {
         examples:
           'Wszystkie zajęcia, wydarzenia i rezerwacje sal w jednym kalendarzu widocznym dla całego centrum.',
         status: 'live',
-        href: '/login',
+        href: '/app/login',
         cta: 'Otwórz',
       },
       {
@@ -62,7 +62,7 @@ export const pl: Copy = {
         examples:
           'Wprowadź swoje sale, studia, pokoje spotkań i kuchnię — z pojemnością i wyposażeniem w jednym miejscu.',
         status: 'live',
-        href: '/login',
+        href: '/app/login',
         cta: 'Otwórz',
       },
       {
@@ -71,7 +71,7 @@ export const pl: Copy = {
         examples:
           'Trzymaj razem członków, wolontariuszy, prowadzących zajęcia i lokalne grupy jako kontakty Twojego centrum.',
         status: 'live',
-        href: '/login',
+        href: '/app/login',
         cta: 'Otwórz',
       },
       {
@@ -128,7 +128,7 @@ export const pl: Copy = {
       { label: 'Jak to działa', href: '#how-it-works' },
       { label: 'Funkcje', href: '#features' },
       { label: 'Cennik', href: '#pricing' },
-      { label: 'Zaloguj się', href: '/login' },
+      { label: 'Zaloguj się', href: '/app/login' },
     ],
     moreTitle: 'Więcej',
     more: [
