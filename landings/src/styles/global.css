@@ -213,6 +213,28 @@ img {
 }
 
 /*
+ * The ".cc" in the wordmark, in cork rather than pin red.
+ *
+ * @sneat/astro's Header and Footer both render the TLD as
+ * `.tld { color: var(--color-accent) }`. In this palette --color-accent is the
+ * pin red reserved for actions, which is both wrong semantically and too dark
+ * to read over the hero photograph.
+ *
+ * Rather than fight the package's selector, this re-points the token it already
+ * reads — scoped to the brand link, so the pin-red "Sign in" button (which is
+ * not a descendant of .brand) is untouched. Custom properties inherit, so
+ * .tld resolves the scoped value.
+ *
+ * The colour is load-bearing, not decoration: it is what tells a reader that
+ * ".cc" means "community centre", by matching the highlighted words in the hero
+ * headline exactly. Change one and you must change the other.
+ */
+.site-header .brand,
+.site-footer .brand {
+  --color-accent: var(--brand-accent);
+}
+
+/*
  * Transparent header over the photographic hero.
  *
  * @sneat/astro's Header defaults its --nav-* tokens from --color-*, which is
@@ -225,6 +247,32 @@ img {
   --nav-fg-muted: rgba(255, 255, 255, 0.78);
   --nav-border: transparent;
   --nav-bg: transparent;
+}
+
+/* Over the photograph the wordmark's ".cc" takes the lifted cork, so it still
+   matches the hero headline it is meant to be read against. */
+.site-header--transparent .brand {
+  --color-accent: var(--brand-accent-on-photo);
+}
+
+/*
+ * The language switcher over the photograph.
+ *
+ * Setting --nav-* alone is not enough: LangSwitcher reads its OWN --lang-*
+ * sub-contract, which falls back to --color-text-muted / --color-border. Both
+ * are tuned for paper, so on the hero the trigger rendered as dark warm grey on
+ * a photograph — the control was there and effectively invisible.
+ *
+ * A floating header needs BOTH contracts set. If another chrome component is
+ * ever added, check what it falls back to before assuming --nav-* covers it.
+ */
+.site-header--transparent {
+  --lang-fg: rgba(255, 255, 255, 0.88);
+  --lang-globe: rgba(255, 255, 255, 0.72);
+  --lang-border: rgba(255, 255, 255, 0.44);
+  --lang-fg-hover: #ffffff;
+  --lang-border-hover: #ffffff;
+  --lang-trigger-bg-hover: rgba(255, 255, 255, 0.16);
 }
 
 /*
