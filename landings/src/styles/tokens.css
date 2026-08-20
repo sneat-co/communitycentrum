@@ -16,6 +16,19 @@
   --brand-primary: #c1402b;        /* pin red — CTAs, links, anything actionable */
   --brand-primary-strong: #9e3221; /* hover / shade */
   /*
+   * The red, dark enough to be SMALL TEXT on any surface this landing paints.
+   *
+   * --brand-primary is correct as a button FILL (white on it measures 5.2:1),
+   * but as 12.8px letterspaced text it only clears 4.5:1 on white and paper —
+   * it measured 4.36:1 on kraft and 3.21:1 on the cork board, so the Rooms and
+   * "What changes" eyebrows were failing from the day the palette landed.
+   *
+   * Worst surface for this value is the cork board, at 4.83:1. Re-measure
+   * against ALL FOUR surfaces (white, paper, kraft, cork) if you change it —
+   * passing on the page background says nothing about the tinted sections.
+   */
+  --brand-primary-ink: #933020;
+  /*
    * Cork, dark enough to be TEXT on paper. The obvious mid-cork (#c08a4e) is
    * the colour this brand wants, and it is unreadable: measured 2.81:1 on
    * paper, 2.52:1 on kraft and 3.01:1 on white — failing 4.5:1 everywhere, and

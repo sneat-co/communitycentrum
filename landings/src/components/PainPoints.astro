@@ -1,0 +1,136 @@
+---
+/**
+ * The problem, told in the sentences people actually say.
+ *
+ * This section exists because the page used to open with a capability list —
+ * "calendar, rooms, bookings" — which describes what the software has rather
+ * than what is wrong. A community trust does not go looking for a calendar. It
+ * goes looking because the hall sat empty again and nobody could say whether it
+ * was free.
+ *
+ * The notes are pinned to a board, which is the product's own name made
+ * literal: this IS the noticeboard, and what is pinned to it today is a pile of
+ * unanswered questions.
+ *
+ * HONESTY — these are archetypes of everyday friction, deliberately written
+ * with no names and no attributed speaker, so they can never be mistaken for
+ * testimonials from real centres. If this section ever gains a person's name or
+ * a centre's name, it has become a fabricated review. Keep them generic.
+ */
+interface Props {
+  eyebrow: string;
+  title: string;
+  notes: string[];
+  conclusion: string;
+}
+const { eyebrow, title, notes, conclusion } = Astro.props;
+
+/*
+ * Fixed rotations rather than random: a build must be reproducible, and Astro
+ * renders this once at build time — Math.random() here would mean the notes sit
+ * at different angles in every deploy, which shows up as noise in visual diffs.
+ * Cycled by index so any number of notes gets an angle.
+ */
+const TILTS = [-1.8, 1.2, -0.9, 1.7, -1.3, 0.8];
+---
+
+<section class="pain">
+  <div class="container">
+    <div class="text-center section-head">
+      <p class="eyebrow">{eyebrow}</p>
+      <h2>{title}</h2>
+    </div>
+
+    <ul class="board">
+      {
+        notes.map((note, i) => (
+          <li class="note" style={`--tilt: ${TILTS[i % TILTS.length]}deg`}>
+            <span class="pin" aria-hidden="true" />
+            <p>{note}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="conclusion">{conclusion}</p>
+  </div>
+</section>
+
+<style>
+  .pain {
+    /* A cork board, mixed from the brand's own accent so it cannot drift away
+       from the palette the way a hand-picked brown would. */
+    background: color-mix(in srgb, var(--brand-accent) 24%, var(--brand-soft));
+    padding-block: var(--space-5);
+  }
+
+  .board {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 700px) {
+    .board {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .board {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .note {
+    position: relative;
+    background: var(--color-surface);
+    border-radius: 3px;
+    padding: var(--space-4) var(--space-3) var(--space-3);
+    box-shadow: 0 8px 18px rgba(42, 33, 24, 0.18);
+    rotate: var(--tilt);
+  }
+
+  /* The pin. Decorative, so it is aria-hidden and carries no meaning that the
+     text does not already carry. */
+  .pin {
+    position: absolute;
+    top: 0.9rem;
+    left: 50%;
+    translate: -50% 0;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--brand-primary);
+    box-shadow: 0 2px 4px rgba(42, 33, 24, 0.4);
+  }
+
+  .note p {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 1rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .conclusion {
+    max-width: 46ch;
+    margin: var(--space-5) auto 0;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.2rem, 2.6vw, 1.7rem);
+    line-height: 1.28;
+    color: var(--color-text);
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .note {
+      rotate: none;
+    }
+  }
+</style>

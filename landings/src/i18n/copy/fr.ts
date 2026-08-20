@@ -16,16 +16,16 @@ export const fr: Copy = {
     tld: '.cc',
     headlineBefore: 'Gérez votre',
     headlineAccent: 'centre communautaire',
-    headlineAfter: 'en un seul endroit.',
-    lede: 'NoticeBoard.cc réunit votre calendrier, vos salles et vos réservations avec les personnes, organisations, activités et compétitions locales qui font vivre votre centre.',
+    headlineAfter: 'sans en être le calendrier.',
+    lede: 'La location de salles fait vivre un centre — et aujourd’hui chaque « est-ce libre ? » doit passer par une seule personne. NoticeBoard.cc réunit vos salles et tout votre planning dans un calendrier partagé par l’équipe : la réponse est à l’écran, plus dans la tête de quelqu’un.',
     navCta: 'Se connecter',
     navCtaShort: 'Connexion',
     ctaPrimary: 'Commencer',
     ctaSecondary: 'Voir comment ça marche',
-    microcopy: 'Calendrier, salles et réservations réunis · Vos données appartiennent à votre centre · Garantie satisfait ou remboursé 30 jours',
-    seoTitle: 'NoticeBoard.cc — gérez votre centre communautaire en un seul endroit.',
+    microcopy: 'Un calendrier partagé, déjà disponible · Vos données appartiennent à votre centre · Garantie satisfait ou remboursé 30 jours',
+    seoTitle: 'NoticeBoard.cc — gérez votre centre communautaire sans en être le calendrier.',
     seoDescription:
-      'NoticeBoard.cc réunit le calendrier, les salles, les réservations, les personnes, les activités et les compétitions locales de votre centre communautaire en un seul endroit.',
+      'La location de salles fait vivre un centre, mais chaque « est-ce libre ? » passe par une seule personne. NoticeBoard.cc réunit vos salles et tout votre planning dans un calendrier partagé par l’équipe.',
   },
 
   nav: [
@@ -36,14 +36,30 @@ export const fr: Copy = {
   ],
 
   howItWorks: {
-    eyebrow: 'Comment ça marche',
-    title: 'De la mise en place à une saison complète',
+    eyebrow: 'La solution',
+    title: 'Sortez l’agenda de la tête d’une seule personne',
     steps: [
-      { title: 'Créez votre centre', text: 'Enregistrez votre centre communautaire et obtenez un espace partagé pour votre équipe.' },
-      { title: 'Ajoutez vos salles et votre calendrier', text: 'Répertoriez vos salles, studios et salles de réunion, et regroupez tous les événements dans un seul calendrier.' },
-      { title: 'Ouvrez les réservations', text: 'Permettez aux groupes et aux habitants de demander une salle ou un créneau.' },
-      { title: 'Faites vivre la saison', text: 'Gardez les personnes, les activités et les compétitions locales en un seul endroit.' },
+      { title: 'Répertoriez vos salles une fois', text: 'Grandes salles, studios, salles de réunion et cuisine — capacité et équipements compris, sur une liste dont tout le reste dépend.' },
+      { title: 'Chaque location dans un calendrier', text: 'Cours, clubs, locations ponctuelles et vos propres événements, dans une vue unique visible par toute l’équipe.' },
+      { title: '« C’est libre ? » ne passe plus par vous', text: 'N’importe qui dans l’équipe peut répondre, et voir les créneaux à remplir — sans chercher la personne qui sait.' },
+      { title: 'Bientôt : laissez la communauté demander', text: 'Les groupes demandent un créneau eux-mêmes, et les habitants voient ce qui se passe sans téléphoner. Vous décidez salle par salle si la réservation se confirme aussitôt ou passe d’abord par vous.' },
     ],
+  },
+
+  pain: {
+    eyebrow: 'Le problème',
+    title: 'Ça vous parle ?',
+    notes: [
+      '« La salle est libre le 14 ? » — « Je vérifie et je vous rappelle. »',
+      '« Le planning mural dit yoga. L’agenda dit badminton. »',
+      '« Désolé, cette salle a déjà été promise à quelqu’un d’autre. »',
+      '« La salle est restée vide mardi. Encore. »',
+      '« Rappelez lundi ? La personne qui a l’agenda est absente. »',
+      '« Combien coûte la salle, et samedi est libre ? » — pour la quatrième fois cette semaine.',
+      '« On avait sorti vingt chaises. Six personnes sont venues. »',
+      '« Je serais venu — je ne savais pas que ça avait lieu. »',
+    ],
+    conclusion: 'Aucun de ces problèmes ne vient du bâtiment. C’est un seul problème : ce qui se passe dans votre centre n’est jamais connu que d’une personne à la fois. Une heure sans réponse est un revenu que le centre n’a pas perçu — et une salle dressée pour vingt personnes où il y en a deux est une soirée que la communauté a manquée.',
   },
 
   week: {
@@ -77,7 +93,7 @@ export const fr: Copy = {
 
   bands: {
     one: 'Une salle est occupée six soirs par semaine. Son planning ne devrait pas tenir dans la tête d’une seule personne.',
-    two: 'Ceux qui font tourner le centre savent déjà ce qui s’y passe. Tous les autres doivent demander.',
+    two: 'Vingt chaises sorties. Deux personnes. Non pas faute d’envie — faute de le savoir.',
   },
 
   features: {
@@ -139,19 +155,19 @@ export const fr: Copy = {
   },
 
   why: {
-    eyebrow: 'Pourquoi NoticeBoard.cc',
-    title: 'Un seul foyer pour tout le centre',
+    eyebrow: 'Ce qui change',
+    title: 'Ce qui change quand l’agenda est partagé',
     tiles: [
-      { icon: 'stack', title: 'Un seul endroit, pas cinq tableurs' },
-      { icon: 'community', title: 'Conçu pour les centres communautaires' },
-      { icon: 'lock', title: 'Vos données appartiennent à votre centre' },
+      { icon: 'calendar', title: 'Moins de créneaux vides' },
+      { icon: 'people', title: 'Moins d’appels à gérer' },
+      { icon: 'community', title: 'Des réponses sans devoir demander' },
     ],
   },
 
   pricing: {
     eyebrow: 'Tarifs',
     title: 'Un seul tarif pour tout le centre',
-    note: 'Toutes les fonctionnalités, toute votre équipe, un seul abonnement — NoticeBoard.cc se facture par centre, pas par utilisateur.',
+    note: 'Toutes les fonctionnalités, toute votre équipe, un seul abonnement — NoticeBoard.cc se facture par centre, pas par utilisateur. Pour la plupart des centres, une seule location de salle supplémentaire par mois le couvre largement.',
     tiers: [
       {
         id: 'monthly',
@@ -188,7 +204,7 @@ export const fr: Copy = {
   },
 
   footer: {
-    tagline: 'Gérez votre centre communautaire en un seul endroit.',
+    tagline: 'Sortez l’agenda de la tête d’une seule personne.',
     productTitle: 'Produit',
     product: [
       { label: 'Comment ça marche', href: '#how-it-works' },

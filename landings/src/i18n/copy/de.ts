@@ -15,18 +15,18 @@ export const de: Copy = {
   site: {
     brand: 'NoticeBoard',
     tld: '.cc',
-    headlineBefore: 'Verwalten Sie Ihr',
+    headlineBefore: 'Führen Sie Ihr',
     headlineAccent: 'Gemeindezentrum',
-    headlineAfter: 'an einem Ort.',
-    lede: 'NoticeBoard.cc bringt Ihren Kalender, Ihre Räume und Buchungen zusammen mit den Menschen, Organisationen, Aktivitäten und lokalen Wettbewerben, die Ihr Zentrum am Laufen halten.',
+    headlineAfter: 'ohne sein Kalender zu sein.',
+    lede: 'Die Saalvermietung trägt das Zentrum — und heute muss jedes „Ist der Saal frei?“ über eine einzige Person laufen. NoticeBoard.cc bringt Ihre Räume und den ganzen Belegungsplan in einen Kalender für das ganze Team: Die Antwort steht auf dem Bildschirm, nicht im Kopf einer Person.',
     navCta: 'Anmelden',
     navCtaShort: 'Anmelden',
     ctaPrimary: 'Loslegen',
     ctaSecondary: 'So funktioniert’s',
-    microcopy: 'Kalender, Räume und Buchungen an einem Ort · Ihr Zentrum besitzt seine Daten · 30 Tage Geld-zurück-Garantie',
-    seoTitle: 'NoticeBoard.cc — verwalten Sie Ihr Gemeindezentrum an einem Ort.',
+    microcopy: 'Ein gemeinsamer Kalender, schon verfügbar · Ihr Zentrum besitzt seine Daten · 30 Tage Geld-zurück-Garantie',
+    seoTitle: 'NoticeBoard.cc — führen Sie Ihr Gemeindezentrum, ohne sein Kalender zu sein.',
     seoDescription:
-      'NoticeBoard.cc bringt Kalender, Räume, Buchungen, Menschen, Aktivitäten und lokale Wettbewerbe Ihres Gemeindezentrums an einem Ort zusammen.',
+      'Die Saalvermietung trägt das Zentrum, aber jedes „Ist frei?“ läuft über eine einzige Person. NoticeBoard.cc bringt Ihre Räume und den ganzen Belegungsplan in einen Kalender für das ganze Team.',
   },
 
   nav: [
@@ -37,14 +37,30 @@ export const de: Copy = {
   ],
 
   howItWorks: {
-    eyebrow: 'So funktioniert’s',
-    title: 'Von der Einrichtung bis zur ganzen Saison',
+    eyebrow: 'Die Lösung',
+    title: 'Holen Sie den Belegungsplan aus einem Kopf heraus',
     steps: [
-      { title: 'Zentrum anlegen', text: 'Registrieren Sie Ihr Gemeindezentrum und erhalten Sie einen gemeinsamen Bereich für Ihr Team.' },
-      { title: 'Räume & Kalender hinzufügen', text: 'Erfassen Sie Ihre Säle, Studios und Besprechungsräume und bringen Sie alle Termine in einen Kalender.' },
-      { title: 'Buchungen öffnen', text: 'Lassen Sie Gruppen und Bewohner einen Raum oder Termin anfragen.' },
-      { title: 'Die Saison führen', text: 'Behalten Sie Menschen, Aktivitäten und lokale Wettbewerbe an einem Ort.' },
+      { title: 'Räume einmal erfassen', text: 'Säle, Studios, Besprechungsräume und Küche — mit Kapazität und Ausstattung, in einer Liste, auf der alles andere aufbaut.' },
+      { title: 'Jede Vermietung in einem Kalender', text: 'Kurse, Vereine, einzelne Vermietungen und eigene Veranstaltungen in einer Ansicht für das ganze Team.' },
+      { title: '„Ist frei?“ braucht Sie nicht mehr', text: 'Alle im Team können antworten und sehen die Lücken, die sich lohnen — ohne die eine Person zu suchen, die es weiß.' },
+      { title: 'Demnächst: die Gemeinde fragt selbst', text: 'Gruppen fragen einen Termin selbst an, und Anwohner sehen ohne Anruf, was los ist. Sie entscheiden pro Raum, ob eine Buchung sofort bestätigt wird oder erst zu Ihnen kommt.' },
     ],
+  },
+
+  pain: {
+    eyebrow: 'Das Problem',
+    title: 'Kommt Ihnen das bekannt vor?',
+    notes: [
+      '„Ist der Saal am 14. frei?“ — „Ich muss nachsehen und rufe zurück.“',
+      '„Im Wandplan steht Yoga. Im Kalenderbuch Badminton.“',
+      '„Tut mir leid, der Raum ist schon jemand anderem zugesagt.“',
+      '„Der Saal stand am Dienstag leer. Schon wieder.“',
+      '„Versuchen Sie es Montag? Wer das Kalenderbuch hat, ist diese Woche nicht da.“',
+      '„Was kostet der Saal, und ist Samstag frei?“ — diese Woche zum vierten Mal.',
+      '„Wir hatten zwanzig Stühle aufgestellt. Sechs Leute kamen.“',
+      '„Ich wäre gekommen — ich wusste nicht, dass es stattfindet.“',
+    ],
+    conclusion: 'Nichts davon ist ein Problem des Gebäudes. Es ist ein einziges Problem: Was in Ihrem Zentrum los ist, weiß immer nur eine Person auf einmal. Eine Stunde ohne Antwort sind Einnahmen, die dem Zentrum entgangen sind — und ein Saal, für zwanzig gedeckt und mit zweien besetzt, ist ein Abend, den die Gemeinde verpasst hat.',
   },
 
   week: {
@@ -78,7 +94,7 @@ export const de: Copy = {
 
   bands: {
     one: 'Ein Saal ist an sechs Abenden pro Woche belegt. Sein Belegungsplan sollte nicht nur in einem Kopf existieren.',
-    two: 'Wer das Zentrum führt, weiß längst, was läuft. Alle anderen müssen fragen.',
+    two: 'Zwanzig Stühle aufgestellt. Zwei Leute kamen. Nicht weil niemand wollte — weil niemand es wusste.',
   },
 
   features: {
@@ -140,19 +156,19 @@ export const de: Copy = {
   },
 
   why: {
-    eyebrow: 'Warum NoticeBoard.cc',
-    title: 'Ein Zuhause für das ganze Zentrum',
+    eyebrow: 'Was sich ändert',
+    title: 'Was sich ändert, wenn der Plan geteilt wird',
     tiles: [
-      { icon: 'stack', title: 'Ein Ort statt fünf Tabellen' },
-      { icon: 'community', title: 'Gemacht für Gemeindezentren' },
-      { icon: 'lock', title: 'Ihr Zentrum besitzt seine Daten' },
+      { icon: 'calendar', title: 'Weniger leere Termine' },
+      { icon: 'people', title: 'Weniger Anrufe' },
+      { icon: 'community', title: 'Antworten ohne zu fragen' },
     ],
   },
 
   pricing: {
     eyebrow: 'Preise',
     title: 'Ein Preis für das ganze Zentrum',
-    note: 'Alle Funktionen, Ihr ganzes Team, ein Abonnement — NoticeBoard.cc wird pro Zentrum abgerechnet, nicht pro Person.',
+    note: 'Alle Funktionen, Ihr ganzes Team, ein Abonnement — NoticeBoard.cc wird pro Zentrum abgerechnet, nicht pro Person. Für die meisten Zentren deckt eine einzige zusätzliche Saalvermietung im Monat das mehr als ab.',
     tiers: [
       {
         id: 'monthly',
@@ -189,7 +205,7 @@ export const de: Copy = {
   },
 
   footer: {
-    tagline: 'Verwalten Sie Ihr Gemeindezentrum an einem Ort.',
+    tagline: 'Holen Sie den Belegungsplan aus einem Kopf heraus.',
     productTitle: 'Produkt',
     product: [
       { label: 'So funktioniert’s', href: '#how-it-works' },
