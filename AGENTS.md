@@ -1,35 +1,58 @@
-# AI agent guidance
+# AI agent guidance — NoticeBoard.cc (`communitycentrum`)
 
-This is a **Sneat extension product/app repo template**. It scaffolds the
-`<id>` implementation/app repo, not the public `ext-<id>` definition repo.
+This is the **implementation repo** for **NoticeBoard.cc**, a Sneat product for community
+centres. It owns the Ionic app (`apps/communitycentrum-app`), a thin Go backend seam
+(`backend/`), the Astro landing site (`landings/` → `noticeboard.cc`), and a **local
+starter contract** package (`libs/extensions/communitycentrum/contract`, published in
+future as `@sneat/extension-communitycentrum-contract` from a separate `ext-communitycentrum`).
 
-Use the current Sneat repo split:
+Start from [`README.md`](README.md). It is the source of truth for architecture, the
+reused-extension inventory, and the known integration gaps.
 
-- `<id>`: product / implementation / app repo.
-- `ext-<id>`: public extension-definition repo with `typespec/`, `backend/`,
-  and `frontend/`.
-- `@sneat/extension-<id>-contract`: the frontend package published from
-  `ext-<id>/frontend`.
+## First principles for this product
 
-The local `libs/extensions/<id>/contract` package is a starter public surface.
-For extensions with cross-repo consumers, move or publish that surface from
-`ext-<id>/frontend` as `@sneat/extension-<id>-contract` and keep
-implementation internals in `<id>`.
+- **Reuse before building.** NoticeBoard is a thin composition layer. Capabilities come
+  from Calendarius (calendar), Contactus (contacts), Assetus (rooms as `dwelling` assets),
+  Bookius (bookings), ToGethered (activities/notices — extend its `regular*` model, do not
+  invent a schema), and Competios (competitions). Do not duplicate their functionality.
+- **A centre = a Sneat space** of type `community-center`. No parallel tenant model.
+- **Roles are already decided:** centre staff = `member`, public = `customer`
+  (Competios decision 0009). Do not invent NoticeBoard roles.
+- **Keep it thin.** No payments, CRM, messaging, analytics, or membership subsystems.
+  Prefer a documented gap over a half-built subsystem.
 
-Build against the shared platform standards.
+## Cross-product coordination (hard boundary)
+
+NoticeBoard.cc and GameTable.space overlap and are coordinated via
+[`backstage/NoticeBoard.cc.md`](https://github.com/sneat-co/backstage/blob/main/NoticeBoard.cc.md).
+**Do NOT unilaterally edit** `sneat-go/pkg/modules/competios/*` or
+`sneat-core-modules/linkage/*` — GameTable is actively changing them. CORS for
+`noticeboard.cc`, a public no-account read path, a shared bookings port, and space-type
+role registration are shared changes to agree in backstage first.
+
+The `community-center` space type additions are prepared on the `communitycentrum-space-type`
+branch of `sneat-libs` + `sneat-go-core` and are release-gated (a core release + backend
+redeploy is needed before `create_space` accepts the type).
+
+## Backend
+
+`backend/` (`github.com/sneat-co/communitycentrum/backend`) follows the ports-and-adapters
+shape used by `gametable/backend`: narrow ports (`SpaceCreator`, `HappeningCreator`,
+`RoomAssetWriter`, `RegularNoticeReader`, `RegularActivityReader`) that the host
+composition root (`sneat-go`) wires to concrete adapters. It depends only on
+`sneat-core-modules`, `sneat-go-core`, and `calendarius/backend` — never another
+extension's DAL. Run `gofmt -l . && go build ./... && go test ./... -cover` before commits.
 
 ## Building UI (forms, pages, screens, modals, wizards)
 
-Before and while writing UI components, work through the **screen-flow checklist**:
+Work through the **screen-flow checklist**:
 https://github.com/sneat-co/sneat-specs/blob/main/standards/frontend-ux/flows.md
-(building-block docs — cards/buttons/lists/forms/modals/states/page-layout — live
-alongside it). If the `ui-flow` skill is available, invoke it.
 
 Key rules:
-- A screen isn't done until its **entry** (what links here) and **exit** (where it
-  sends the user) are wired to real screens. Map the flow before building.
-- After a successful **create**, redirect to the new entity's **details** page
-  (using the returned id, with `replaceUrl`) — unless explicitly told otherwise.
+- A screen isn't done until its **entry** (what links here) and **exit** (where it sends
+  the user) are wired to real screens.
+- After a successful **create**, redirect to the new entity's **details** page (returned
+  id, `replaceUrl`) unless told otherwise.
 - Don't leave orphan pages, silent failures, or disconnected wizard steps.
 
 ## Extension standards
