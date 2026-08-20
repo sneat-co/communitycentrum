@@ -16,16 +16,17 @@ export const pl: Copy = {
     tld: '.cc',
     headlineBefore: 'Prowadź swoje',
     headlineAccent: 'centrum społecznościowe',
-    headlineAfter: 'w jednym miejscu.',
-    lede: 'NoticeBoard.cc łączy Twój kalendarz, sale i rezerwacje z ludźmi, organizacjami, zajęciami i lokalnymi zawodami, które napędzają Twoje centrum.',
+    headlineAfter: 'nie będąc jego kalendarzem.',
+    lede: 'Wynajem sal utrzymuje centrum przy życiu — a dziś każde „czy sala jest wolna?” musi przejść przez jedną osobę. NoticeBoard.cc zbiera Twoje sale i cały grafik w jednym kalendarzu dla całego zespołu, więc odpowiedź jest na ekranie, a nie w czyjejś głowie.',
     navCta: 'Zaloguj się',
     navCtaShort: 'Zaloguj',
     ctaPrimary: 'Rozpocznij',
     ctaSecondary: 'Zobacz, jak to działa',
-    microcopy: 'Kalendarz, sale i rezerwacje w jednym miejscu · Dane należą do Twojego centrum · 30 dni gwarancji zwrotu pieniędzy',
-    seoTitle: 'NoticeBoard.cc — prowadź swoje centrum społecznościowe w jednym miejscu.',
+    microcopy: 'Jeden wspólny kalendarz, już działa · Dane należą do Twojego centrum · 30 dni gwarancji zwrotu pieniędzy',
+    seoTitle:
+      'Rezerwacja sal dla domu kultury i świetlicy — NoticeBoard.cc',
     seoDescription:
-      'NoticeBoard.cc łączy kalendarz, sale, rezerwacje, ludzi, zajęcia i lokalne zawody Twojego centrum społecznościowego w jednym miejscu.',
+      'Rezerwacje i wspólny kalendarz dla domów kultury i świetlic — żeby „czy sala jest wolna?” nie przechodziło przez jedną osobę. 15 $ miesięcznie za centrum.',
   },
 
   nav: [
@@ -36,14 +37,30 @@ export const pl: Copy = {
   ],
 
   howItWorks: {
-    eyebrow: 'Jak to działa',
-    title: 'Od konfiguracji do pełnego sezonu',
+    eyebrow: 'Rozwiązanie',
+    title: 'Wyjmij terminarz z głowy jednej osoby',
     steps: [
-      { title: 'Utwórz swoje centrum', text: 'Zarejestruj swoje centrum społecznościowe i zyskaj wspólną przestrzeń dla zespołu.' },
-      { title: 'Dodaj sale i kalendarz', text: 'Wprowadź swoje sale, studia i pokoje spotkań oraz zbierz wszystkie wydarzenia w jednym kalendarzu.' },
-      { title: 'Otwórz rezerwacje', text: 'Pozwól grupom i mieszkańcom zgłaszać zapotrzebowanie na salę lub termin.' },
-      { title: 'Prowadź sezon', text: 'Trzymaj ludzi, zajęcia i lokalne zawody w jednym miejscu.' },
+      { title: 'Wpisz swoje sale raz', text: 'Sale, studia, pokoje spotkań i kuchnia — z pojemnością i wyposażeniem, na jednej liście, z której korzysta wszystko inne.' },
+      { title: 'Każdy wynajem w jednym kalendarzu', text: 'Zajęcia, kluby, jednorazowe wynajmy i własne wydarzenia w jednym widoku dla całego zespołu.' },
+      { title: '„Czy wolne?” przestaje wymagać Ciebie', text: 'Odpowie każdy z zespołu i każdy zobaczy luki warte zapełnienia — bez szukania osoby, która wie.' },
+      { title: 'Wkrótce: niech społeczność pyta sama', text: 'Grupy same zgłaszają termin, a mieszkańcy widzą, co się dzieje, bez dzwonienia. Dla każdej sali decydujesz, czy rezerwacja potwierdza się od razu, czy trafia najpierw do Ciebie.' },
     ],
+  },
+
+  pain: {
+    eyebrow: 'Problem',
+    title: 'Brzmi znajomo?',
+    notes: [
+      '„Czy sala jest wolna 14-go?” — „Muszę sprawdzić i oddzwonić.”',
+      '„W planie na ścianie joga. W terminarzu badminton.”',
+      '„Przykro mi, ta sala została już komuś obiecana.”',
+      '„Sala stała pusta we wtorek. Znowu.”',
+      '„Może w poniedziałek? Osoby z terminarzem nie ma w tym tygodniu.”',
+      '„Ile kosztuje sala i czy sobota jest wolna?” — pytanie po raz czwarty w tym tygodniu.',
+      '„Rozstawiliśmy dwadzieścia krzeseł. Przyszło sześć osób.”',
+      '„Przyszłabym — nie wiedziałam, że to się odbywa.”',
+    ],
+    conclusion: 'Żaden z tych problemów nie dotyczy budynku. To jeden problem: o tym, co dzieje się w Twoim centrum, wie zawsze tylko jedna osoba naraz. Godzina bez odpowiedzi to przychód, którego centrum nie zarobiło — a sala przygotowana na dwadzieścia osób, w której siedzą dwie, to wieczór, który ominął społeczność.',
   },
 
   week: {
@@ -77,7 +94,7 @@ export const pl: Copy = {
 
   bands: {
     one: 'Sala jest zajęta sześć wieczorów w tygodniu. Jej grafik nie powinien istnieć tylko w czyjejś głowie.',
-    two: 'Ci, którzy prowadzą centrum, już wiedzą, co się dzieje. Cała reszta musi pytać.',
+    two: 'Dwadzieścia krzeseł. Przyszły dwie osoby. Nie dlatego, że nikt nie chciał — dlatego, że nikt nie wiedział.',
   },
 
   features: {
@@ -139,19 +156,19 @@ export const pl: Copy = {
   },
 
   why: {
-    eyebrow: 'Dlaczego NoticeBoard.cc',
-    title: 'Jeden dom dla całego centrum',
+    eyebrow: 'Co się zmienia',
+    title: 'Co się zmienia, gdy terminarz jest wspólny',
     tiles: [
-      { icon: 'stack', title: 'Jedno miejsce zamiast pięciu arkuszy' },
-      { icon: 'community', title: 'Stworzone dla centrów społecznościowych' },
-      { icon: 'lock', title: 'Dane należą do Twojego centrum' },
+      { icon: 'calendar', title: 'Mniej pustych terminów' },
+      { icon: 'people', title: 'Mniej telefonów do odbierania' },
+      { icon: 'community', title: 'Odpowiedzi bez pytania' },
     ],
   },
 
   pricing: {
     eyebrow: 'Cennik',
     title: 'Jedna cena za całe centrum',
-    note: 'Wszystkie funkcje, cały zespół, jedna subskrypcja — NoticeBoard.cc rozlicza się za centrum, a nie za osobę.',
+    note: 'Wszystkie funkcje, cały zespół, jedna subskrypcja — NoticeBoard.cc rozlicza się za centrum, a nie za osobę. W większości centrów jeden dodatkowy wynajem sali miesięcznie pokrywa to z nawiązką.',
     tiers: [
       {
         id: 'monthly',
@@ -188,7 +205,7 @@ export const pl: Copy = {
   },
 
   footer: {
-    tagline: 'Prowadź swoje centrum społecznościowe w jednym miejscu.',
+    tagline: 'Wyjmij terminarz z głowy jednej osoby.',
     productTitle: 'Produkt',
     product: [
       { label: 'Jak to działa', href: '#how-it-works' },

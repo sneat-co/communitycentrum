@@ -109,7 +109,9 @@ img {
   letter-spacing: 0.16em;
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--color-accent);
+  /* Not --color-accent: at this size the button red fails on the tinted
+     sections. See --brand-primary-ink in tokens.css. */
+  color: var(--brand-primary-ink);
   margin-bottom: var(--space-1);
 }
 

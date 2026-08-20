@@ -15,12 +15,19 @@
  *
  *   PhotoHero ─┐  the centre in use, headline over it
  *   WeekCard  ─┘  overlaps upward into the hero; the two are one composition
- *   How it works  four numbered steps
+ *   PainPoints    the problem, in the sentences people actually say
+ *   How it works  the remedy, as four steps
  *   PhotoBand     a breath
  *   Rooms         the six seeded room types, photographed
  *   Features      what is live vs. what is coming, said plainly
  *   PhotoBand     a breath
  *   Why / Pricing / CTA
+ *
+ * The order is deliberate: show the shape of the answer (WeekCard), then name
+ * the problem it solves (PainPoints), then explain how you get there. The page
+ * used to go straight from the hero to a capability list, which describes what
+ * the software has rather than what is wrong — and a community trust does not
+ * go looking for a calendar, it goes looking because the hall sat empty again.
  *
  * PhotoHero and WeekCard are tuned against each other (hero height vs. card
  * pull-up). Change one, check the other at 360px, 768px and 1440px.
@@ -29,6 +36,7 @@ import PhotoHero from "./PhotoHero.astro";
 import WeekCard from "./WeekCard.astro";
 import PhotoBand from "./PhotoBand.astro";
 import RoomGallery from "./RoomGallery.astro";
+import PainPoints from "./PainPoints.astro";
 import ServiceCard from "./ServiceCard.astro";
 import PricingTiers from "@sneat/astro/components/PricingTiers.astro";
 import Icon from "./Icon.astro";
@@ -62,6 +70,13 @@ const home = localeHref(locale, "/");
   rows={copy.week.rows}
   roomLabel={copy.week.roomLabel}
   note={copy.week.note}
+/>
+
+<PainPoints
+  eyebrow={copy.pain.eyebrow}
+  title={copy.pain.title}
+  notes={copy.pain.notes}
+  conclusion={copy.pain.conclusion}
 />
 
 <!-- How it works -->

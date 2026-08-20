@@ -181,6 +181,16 @@ export interface Copy {
   howItWorks: { eyebrow: string; title: string; steps: StepCopy[] };
 
   /**
+   * The problem, in the sentences people actually say.
+   *
+   * HONESTY — `notes` are archetypes of everyday friction, not testimonials.
+   * They carry no speaker, no name and no centre. Adding one would turn this
+   * section into a fabricated review, which is a different thing entirely from
+   * an illustration. Keep them generic in every language.
+   */
+  pain: { eyebrow: string; title: string; notes: string[]; conclusion: string };
+
+  /**
    * The card straddling the hero seam. HONESTY: `note` must keep saying, in
    * every language, that the rows are an example rather than a real centre's
    * week. Do not translate that disclaimer away.

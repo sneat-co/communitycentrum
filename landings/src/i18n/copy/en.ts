@@ -17,16 +17,17 @@ export const en: Copy = {
     tld: '.cc',
     headlineBefore: 'Run your',
     headlineAccent: 'community centre',
-    headlineAfter: 'in one place.',
-    lede: 'NoticeBoard.cc brings your calendar, rooms and bookings together with the people, organisations, activities and local competitions that keep your centre running.',
+    headlineAfter: 'without being its calendar.',
+    lede: 'Hall hire is what keeps a centre running — and right now every “is it free?” has to go through one person. NoticeBoard.cc puts your rooms and your whole timetable on one calendar the team shares, so the answer is on a screen instead of in someone’s head.',
     navCta: 'Sign in',
     navCtaShort: 'Sign in',
     ctaPrimary: 'Get started',
     ctaSecondary: 'See how it works',
-    microcopy: 'Calendar, rooms & bookings in one place · Your centre owns its data · 30-day money-back guarantee',
-    seoTitle: 'NoticeBoard.cc — run your community centre in one place.',
+    microcopy: 'One shared calendar, live today · Your centre owns its data · 30-day money-back guarantee',
+    seoTitle:
+      'Community centre & village hall booking system — NoticeBoard.cc',
     seoDescription:
-      "NoticeBoard.cc brings your community centre's calendar, rooms, bookings, people, activities and local competitions together in one place.",
+      'A booking system and shared calendar for community centres and village halls — so “is the hall free?” stops going through one person. $15 a month per centre.',
   },
 
   nav: [
@@ -37,14 +38,30 @@ export const en: Copy = {
   ],
 
   howItWorks: {
-    eyebrow: 'How it works',
-    title: 'From set-up to a full season',
+    eyebrow: 'The remedy',
+    title: 'Get the diary out of one person’s head',
     steps: [
-      { title: 'Create your centre', text: 'Register your community centre and get a shared space for your team.' },
-      { title: 'Add rooms & calendar', text: 'List your halls, studios and meeting rooms, and put every event on one calendar.' },
-      { title: 'Open bookings', text: 'Let groups and residents request a room or a slot.' },
-      { title: 'Run the season', text: 'Keep people, activities and local competitions in one place.' },
+      { title: 'List your rooms once', text: 'Halls, studios, meeting rooms and the kitchen — with capacity and facilities, in one list everything else works from.' },
+      { title: 'Put every hire on one calendar', text: 'Classes, clubs, one-off hires and your own events, in a single view the whole team can see.' },
+      { title: '“Is it free?” stops needing you', text: 'Anyone on the team can answer — and anyone can see the gaps worth filling — without finding the person who knows.' },
+      { title: 'Next: let the community ask', text: 'Groups request a slot themselves, and residents can see what’s on without ringing. You decide room by room whether it confirms straight away or comes to you first.' },
     ],
+  },
+
+  pain: {
+    eyebrow: 'The problem',
+    title: 'Sound familiar?',
+    notes: [
+      '“Is the hall free on the 14th?” — “I’ll have to check and call you back.”',
+      '“The wall planner says yoga. The diary says badminton.”',
+      '“Sorry, that room was already promised to someone else.”',
+      '“The hall sat empty on Tuesday. Again.”',
+      '“Can you try Monday? Whoever has the diary is off this week.”',
+      '“What does the hall cost, and is Saturday free?” — asked for the fourth time this week.',
+      '“We put twenty chairs out. Six people came.”',
+      '“I’d have come — I didn’t know it was on.”',
+    ],
+    conclusion: 'None of these is a building problem. They are one problem: what is on at your centre is only ever known to one person at a time. An unanswered hour is income the centre never earned — and a hall set for twenty with two people in it is a night the community missed.',
   },
 
   week: {
@@ -78,7 +95,7 @@ export const en: Copy = {
 
   bands: {
     one: 'A hall is busy six nights a week. Its timetable shouldn’t live in one person’s head.',
-    two: 'The people who run a centre already know what’s on. Everyone else has to ask.',
+    two: 'Twenty chairs out. Two people came. Not because nobody wanted to — because nobody knew.',
   },
 
   features: {
@@ -140,19 +157,19 @@ export const en: Copy = {
   },
 
   why: {
-    eyebrow: 'Why NoticeBoard.cc',
-    title: 'One home for the whole centre',
+    eyebrow: 'What changes',
+    title: 'What changes when the diary is shared',
     tiles: [
-      { icon: 'stack', title: 'One place, not five spreadsheets' },
-      { icon: 'community', title: 'Built for community centres' },
-      { icon: 'lock', title: 'Your centre owns its data' },
+      { icon: 'calendar', title: 'Fewer empty slots' },
+      { icon: 'people', title: 'Fewer calls to field' },
+      { icon: 'community', title: 'Answers without asking' },
     ],
   },
 
   pricing: {
     eyebrow: 'Pricing',
     title: 'One price for the whole centre',
-    note: 'Every feature, every member of your team, one subscription — NoticeBoard.cc is priced per centre, not per seat.',
+    note: 'Every feature, every member of your team, one subscription — NoticeBoard.cc is priced per centre, not per seat. For most centres, a single extra hall hire a month more than covers it.',
     tiers: [
       {
         id: 'monthly',
@@ -189,7 +206,7 @@ export const en: Copy = {
   },
 
   footer: {
-    tagline: 'Run your community centre in one place.',
+    tagline: 'Get the diary out of one person’s head.',
     productTitle: 'Product',
     product: [
       { label: 'How it works', href: '#how-it-works' },
