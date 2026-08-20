@@ -17,10 +17,13 @@ export const communitycentrumAppEnvironmentConfig: IEnvironmentConfig =
       projectId: 'sneat-eur3-1',
       appId: '1:588648831063:web:303af7e0c5f8a7b10d6b12',
       apiKey: 'AIzaSyCeQu1WC182yD0VHrRm4nHUxVf27fY-MLQ',
-      // authDomain intentionally omitted: appEnvironmentConfig defaults it to the
-      // current origin, so sign-in stays same-origin whether the app is served at
-      // communitycentrum.app, communitycentrum-app.web.app, or a preview channel. (communitycentrum.app is a
-      // Firebase Auth authorized domain serving /__/auth/handler.)
+      // Shared Sneat auth domain. NoticeBoard.cc is served by a Cloudflare
+      // Worker, which does NOT serve Firebase's /__/auth/handler — so the
+      // appEnvironmentConfig current-origin default would send the Google
+      // redirect to noticeboard.cc/__/auth/handler, which the SPA then swallows
+      // (NG04002). auth.sneat.co is Firebase-hosted, serves /__/auth/*, and is a
+      // shared authorized OAuth redirect domain used across Sneat products.
+      authDomain: 'auth.sneat.co',
       messagingSenderId: '588648831063',
       measurementId: 'G-TYBDTV738R',
     },
