@@ -13,9 +13,11 @@ import type { Copy } from './types';
 
 export const de: Copy = {
   site: {
-    brand: 'NoticeBoard.cc',
-    headline: 'Verwalten Sie Ihr Gemeindezentrum an',
-    headlineAccent: 'einem Ort.',
+    brand: 'NoticeBoard',
+    tld: '.cc',
+    headlineBefore: 'Verwalten Sie Ihr',
+    headlineAccent: 'Gemeindezentrum',
+    headlineAfter: 'an einem Ort.',
     lede: 'NoticeBoard.cc bringt Ihren Kalender, Ihre Räume und Buchungen zusammen mit den Menschen, Organisationen, Aktivitäten und lokalen Wettbewerben, die Ihr Zentrum am Laufen halten.',
     navCta: 'Anmelden',
     navCtaShort: 'Anmelden',

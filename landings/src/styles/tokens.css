@@ -15,7 +15,26 @@
   /* Brand */
   --brand-primary: #c1402b;        /* pin red — CTAs, links, anything actionable */
   --brand-primary-strong: #9e3221; /* hover / shade */
-  --brand-accent: #c08a4e;         /* cork / kraft — eyebrows, rules, chips */
+  /*
+   * Cork, dark enough to be TEXT on paper. The obvious mid-cork (#c08a4e) is
+   * the colour this brand wants, and it is unreadable: measured 2.81:1 on
+   * paper, 2.52:1 on kraft and 3.01:1 on white — failing 4.5:1 everywhere, and
+   * failing even the 3:1 large-text floor on kraft. The footer wordmark caught
+   * it. This is the same hue walked down until its worst background clears
+   * 4.5:1 (measured 4.58:1 on kraft).
+   */
+  --brand-accent: #886237;
+  /*
+   * The same cork, lifted for use OVER a photograph. Not a second brand colour:
+   * #c08a4e measured 1.88:1 against the hero's worst pixel, and large text needs
+   * 3:1. This value measures 5.92:1 there.
+   *
+   * It is a token rather than a literal because two separate things must match
+   * exactly for the brand idea to read: the ".cc" in the wordmark and the words
+   * "community centre" in the hero headline. That colour IS the link between
+   * them — .cc stands for Community Centre — so they cannot be allowed to drift.
+   */
+  --brand-accent-on-photo: #f2c893;
   --brand-ink: #2a2118;            /* warm near-black — text, dark sections, footer */
   --brand-muted: #6e6154;          /* muted warm grey-brown */
 

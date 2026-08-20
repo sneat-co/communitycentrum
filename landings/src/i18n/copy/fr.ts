@@ -12,9 +12,11 @@ import type { Copy } from './types';
 
 export const fr: Copy = {
   site: {
-    brand: 'NoticeBoard.cc',
-    headline: 'Gérez votre centre communautaire en',
-    headlineAccent: 'un seul endroit.',
+    brand: 'NoticeBoard',
+    tld: '.cc',
+    headlineBefore: 'Gérez votre',
+    headlineAccent: 'centre communautaire',
+    headlineAfter: 'en un seul endroit.',
     lede: 'NoticeBoard.cc réunit votre calendrier, vos salles et vos réservations avec les personnes, organisations, activités et compétitions locales qui font vivre votre centre.',
     navCta: 'Se connecter',
     navCtaShort: 'Connexion',

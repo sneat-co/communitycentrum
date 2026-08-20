@@ -22,15 +22,23 @@ import { Image } from 'astro:assets';
 import type { Photo } from '../data/photos';
 
 interface Props {
-  headline: string;
+  /**
+   * The headline in three parts. `headlineAccent` is the words meaning
+   * "community centre", highlighted in the same colour as the ".cc" in the
+   * wordmark above it — that shared colour is what tells a reader what .cc
+   * stands for. Either surrounding part may be empty.
+   */
+  headlineBefore: string;
   headlineAccent: string;
+  headlineAfter: string;
   lede: string;
   ctaPrimary: { label: string; href: string };
   ctaSecondary: { label: string; href: string };
   microcopy: string;
   photo: Photo;
 }
-const { headline, headlineAccent, lede, ctaPrimary, ctaSecondary, microcopy, photo } = Astro.props;
+const { headlineBefore, headlineAccent, headlineAfter, lede, ctaPrimary, ctaSecondary, microcopy, photo } =
+  Astro.props;
 ---
 
 <section class="photo-hero">
@@ -48,7 +56,11 @@ const { headline, headlineAccent, lede, ctaPrimary, ctaSecondary, microcopy, pho
   </div>
 
   <div class="container photo-hero-body">
-    <h1>{headline} <span class="accent">{headlineAccent}</span></h1>
+    <h1>
+      {headlineBefore && <>{headlineBefore} </>}<span class="accent">{headlineAccent}</span>{
+        headlineAfter && <> {headlineAfter}</>
+      }
+    </h1>
     <p class="lede">{lede}</p>
 
     <div class="cta-row">
@@ -155,20 +167,15 @@ const { headline, headlineAccent, lede, ctaPrimary, ctaSecondary, microcopy, pho
   }
 
   /*
-   * A LIGHTER cork than --brand-accent, and deliberately not the token.
+   * MUST stay the same token the wordmark's ".cc" uses (see global.css) — the
+   * matching colour is what links them, and is the reason the token exists.
    *
-   * --brand-accent (#c08a4e) is tuned for kraft-on-paper in the sections below,
-   * where it has a cream background to sit on. Over the photograph it measured
-   * 1.88:1 at its worst pixel — the accent span ends past the middle of the
-   * frame, where the horizontal scrim has faded and the photo is a warm
-   * mid-tone. At 67px that needs 3:1 to pass WCAG AA for large text.
-   *
-   * If you change this value, re-measure against the WORST pixel under the
+   * If you change it, re-measure contrast against the WORST pixel under the
    * span, not the average: the failure is local to wherever the photograph
-   * happens to be bright.
+   * happens to be bright. See tokens.css for the measured figures.
    */
   .photo-hero h1 .accent {
-    color: #f2c893;
+    color: var(--brand-accent-on-photo);
   }
 
   .photo-hero .lede {

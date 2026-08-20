@@ -128,13 +128,35 @@ export interface PricingTierCopy {
 export interface Copy {
   /** Hero + shared CTA furniture. */
   site: {
-    /** Wordmark. Usually NOT translated — a brand name is not prose. */
+    /**
+     * Wordmark, WITHOUT the TLD. Usually NOT translated — a brand name is not
+     * prose. Anywhere the full name is needed (SEO, JSON-LD, the footer's
+     * copyright line) it is composed as `brand + tld` in i18n/site.ts.
+     */
     brand: string;
-    /** Optional TLD span rendered in the accent colour, e.g. '.app'. */
-    tld?: string;
-    /** Split so the accent span can wrap only the second half. */
-    headline: string;
+    /**
+     * The TLD span, rendered in the accent colour by the shared Header and
+     * Footer. Required here, not optional: ".cc" carries the product's meaning
+     * — community centre — and the landing leans on it.
+     */
+    tld: string;
+    /**
+     * The hero headline, in three parts so the highlight can sit in the MIDDLE
+     * of the sentence rather than at its end.
+     *
+     * `headlineAccent` must be the words meaning "community centre" in this
+     * language, and nothing else. It renders in the same colour as the ".cc" in
+     * the wordmark, and that shared colour is the whole point: it is what shows
+     * a reader that .cc stands for Community Centre. Highlighting a different
+     * phrase here silently breaks the brand idea — the page will still look
+     * fine, which is exactly why this comment exists.
+     *
+     * Either surrounding part may be empty if a language wants to open or close
+     * on the highlighted words; the renderer trims the gaps.
+     */
+    headlineBefore: string;
     headlineAccent: string;
+    headlineAfter: string;
     lede: string;
     /** Header button. */
     navCta: string;

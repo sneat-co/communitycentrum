@@ -10,8 +10,19 @@ import type { SiteMeta, SiteChrome } from '@sneat/astro/config';
 import { getCopy } from './copy';
 import type { LangCode } from './languages';
 
+/**
+ * The full product name. `brand` deliberately excludes the TLD so the shared
+ * Header and Footer can render ".cc" as its own accented span — see the Copy
+ * contract — so anywhere the whole name is meant (SEO, JSON-LD, the copyright
+ * line) it is composed here rather than re-typed as a literal that could drift.
+ */
+const fullName = (locale: LangCode): string => {
+  const c = getCopy(locale);
+  return `${c.site.brand}${c.site.tld}`;
+};
+
 export const siteMeta: SiteMeta = {
-  name: getCopy('en').site.brand,
+  name: fullName('en'),
   // Keep in step with astro.config `site:`.
   url: 'https://noticeboard.cc',
   // Fallback only. SiteMeta is locale-independent, so this line can only ever be
@@ -44,7 +55,7 @@ export function getChrome(locale: LangCode): SiteChrome {
         { title: c.footer.productTitle, links: c.footer.product },
         { title: c.footer.moreTitle, links: c.footer.more },
       ],
-      owner: c.site.brand,
+      owner: fullName(locale),
       ecosystemHref: siteMeta.companyUrl,
       ecosystemLabel: c.footer.legal.link,
     },
