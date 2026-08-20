@@ -24,9 +24,10 @@ export const en: Copy = {
     ctaPrimary: 'Get started',
     ctaSecondary: 'See how it works',
     microcopy: 'One shared calendar, live today · Your centre owns its data · 30-day money-back guarantee',
-    seoTitle: 'NoticeBoard.cc — run your community centre without being its calendar.',
+    seoTitle:
+      'Community centre & village hall booking system — NoticeBoard.cc',
     seoDescription:
-      "NoticeBoard.cc brings your community centre's calendar, rooms, bookings, people, activities and local competitions together in one place.",
+      'A booking system and shared calendar for community centres and village halls — so “is the hall free?” stops going through one person. $15 a month per centre.',
   },
 
   nav: [
@@ -250,7 +251,7 @@ export const en: Copy = {
   termsPage: {
     seoTitle: 'Terms — NoticeBoard.cc',
     seoDescription:
-      'Hall hire is what keeps a community centre running, but every “is it free?” goes through one person. NoticeBoard.cc puts your rooms and your whole timetable on one calendar your team shares.',
+      'The rules of the road for using NoticeBoard.cc: what you agree to, and what we owe you.',
     eyebrow: 'Terms',
     title: 'The rules of the road',
     lede: 'The plain-English deal for using NoticeBoard.cc to run your community centre — what you are agreeing to, and what we owe you back.',

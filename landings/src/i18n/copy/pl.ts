@@ -23,9 +23,10 @@ export const pl: Copy = {
     ctaPrimary: 'Rozpocznij',
     ctaSecondary: 'Zobacz, jak to działa',
     microcopy: 'Jeden wspólny kalendarz, już działa · Dane należą do Twojego centrum · 30 dni gwarancji zwrotu pieniędzy',
-    seoTitle: 'NoticeBoard.cc — prowadź swoje centrum społecznościowe, nie będąc jego kalendarzem.',
+    seoTitle:
+      'Rezerwacja sal dla domu kultury i świetlicy — NoticeBoard.cc',
     seoDescription:
-      'Wynajem sal utrzymuje centrum, ale każde „czy jest wolna?” przechodzi przez jedną osobę. NoticeBoard.cc zbiera Twoje sale i cały grafik w jednym kalendarzu dla całego zespołu.',
+      'Rezerwacje i wspólny kalendarz dla domów kultury i świetlic — żeby „czy sala jest wolna?” nie przechodziło przez jedną osobę. 15 $ miesięcznie za centrum.',
   },
 
   nav: [

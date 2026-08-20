@@ -24,9 +24,10 @@ export const de: Copy = {
     ctaPrimary: 'Loslegen',
     ctaSecondary: 'So funktioniert’s',
     microcopy: 'Ein gemeinsamer Kalender, schon verfügbar · Ihr Zentrum besitzt seine Daten · 30 Tage Geld-zurück-Garantie',
-    seoTitle: 'NoticeBoard.cc — führen Sie Ihr Gemeindezentrum, ohne sein Kalender zu sein.',
+    seoTitle:
+      'Raumbuchung für Gemeindezentrum & Bürgerhaus — NoticeBoard.cc',
     seoDescription:
-      'Die Saalvermietung trägt das Zentrum, aber jedes „Ist frei?“ läuft über eine einzige Person. NoticeBoard.cc bringt Ihre Räume und den ganzen Belegungsplan in einen Kalender für das ganze Team.',
+      'Buchungssystem und gemeinsamer Kalender für Gemeindezentren, Bürgerhäuser und Dorfgemeinschaftshäuser — damit „Ist der Saal frei?“ nicht über eine Person läuft.',
   },
 
   nav: [

@@ -23,9 +23,10 @@ export const fr: Copy = {
     ctaPrimary: 'Commencer',
     ctaSecondary: 'Voir comment ça marche',
     microcopy: 'Un calendrier partagé, déjà disponible · Vos données appartiennent à votre centre · Garantie satisfait ou remboursé 30 jours',
-    seoTitle: 'NoticeBoard.cc — gérez votre centre communautaire sans en être le calendrier.',
+    seoTitle:
+      'Logiciel de réservation de salle des fêtes — NoticeBoard.cc',
     seoDescription:
-      'La location de salles fait vivre un centre, mais chaque « est-ce libre ? » passe par une seule personne. NoticeBoard.cc réunit vos salles et tout votre planning dans un calendrier partagé par l’équipe.',
+      'Réservations et calendrier partagé pour salles des fêtes et centres communautaires — pour que « la salle est libre ? » ne passe plus par une seule personne.',
   },
 
   nav: [
