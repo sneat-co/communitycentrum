@@ -1,0 +1,90 @@
+{
+  "name": "communitycentrum-app",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "communitycentrum",
+  "sourceRoot": "apps/communitycentrum-app/src",
+  "tags": [
+    "domain:communitycentrum",
+    "layer:app"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": [
+        "{options.outputPath}"
+      ],
+      "options": {
+        "outputPath": "dist/apps/communitycentrum-app",
+        "browser": "apps/communitycentrum-app/src/main.ts",
+        "tsConfig": "apps/communitycentrum-app/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/communitycentrum-app/public"
+          }
+        ],
+        "styles": [
+          "apps/communitycentrum-app/src/styles.scss"
+        ]
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "4mb",
+              "maximumError": "6mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "outputHashing": "all"
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@angular/build:dev-server",
+      "configurations": {
+        "production": {
+          "buildTarget": "communitycentrum-app:build:production"
+        },
+        "development": {
+          "buildTarget": "communitycentrum-app:build:development"
+        }
+      },
+      "defaultConfiguration": "development"
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "watch": false,
+        "runnerConfig": "apps/communitycentrum-app/vitest.config.ts"
+      }
+    },
+    "serve-static": {
+      "continuous": true,
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "communitycentrum-app:build",
+        "port": 4200,
+        "staticFilePath": "dist/apps/communitycentrum-app/browser",
+        "spa": true
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "communitycentrum-app-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/communitycentrum-app-e2e/src",
+  "implicitDependencies": [
+    "communitycentrum-app"
+  ],
+  "// targets": "to see all targets run: nx show project communitycentrum-app-e2e --web",
+  "targets": {},
+  "tags": [
+    "domain:communitycentrum",
+    "layer:e2e"
+  ]
+}
