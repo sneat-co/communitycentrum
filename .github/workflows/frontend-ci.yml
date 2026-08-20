@@ -30,3 +30,8 @@ jobs:
     with:
       working-directory: "."
       targets: "lint test build"
+      # landings/ is its own pnpm workspace (own package.json + lockfile), so
+      # the root install does not reach it. Without this, the landing's build
+      # target fails with a bare `sh: 1: astro: not found` — which says nothing
+      # about the real cause. See sneat-co/cicd#16.
+      extra-install-directory: landings
