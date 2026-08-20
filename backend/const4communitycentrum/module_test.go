@@ -34,11 +34,16 @@ func TestExtension_KnownHosts(t *testing.T) {
 	}
 }
 
+// requireSpaceType proves at compile time that its argument is a
+// coretypes.SpaceType — SpaceTypeCommunityCentre must drop straight into a
+// dto4spaceus.CreateSpaceRequest.Type with no conversion.
+func requireSpaceType(coretypes.SpaceType) {}
+
 // TestSpaceTypeAssignableToCoretypes guards that the space type is a
-// coretypes.SpaceType (so it drops straight into a CreateSpaceRequest).
+// coretypes.SpaceType and is non-empty.
 func TestSpaceTypeAssignableToCoretypes(t *testing.T) {
-	var st coretypes.SpaceType = SpaceTypeCommunityCentre
-	if st == "" {
+	requireSpaceType(SpaceTypeCommunityCentre)
+	if SpaceTypeCommunityCentre == "" {
 		t.Error("SpaceTypeCommunityCentre must not be empty")
 	}
 }
