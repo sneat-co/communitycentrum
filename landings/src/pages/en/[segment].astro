@@ -8,26 +8,32 @@
  * side. Three page files would invite exactly the copy-paste drift that turns
  * segment pages into doorway pages.
  *
- * These are English-only and deliberately NOT under a locale prefix: the terms
- * they target ("village hall", "church hall") are English institutions. The
- * equivalents elsewhere are different segments, not translations. See
- * segments.ts.
+ * These live UNDER the locale prefix, at /en/<slug>/, like every other page on
+ * this site bar the default-locale home. They were briefly at the bare path on
+ * the theory that a locale-independent page wants a locale-independent URL —
+ * which broke the footer, because the shared href resolver localises every link
+ * that is not an app route. The convention wins: a reader, a crawler and the
+ * resolver all expect /en/…, and being the odd one out cost a live 404.
  *
- * ⚠️ A new slug here also needs adding to worker.js's RESERVED_PAGES. Without
- * it, an asset miss on the path falls through to the /app back-compat 301 and
- * bounces a visitor who wanted the landing into the Angular app. The two lists
- * are kept in step by hand — worker.js is dependency-free and cannot import
- * this file, the same trade-off RESERVED_LOCALES already makes.
+ * They are still English-only in CONTENT — "village hall" and "church hall" are
+ * English institutions, and the French equivalent is a salle des fêtes, a
+ * different segment needing its own copy rather than a translation. So the page
+ * sets `localeIndependent` to suppress an hreflang cluster it has no siblings
+ * for. Locale-prefixed URL, no locale alternates: both are true at once.
+ *
+ * Adding /fr/<french-slug> later is now a matter of adding a page under that
+ * locale, with no structural change — which is the other reason this shape is
+ * the right one.
  */
-import BaseLayout from '../layouts/BaseLayout.astro';
-import PhotoHero from '../components/PhotoHero.astro';
-import PainPoints from '../components/PainPoints.astro';
-import RoomGallery from '../components/RoomGallery.astro';
-import PhotoBand from '../components/PhotoBand.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PhotoHero from '../../components/PhotoHero.astro';
+import PainPoints from '../../components/PainPoints.astro';
+import RoomGallery from '../../components/RoomGallery.astro';
+import PhotoBand from '../../components/PhotoBand.astro';
 import PricingTiers from '@sneat/astro/components/PricingTiers.astro';
-import { segments } from '../data/segments';
-import { photos } from '../data/photos';
-import { getCopy } from '../i18n/copy';
+import { segments } from '../../data/segments';
+import { photos } from '../../data/photos';
+import { getCopy } from '../../i18n/copy';
 
 export function getStaticPaths() {
   return segments.map((segment) => ({ params: { segment: segment.slug }, props: { segment } }));
