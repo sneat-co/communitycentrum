@@ -10,7 +10,7 @@ NoticeBoard.cc is a Sneat product for **community centres and similar local venu
 
 ## Repository model
 
-This repo (`communitycentrum`) is the **implementation** — the Ionic app, the Go backend seam, the Astro landing site, and a local **starter contract** package. It was scaffolded from [`sneat-ext-template`](../sneat-ext-template) via `./customize.sh communitycentrum`.
+This repo (`communitycentrum`) is the **implementation** — the Ionic app, the Go backend seam, the Astro landing site, and a local **starter contract** package. It was scaffolded from [`sneat-ext-template`](https://github.com/sneat-co/sneat-ext-template) via `./customize.sh communitycentrum`.
 
 The public contract package `@sneat/extension-communitycentrum-contract` starts life **local** (in `libs/extensions/communitycentrum/contract/`, a workspace package) and can graduate to a separate `ext-communitycentrum` repo + npm publish once it has cross-repo consumers.
 
@@ -54,6 +54,17 @@ A user registers a centre → a Sneat space is created with type **`community-ce
 
 Rooms are a first-class NoticeBoard feature implemented on Assetus `dwelling` assets. Seed room types: **Main Hall, Sports Hall, Meeting Room, Classroom, Kitchen, Studio** (mapped onto dwelling subtypes / `utility`). A room is scaffolded to expose details, capacity, features, calendar, availability and bookings. See `spec/features/communitycentrum/rooms`.
 
+## Roadmap
+
+What is live, what is next, and what is deliberately not built:
+**[`docs/ROADMAP.md`](docs/ROADMAP.md)**.
+
+The ordering rule it enforces is **availability → bookings → money**; each link
+is worth little until the one before it exists. Invoicing in particular is
+roadmap rather than MVP (founder decision 2026-08-21) and has a detailed Idea
+explaining why it is expensive rather than merely unbuilt:
+[`spec/ideas/hall-hire-invoicing.md`](spec/ideas/hall-hire-invoicing.md).
+
 ## Reused extensions & known integration gaps
 
 NoticeBoard integrates each extension **at its current capability** and documents the gap rather than rebuilding it:
@@ -61,7 +72,7 @@ NoticeBoard integrates each extension **at its current capability** and document
 - **Calendarius** — production; drives Calendar. ✅
 - **Contactus** — production; drives Contacts. Contact roles are **group-scoped**, not hard member/instructor/organisation types (a hard partition would need Contactus changes). Roles per the platform model: centre staff = `member`, public = `customer` (Competios decision 0009) — NoticeBoard does **not** invent roles.
 - **Assetus** — MVP; rooms modelled as `dwelling` assets. No lending/sharing layer (deferred to a future Yardius). ✅ for inventory.
-- **Bookius** — **scaffold/stub**: booking model is solid but endpoints are placeholders. Bookings is a stub surface until the Bookius backend lands. A shared bookings port (rooms ↔ tables) is a cross-product coordination item.
+- **Bookius** — **more complete than this line used to claim.** Verified against `bookius@62a16d8`: booking types, bookings, slots and transactional capacity enforcement are real, `BookingTargetKind` is an open string (so `"room"` needs no Bookius release), and `BookingConfirmationMode` (`automatic`/`manual`/`request`) is persisted per booking type. What is missing is the part we promise: approval is stored but **not implemented** (`CreateBooking` treats every mode as automatic), there is **no list/query**, and there are **no recurring bookings** or rates. See [`docs/ROADMAP.md`](docs/ROADMAP.md#next--bookings). A shared bookings port (rooms ↔ tables) is a cross-product coordination item.
 - **ToGethered** — the closest fit: it already models `regularActivities`, `regularOccurrences`, `regularNotices`, `regularMembers` and a `competitionSchedulingRequests` seam. NoticeBoard should **extend** this rather than design a schema. UI is an early scaffold, so Activities is a stub.
 - **Competios** — real UI exists but only as a **standalone SSR app** (`@competios/frontend`), not yet a composable `@sneat/extension-competios-*` library; its public read API is live (`/v0/api4competios/v1/public/…`). Competitions is a placeholder until the UI is extracted — see [`docs/competios-ui-extraction-proposal.md`](docs/competios-ui-extraction-proposal.md).
 

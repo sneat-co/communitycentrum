@@ -9,7 +9,7 @@ status: Draft
 **Status:** Draft
 **Date:** 2026-08-20
 **Owner:** alex
-**Source Ideas:** communitycentrum
+**Source Ideas:** —
 **Supersedes:** —
 **Grade:** A
 
