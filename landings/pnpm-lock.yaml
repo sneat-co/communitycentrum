@@ -21,6 +21,9 @@ importers:
       '@astrojs/check':
         specifier: ^0.9.9
         version: 0.9.10(prettier@3.9.6)(typescript@5.9.3)
+      sharp:
+        specifier: ^0.35.3
+        version: 0.35.3(@types/node@24.13.2)
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -3842,7 +3845,6 @@ snapshots:
       '@img/sharp-win32-ia32': 0.35.3
       '@img/sharp-win32-x64': 0.35.3
       '@types/node': 24.13.2
-    optional: true
 
   shiki@4.4.2:
     dependencies:

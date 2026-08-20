@@ -7,10 +7,16 @@
   --color-text: var(--brand-ink);
   --color-text-muted: var(--brand-muted);
   --color-accent: var(--brand-primary);
+  /* @sneat/astro's PricingTiers tints its featured card with this, falling back
+     to a color-mix of --color-accent (pin red) over white — which reads pink.
+     Kraft is the right tint here, and naming it makes the card's look a
+     decision rather than a computed accident. */
+  --color-accent-soft: var(--brand-soft);
   --color-accent-strong: var(--brand-primary-strong);
   --color-danger: var(--brand-danger);
 
   --font-sans: var(--brand-font-sans);
+  --font-display: var(--brand-font-display);
   --maxw: 1120px;
   --radius: var(--brand-radius);
   --shadow: var(--brand-shadow);
@@ -44,10 +50,18 @@ body {
 h1,
 h2,
 h3 {
+  font-family: var(--font-display);
   line-height: 1.12;
   margin: 0 0 var(--space-2);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  /* 600, not 800: Fraunces at heavy weights closes up its counters and starts
+     to read as a display poster rather than a voice. */
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.section-head h2 {
+  font-size: clamp(1.7rem, 3.6vw, 2.5rem);
 }
 
 p {
@@ -196,4 +210,28 @@ img {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/*
+ * Transparent header over the photographic hero.
+ *
+ * @sneat/astro's Header defaults its --nav-* tokens from --color-*, which is
+ * correct on paper and unreadable on a photograph — the ink token would put
+ * near-black text over a dark hero. The site owns this override; the package
+ * exposes the contract precisely so it can.
+ */
+.site-header--transparent {
+  --nav-fg: #ffffff;
+  --nav-fg-muted: rgba(255, 255, 255, 0.78);
+  --nav-border: transparent;
+  --nav-bg: transparent;
+}
+
+/*
+ * A photographic hero is full-bleed, so nothing on the page may introduce a
+ * horizontal scrollbar — a stray overflow shows as a 1px cream gutter down the
+ * side of every band.
+ */
+body {
+  overflow-x: hidden;
 }

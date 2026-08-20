@@ -21,7 +21,7 @@ export const en: Copy = {
     navCtaShort: 'Sign in',
     ctaPrimary: 'Get started',
     ctaSecondary: 'See how it works',
-    microcopy: '🗓️ Calendar, rooms & bookings in one place · 🔒 Your centre owns its data · 🆓 Free while in early access',
+    microcopy: 'Calendar, rooms & bookings in one place · Your centre owns its data · 30-day money-back guarantee',
     seoTitle: 'NoticeBoard.cc — run your community centre in one place.',
     seoDescription:
       "NoticeBoard.cc brings your community centre's calendar, rooms, bookings, people, activities and local competitions together in one place.",
@@ -29,6 +29,7 @@ export const en: Copy = {
 
   nav: [
     { label: 'How it works', href: '#how-it-works' },
+    { label: 'Rooms', href: '#rooms' },
     { label: 'Features', href: '#features' },
     { label: 'Pricing', href: '#pricing' },
   ],
@@ -37,11 +38,45 @@ export const en: Copy = {
     eyebrow: 'How it works',
     title: 'From set-up to a full season',
     steps: [
-      { icon: '🏢', title: 'Create your centre', text: 'Register your community centre and get a shared space for your team.' },
-      { icon: '🗓️', title: 'Add rooms & calendar', text: 'List your halls, studios and meeting rooms, and put every event on one calendar.' },
-      { icon: '✅', title: 'Open bookings', text: 'Let groups and residents request a room or a slot.' },
-      { icon: '🤝', title: 'Run the season', text: 'Keep people, activities and local competitions in one place.' },
+      { title: 'Create your centre', text: 'Register your community centre and get a shared space for your team.' },
+      { title: 'Add rooms & calendar', text: 'List your halls, studios and meeting rooms, and put every event on one calendar.' },
+      { title: 'Open bookings', text: 'Let groups and residents request a room or a slot.' },
+      { title: 'Run the season', text: 'Keep people, activities and local competitions in one place.' },
     ],
+  },
+
+  week: {
+    eyebrow: 'One shared week',
+    title: 'This week at the centre',
+    rows: [
+      { day: 'Mon', time: '09:30', what: 'Seated exercise', room: 'Main Hall' },
+      { day: 'Tue', time: '18:00', what: 'Badminton club', room: 'Sports Hall' },
+      { day: 'Wed', time: '10:00', what: 'Toddler group', room: 'Studio' },
+      { day: 'Thu', time: '19:30', what: 'Parish council', room: 'Meeting Room' },
+      { day: 'Sat', time: '09:00', what: 'Farmers’ market', room: 'Main Hall', highlight: true },
+    ],
+    roomLabel: 'Room',
+    note: 'An example week, not a real centre’s — but this is the shape: every booking, every class and every hall in one place your whole team can see.',
+  },
+
+  rooms: {
+    eyebrow: 'Rooms',
+    title: 'Every room you hire out, in one list',
+    lede: 'List your halls, studios and meeting rooms with their capacity and facilities — then let the calendar and bookings work off the same list.',
+    items: [
+      { photo: 'mainHall', name: 'Main Hall', detail: 'Your biggest space — markets, socials, performances.' },
+      { photo: 'sportsHall', name: 'Sports Hall', detail: 'Courts, clubs and league fixtures.' },
+      { photo: 'studio', name: 'Studio', detail: 'Yoga, dance and anything that needs a sprung floor.' },
+      { photo: 'meetingRoom', name: 'Meeting Room', detail: 'Committees, tutorials and small groups.' },
+      { photo: 'classroom', name: 'Classroom', detail: 'Craft, courses and children’s activities.' },
+      { photo: 'kitchen', name: 'Kitchen', detail: 'Community meals, catering and volunteer sessions.' },
+    ],
+    note: 'These six room types are set up for you when you create a centre. Rename them, remove them, or add your own.',
+  },
+
+  bands: {
+    one: 'A hall is busy six nights a week. Its timetable shouldn’t live in one person’s head.',
+    two: 'The people who run a centre already know what’s on. Everyone else has to ask.',
   },
 
   features: {
@@ -49,7 +84,7 @@ export const en: Copy = {
     title: 'What you can do today — and what’s coming',
     items: [
       {
-        icon: '🗓️',
+        icon: 'calendar',
         title: 'Shared calendar',
         examples:
           'Every class, event and hall booking on one calendar the whole centre can see.',
@@ -58,7 +93,7 @@ export const en: Copy = {
         cta: 'Open',
       },
       {
-        icon: '🏛️',
+        icon: 'rooms',
         title: 'Rooms',
         examples:
           'List your halls, studios, meeting rooms and kitchen — with capacity and facilities in one place.',
@@ -67,7 +102,7 @@ export const en: Copy = {
         cta: 'Open',
       },
       {
-        icon: '👥',
+        icon: 'people',
         title: 'People & organisations',
         examples:
           'Keep members, volunteers, tutors and local groups together as your centre’s contacts.',
@@ -76,49 +111,78 @@ export const en: Copy = {
         cta: 'Open',
       },
       {
-        icon: '📋',
+        icon: 'bookings',
         title: 'Bookings',
         examples:
           'Let groups and residents request a room or a slot, and confirm bookings without the back-and-forth.',
         status: 'soon',
       },
       {
-        icon: '🎈',
+        icon: 'activities',
         title: 'Community activities',
         examples:
           'Organise clubs, classes and community activities, and keep everyone in the loop.',
         status: 'soon',
       },
       {
-        icon: '🏆',
+        icon: 'trophy',
         title: 'Local competitions',
         examples:
           'Run local leagues and competitions from the same place you run the centre.',
         status: 'soon',
       },
     ],
+    liveLabel: 'Live now',
+    soonLabel: 'Coming soon',
+    roadmapLabel: 'On the roadmap',
   },
 
   why: {
     eyebrow: 'Why NoticeBoard.cc',
     title: 'One home for the whole centre',
     tiles: [
-      { icon: '🗂️', title: 'One place, not five spreadsheets' },
-      { icon: '🤝', title: 'Built for community centres' },
-      { icon: '🔒', title: 'Your centre owns its data' },
+      { icon: 'stack', title: 'One place, not five spreadsheets' },
+      { icon: 'community', title: 'Built for community centres' },
+      { icon: 'lock', title: 'Your centre owns its data' },
     ],
   },
 
   pricing: {
     eyebrow: 'Pricing',
-    title: 'Free while we’re in early access',
-    note: 'NoticeBoard.cc is free to use while we’re in early access. We’ll add clear, community-friendly pricing before that changes — no surprises.',
-    cta: 'Get started',
+    title: 'One price for the whole centre',
+    note: 'Every feature, every member of your team, one subscription — NoticeBoard.cc is priced per centre, not per seat.',
+    tiers: [
+      {
+        id: 'monthly',
+        name: 'Monthly',
+        price: '$15/mo',
+        priceNote: 'Billed monthly',
+        features: [
+          'Everything in NoticeBoard.cc',
+          'Your whole team, no per-seat charge',
+          '30-day money-back guarantee',
+        ],
+        ctaLabel: 'Get started',
+      },
+      {
+        id: 'yearly',
+        name: 'Yearly',
+        price: '$99/yr',
+        priceNote: 'Works out at $8.25 a month',
+        features: [
+          'Everything in NoticeBoard.cc',
+          'Your whole team, no per-seat charge',
+          '90-day money-back guarantee',
+        ],
+        badge: 'Save $81 a year',
+        featured: true,
+        ctaLabel: 'Get started',
+      },
+    ],
   },
-
   ctaBand: {
     title: 'Ready to run your centre in one place?',
-    text: 'Set up your community centre in minutes — it’s free to start.',
+    text: 'Set up your community centre in minutes — with a 30-day money-back guarantee.',
     cta: 'Get started',
   },
 
@@ -127,6 +191,7 @@ export const en: Copy = {
     productTitle: 'Product',
     product: [
       { label: 'How it works', href: '#how-it-works' },
+      { label: 'Rooms', href: '#rooms' },
       { label: 'Features', href: '#features' },
       { label: 'Pricing', href: '#pricing' },
       { label: 'Sign in', href: '/app/login' },

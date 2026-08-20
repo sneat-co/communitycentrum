@@ -1,0 +1,213 @@
+---
+/**
+ * The homepage hero: a photograph of the centre in use, with the headline over it.
+ *
+ * LAYOUT
+ * ------
+ * The hero is 76vh rather than full-height for one reason: the WeekCard that
+ * follows must be visibly straddling the seam at the fold. If the hero fills the
+ * viewport the card sits below it and the composition reads as two unrelated
+ * blocks instead of one. Keep them tuned together.
+ *
+ * The text sits bottom-left over the photograph's calm third, with a scrim
+ * gradient behind it. The scrim is not decoration — white text on an unknown
+ * photograph is a contrast failure waiting for the first photo swap, and a
+ * gradient is the only version of this that survives someone changing the image
+ * without re-checking WCAG.
+ *
+ * Performance: this photograph is the LCP element on the homepage, so it is
+ * fetched eagerly at high priority and is the only image on the page that is.
+ */
+import { Image } from 'astro:assets';
+import type { Photo } from '../data/photos';
+
+interface Props {
+  headline: string;
+  headlineAccent: string;
+  lede: string;
+  ctaPrimary: { label: string; href: string };
+  ctaSecondary: { label: string; href: string };
+  microcopy: string;
+  photo: Photo;
+}
+const { headline, headlineAccent, lede, ctaPrimary, ctaSecondary, microcopy, photo } = Astro.props;
+---
+
+<section class="photo-hero">
+  <div class="photo-hero-media">
+    <Image
+      src={photo.src}
+      alt={photo.alt}
+      widths={[640, 960, 1440, 2000]}
+      sizes="100vw"
+      format="webp"
+      quality={72}
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+
+  <div class="container photo-hero-body">
+    <h1>{headline} <span class="accent">{headlineAccent}</span></h1>
+    <p class="lede">{lede}</p>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href={ctaPrimary.href}>{ctaPrimary.label}</a>
+      <a class="btn btn-onphoto" href={ctaSecondary.href}>{ctaSecondary.label}</a>
+    </div>
+
+    <p class="microcopy">{microcopy}</p>
+  </div>
+</section>
+
+<style>
+  .photo-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 76vh;
+    /* Room for the floating header, which is transparent over this section. */
+    padding-top: 6rem;
+    /* The WeekCard overlaps upward into this padding, so this must exceed the
+       card's pull-up or the card lands on top of the microcopy. The two values
+       are tuned together — change one, re-check the other. */
+    padding-bottom: 8rem;
+    isolation: isolate;
+    background: var(--brand-ink);
+  }
+
+  .photo-hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+  }
+
+  .photo-hero-media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Keeps the class in frame as the viewport narrows; the calm floor area at
+       the bottom is what the copy sits on. */
+    object-position: 50% 42%;
+  }
+
+  /*
+   * The scrim — two gradients, and both are load-bearing.
+   *
+   * VERTICAL carries the bottom copy and keeps the transparent header legible
+   * at the top. HORIZONTAL darkens the left column where the headline sits.
+   *
+   * The horizontal pass is the one that matters: a vertical-only scrim is at
+   * the mercy of what happens to be in the photograph's mid-left, and this
+   * photo has a bright white-lit wall exactly there. Without it the accent
+   * span in the headline drops to roughly 2:1 against the background. Keep
+   * both if the photograph is ever swapped.
+   */
+  .photo-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(
+        to right,
+        rgba(24, 18, 12, 0.84) 0%,
+        rgba(24, 18, 12, 0.72) 45%,
+        rgba(24, 18, 12, 0.18) 78%,
+        rgba(24, 18, 12, 0) 100%
+      ),
+      linear-gradient(
+        to top,
+        rgba(24, 18, 12, 0.78) 0%,
+        rgba(24, 18, 12, 0.4) 34%,
+        rgba(24, 18, 12, 0.12) 62%,
+        rgba(24, 18, 12, 0.5) 100%
+      );
+  }
+
+  .photo-hero-body {
+    position: relative;
+    max-width: 46rem;
+    margin-inline: 0;
+    padding-inline: var(--space-3);
+    color: #fff;
+  }
+
+  @media (min-width: 1200px) {
+    .photo-hero-body {
+      /* Match .container's centring once there is room, so the headline lines
+         up with the sections below it rather than hugging the viewport edge. */
+      margin-inline: max(var(--space-3), calc((100vw - var(--maxw)) / 2));
+      padding-inline: 0;
+    }
+  }
+
+  .photo-hero h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.4rem, 6.2vw, 4.2rem);
+    line-height: 1.03;
+    letter-spacing: -0.02em;
+    color: #fff;
+    text-wrap: balance;
+    margin-bottom: var(--space-2);
+  }
+
+  /*
+   * A LIGHTER cork than --brand-accent, and deliberately not the token.
+   *
+   * --brand-accent (#c08a4e) is tuned for kraft-on-paper in the sections below,
+   * where it has a cream background to sit on. Over the photograph it measured
+   * 1.88:1 at its worst pixel — the accent span ends past the middle of the
+   * frame, where the horizontal scrim has faded and the photo is a warm
+   * mid-tone. At 67px that needs 3:1 to pass WCAG AA for large text.
+   *
+   * If you change this value, re-measure against the WORST pixel under the
+   * span, not the average: the failure is local to wherever the photograph
+   * happens to be bright.
+   */
+  .photo-hero h1 .accent {
+    color: #f2c893;
+  }
+
+  .photo-hero .lede {
+    font-size: clamp(1rem, 1.6vw, 1.2rem);
+    max-width: 46ch;
+    color: rgba(255, 255, 255, 0.86);
+    margin-bottom: var(--space-3);
+  }
+
+  .cta-row {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  /* A secondary button that has to work on a photograph — .btn-secondary's
+     border token is tuned for paper and disappears here. */
+  .btn-onphoto {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(6px);
+  }
+
+  .btn-onphoto:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: #fff;
+  }
+
+  .microcopy {
+    margin-top: var(--space-3);
+    margin-bottom: 0;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  @media (max-width: 640px) {
+    .photo-hero {
+      min-height: 88vh;
+    }
+  }
+</style>

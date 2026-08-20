@@ -1,0 +1,175 @@
+---
+/**
+ * "This week at the centre" — a raised card straddling the hero seam.
+ *
+ * This is the one place the landing shows the product's actual shape rather
+ * than describing it. A community centre's core problem is that its timetable
+ * lives in five places: a paper diary, a wall planner, three WhatsApp groups and
+ * the caretaker's head. The answer is a single legible week, so the landing
+ * shows a single legible week.
+ *
+ * HONESTY — the rows are illustrative, and the card says so out loud. This is
+ * the ToGethered Moments rule: dressing invented content up as real community
+ * data is a lie told to exactly the people we need to trust us. It is a shape,
+ * not a screenshot, and it must never acquire a fake centre name, a fake
+ * attendance count, or chrome that makes it look like a captured UI.
+ */
+interface Row {
+  day: string;
+  time: string;
+  what: string;
+  room: string;
+  /** Renders in the accent colour — one row per week, the thing that stands out. */
+  highlight?: boolean;
+}
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  rows: Row[];
+  roomLabel: string;
+  note: string;
+}
+const { eyebrow, title, rows, roomLabel, note } = Astro.props;
+---
+
+<div class="week-wrap">
+  <div class="container">
+    <div class="week-card">
+      <div class="week-head">
+        <p class="eyebrow">{eyebrow}</p>
+        <h2>{title}</h2>
+      </div>
+
+      <ul class="week-rows">
+        {
+          rows.map((r) => (
+            <li class:list={['week-row', r.highlight && 'is-highlight']}>
+              <span class="week-when">
+                <span class="week-day">{r.day}</span>
+                <span class="week-time">{r.time}</span>
+              </span>
+              <span class="week-what">{r.what}</span>
+              <span class="week-room">
+                <span class="visually-hidden">{roomLabel}: </span>
+                {r.room}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="week-note">{note}</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .week-wrap {
+    position: relative;
+    z-index: 2;
+    /* Pulls the card up over the hero so the two read as one composition.
+       Must stay smaller than PhotoHero's padding-bottom (8rem) or the card
+       lands on the hero microcopy. */
+    margin-top: -5rem;
+    margin-bottom: var(--space-5);
+  }
+
+  .week-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--brand-radius);
+    box-shadow: var(--shadow);
+    padding: var(--space-4) var(--space-3);
+    max-width: 780px;
+    margin-inline: auto;
+  }
+
+  .week-head {
+    margin-bottom: var(--space-3);
+  }
+
+  .week-head h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    margin: 0;
+  }
+
+  .week-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .week-row {
+    display: grid;
+    /* when | what | room — the room column is what a shared calendar buys you,
+       so it stays visible at every width rather than collapsing away. */
+    grid-template-columns: 5.5rem 1fr auto;
+    gap: var(--space-2);
+    align-items: baseline;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .week-when {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .week-day {
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+  }
+
+  .week-time {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--color-text);
+  }
+
+  .week-what {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .week-room {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .is-highlight .week-what {
+    color: var(--color-accent-strong);
+  }
+
+  .is-highlight .week-room {
+    color: var(--color-accent-strong);
+    font-weight: 600;
+  }
+
+  .week-note {
+    margin: var(--space-3) 0 0;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 560px) {
+    .week-row {
+      grid-template-columns: 4.5rem 1fr;
+      row-gap: 0.15rem;
+    }
+
+    /* The room drops under the activity rather than off the card. */
+    .week-room {
+      grid-column: 2;
+      white-space: normal;
+    }
+  }
+</style>

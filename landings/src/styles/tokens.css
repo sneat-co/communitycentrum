@@ -1,44 +1,63 @@
 /*
- * Landing design tokens — neutral starter palette.
+ * NoticeBoard.cc landing design tokens — "cork & paper".
  *
- * TODO(branding): pick your product's colours here. Keep each Sneat product
- * visually distinct (e.g. ReQuoter = teal, Surpriseless = indigo+amber).
- * Everything else maps onto these tokens via global.css, so this file is the
+ * The brand is the product's own name taken literally: a community noticeboard.
+ * Cork and kraft browns, paper cream, and a single pin-red for anything you can
+ * act on. It is deliberately warm and un-corporate — a community centre is a
+ * village hall, not a SaaS dashboard — and deliberately far from the rest of the
+ * Sneat fleet (ToGethered is forest green + amber; ReQuoter teal; Surpriseless
+ * indigo + amber). Keep each product visually distinct.
+ *
+ * Everything else maps onto these tokens via global.css, so this file stays the
  * single place to re-theme.
  */
 :root {
   /* Brand */
-  --brand-primary: #4f46e5;        /* primary — CTAs, accents */
-  --brand-primary-strong: #4338ca; /* hover / shade */
-  --brand-accent: #a5b4fc;         /* light accent */
-  --brand-ink: #14183a;            /* primary text + footer */
-  --brand-muted: #5b6480;          /* muted text */
+  --brand-primary: #c1402b;        /* pin red — CTAs, links, anything actionable */
+  --brand-primary-strong: #9e3221; /* hover / shade */
+  --brand-accent: #c08a4e;         /* cork / kraft — eyebrows, rules, chips */
+  --brand-ink: #2a2118;            /* warm near-black — text, dark sections, footer */
+  --brand-muted: #6e6154;          /* muted warm grey-brown */
 
   /* Chrome */
-  --brand-bg: #f8f9fe;            /* page background */
-  --brand-surface: #ffffff;       /* cards */
-  --brand-soft: #f3f4fd;          /* alt section */
-  --brand-hero-1: #eef1ff;        /* hero gradient top */
-  --brand-hero-2: #dfe4ff;        /* hero gradient bottom */
-  --brand-border: #e6e8f5;
-  --brand-danger: #d64545;
+  --brand-bg: #fbf7f0;            /* paper */
+  --brand-surface: #ffffff;       /* a note pinned to the board */
+  --brand-soft: #f3eadc;          /* kraft tint — alternating sections */
+  --brand-hero-1: #f5ece0;        /* retained for any non-photographic hero */
+  --brand-hero-2: #e9dbc7;
+  --brand-border: #e4d8c6;
+  --brand-danger: #b3261e;
 
   /* Status pills */
-  --brand-live-bg: #e0e7ff;
-  --brand-live-ink: #3730a3;
-  --brand-soon-bg: #eef0f6;
-  --brand-soon-ink: #5b6480;
+  --brand-live-bg: #e7efe4;
+  --brand-live-ink: #3f6b45;
+  --brand-soon-bg: #f0e7d9;
+  --brand-soon-ink: #7a6a55;
 
-  /* Type & shape */
-  /* Montserrat ships latin + cyrillic, so one brand font covers both locales
-     this landing publishes. It replaced Poppins, which has no Cyrillic at all
-     (latin / latin-ext / devanagari only) and left every Russian page rendering
-     in a system fallback while English got the brand font.
-     Check the subsets at fonts.google.com before swapping this — the failure is
-     silent, and visible only in the language you don't read. The @font-face
-     comes from the <link> in layouts/BaseLayout.astro. */
+  /*
+   * Type & shape
+   *
+   * Two faces, and the split is load-bearing: Fraunces (variable serif) carries
+   * the headlines and gives the page a voice, Montserrat carries body and UI
+   * where a serif would cost legibility at small sizes. Heavy-sans headlines
+   * were what made this landing read as a template.
+   *
+   * SUBSETS — this landing publishes en, pl, fr and de. Polish needs
+   * `latin-ext` (a-ogonek, c-acute, l-stroke, z-dot ...); French and German are
+   * covered by `latin` plus `latin-ext`. Both faces below ship latin +
+   * latin-ext, so every locale is covered. Check the subsets at
+   * fonts.google.com before swapping either one: the failure is silent, and
+   * visible only in the language you don't read. The @font-face comes from the
+   * <link> in layouts/BaseLayout.astro.
+   *
+   * Note this differs from the template's advice, which sized Montserrat for
+   * Latin + Cyrillic. NoticeBoard ships no Cyrillic locale; if one is ever
+   * added, re-check Fraunces (it has NO Cyrillic subset) and gate the headline
+   * face per script rather than shipping a silent system-ui fallback.
+   */
   --brand-font-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --brand-radius: 16px;
+  --brand-font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --brand-radius: 14px;
   --brand-radius-pill: 999px;
-  --brand-shadow: 0 10px 26px rgba(20, 24, 58, 0.12);
+  --brand-shadow: 0 14px 34px rgba(42, 33, 24, 0.14);
 }

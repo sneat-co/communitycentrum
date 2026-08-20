@@ -21,7 +21,7 @@ export const de: Copy = {
     navCtaShort: 'Anmelden',
     ctaPrimary: 'Loslegen',
     ctaSecondary: 'So funktioniert’s',
-    microcopy: '🗓️ Kalender, Räume und Buchungen an einem Ort · 🔒 Ihr Zentrum besitzt seine Daten · 🆓 Kostenlos im Early Access',
+    microcopy: 'Kalender, Räume und Buchungen an einem Ort · Ihr Zentrum besitzt seine Daten · 30 Tage Geld-zurück-Garantie',
     seoTitle: 'NoticeBoard.cc — verwalten Sie Ihr Gemeindezentrum an einem Ort.',
     seoDescription:
       'NoticeBoard.cc bringt Kalender, Räume, Buchungen, Menschen, Aktivitäten und lokale Wettbewerbe Ihres Gemeindezentrums an einem Ort zusammen.',
@@ -29,6 +29,7 @@ export const de: Copy = {
 
   nav: [
     { label: 'So funktioniert’s', href: '#how-it-works' },
+    { label: 'Räume', href: '#rooms' },
     { label: 'Funktionen', href: '#features' },
     { label: 'Preise', href: '#pricing' },
   ],
@@ -37,11 +38,45 @@ export const de: Copy = {
     eyebrow: 'So funktioniert’s',
     title: 'Von der Einrichtung bis zur ganzen Saison',
     steps: [
-      { icon: '🏢', title: 'Zentrum anlegen', text: 'Registrieren Sie Ihr Gemeindezentrum und erhalten Sie einen gemeinsamen Bereich für Ihr Team.' },
-      { icon: '🗓️', title: 'Räume & Kalender hinzufügen', text: 'Erfassen Sie Ihre Säle, Studios und Besprechungsräume und bringen Sie alle Termine in einen Kalender.' },
-      { icon: '✅', title: 'Buchungen öffnen', text: 'Lassen Sie Gruppen und Bewohner einen Raum oder Termin anfragen.' },
-      { icon: '🤝', title: 'Die Saison führen', text: 'Behalten Sie Menschen, Aktivitäten und lokale Wettbewerbe an einem Ort.' },
+      { title: 'Zentrum anlegen', text: 'Registrieren Sie Ihr Gemeindezentrum und erhalten Sie einen gemeinsamen Bereich für Ihr Team.' },
+      { title: 'Räume & Kalender hinzufügen', text: 'Erfassen Sie Ihre Säle, Studios und Besprechungsräume und bringen Sie alle Termine in einen Kalender.' },
+      { title: 'Buchungen öffnen', text: 'Lassen Sie Gruppen und Bewohner einen Raum oder Termin anfragen.' },
+      { title: 'Die Saison führen', text: 'Behalten Sie Menschen, Aktivitäten und lokale Wettbewerbe an einem Ort.' },
     ],
+  },
+
+  week: {
+    eyebrow: 'Eine gemeinsame Woche',
+    title: 'Diese Woche im Zentrum',
+    rows: [
+      { day: 'Mo', time: '09:30', what: 'Sitzgymnastik', room: 'Großer Saal' },
+      { day: 'Di', time: '18:00', what: 'Badmintonclub', room: 'Sporthalle' },
+      { day: 'Mi', time: '10:00', what: 'Krabbelgruppe', room: 'Studio' },
+      { day: 'Do', time: '19:30', what: 'Ortsbeirat', room: 'Besprechungsraum' },
+      { day: 'Sa', time: '09:00', what: 'Bauernmarkt', room: 'Großer Saal', highlight: true },
+    ],
+    roomLabel: 'Raum',
+    note: 'Eine Beispielwoche, nicht die eines echten Zentrums — aber so ist es gedacht: jede Buchung, jeder Kurs und jeder Saal an einem Ort, sichtbar für das ganze Team.',
+  },
+
+  rooms: {
+    eyebrow: 'Räume',
+    title: 'Alle Räume, die Sie vermieten, in einer Liste',
+    lede: 'Erfassen Sie Ihre Säle, Studios und Besprechungsräume samt Kapazität und Ausstattung — Kalender und Buchungen arbeiten dann mit derselben Liste.',
+    items: [
+      { photo: 'mainHall', name: 'Großer Saal', detail: 'Ihr größter Raum — Märkte, Feste, Aufführungen.' },
+      { photo: 'sportsHall', name: 'Sporthalle', detail: 'Felder, Vereine und Ligaspiele.' },
+      { photo: 'studio', name: 'Studio', detail: 'Yoga, Tanz und alles mit Schwingboden.' },
+      { photo: 'meetingRoom', name: 'Besprechungsraum', detail: 'Ausschüsse, Kurse und kleine Gruppen.' },
+      { photo: 'classroom', name: 'Kursraum', detail: 'Basteln, Kurse und Kinderangebote.' },
+      { photo: 'kitchen', name: 'Küche', detail: 'Gemeinsame Mahlzeiten, Catering und Ehrenamtsdienste.' },
+    ],
+    note: 'Diese sechs Raumtypen werden beim Anlegen eines Zentrums für Sie erstellt. Benennen Sie sie um, löschen Sie sie oder ergänzen Sie eigene.',
+  },
+
+  bands: {
+    one: 'Ein Saal ist an sechs Abenden pro Woche belegt. Sein Belegungsplan sollte nicht nur in einem Kopf existieren.',
+    two: 'Wer das Zentrum führt, weiß längst, was läuft. Alle anderen müssen fragen.',
   },
 
   features: {
@@ -49,7 +84,7 @@ export const de: Copy = {
     title: 'Was heute schon möglich ist — und was noch kommt',
     items: [
       {
-        icon: '🗓️',
+        icon: 'calendar',
         title: 'Gemeinsamer Kalender',
         examples:
           'Jeder Kurs, jede Veranstaltung und jede Saalbuchung in einem Kalender, den das ganze Zentrum sehen kann.',
@@ -58,7 +93,7 @@ export const de: Copy = {
         cta: 'Öffnen',
       },
       {
-        icon: '🏛️',
+        icon: 'rooms',
         title: 'Räume',
         examples:
           'Erfassen Sie Ihre Säle, Studios, Besprechungsräume und Küche — mit Kapazität und Ausstattung an einem Ort.',
@@ -67,7 +102,7 @@ export const de: Copy = {
         cta: 'Öffnen',
       },
       {
-        icon: '👥',
+        icon: 'people',
         title: 'Menschen & Organisationen',
         examples:
           'Führen Sie Mitglieder, Ehrenamtliche, Kursleiter und lokale Gruppen als Kontakte Ihres Zentrums zusammen.',
@@ -76,49 +111,78 @@ export const de: Copy = {
         cta: 'Öffnen',
       },
       {
-        icon: '📋',
+        icon: 'bookings',
         title: 'Buchungen',
         examples:
           'Lassen Sie Gruppen und Bewohner einen Raum oder Termin anfragen und bestätigen Sie Buchungen ohne langes Hin und Her.',
         status: 'soon',
       },
       {
-        icon: '🎈',
+        icon: 'activities',
         title: 'Gemeinschaftsaktivitäten',
         examples:
           'Organisieren Sie Clubs, Kurse und Gemeinschaftsaktivitäten und halten Sie alle auf dem Laufenden.',
         status: 'soon',
       },
       {
-        icon: '🏆',
+        icon: 'trophy',
         title: 'Lokale Wettbewerbe',
         examples:
           'Führen Sie lokale Ligen und Wettbewerbe an demselben Ort, an dem Sie Ihr Zentrum verwalten.',
         status: 'soon',
       },
     ],
+    liveLabel: 'Verfügbar',
+    soonLabel: 'Demnächst',
+    roadmapLabel: 'Geplant',
   },
 
   why: {
     eyebrow: 'Warum NoticeBoard.cc',
     title: 'Ein Zuhause für das ganze Zentrum',
     tiles: [
-      { icon: '🗂️', title: 'Ein Ort statt fünf Tabellen' },
-      { icon: '🤝', title: 'Gemacht für Gemeindezentren' },
-      { icon: '🔒', title: 'Ihr Zentrum besitzt seine Daten' },
+      { icon: 'stack', title: 'Ein Ort statt fünf Tabellen' },
+      { icon: 'community', title: 'Gemacht für Gemeindezentren' },
+      { icon: 'lock', title: 'Ihr Zentrum besitzt seine Daten' },
     ],
   },
 
   pricing: {
     eyebrow: 'Preise',
-    title: 'Kostenlos im Early Access',
-    note: 'NoticeBoard.cc ist kostenlos, solange wir im Early Access sind. Bevor sich das ändert, führen wir eine klare, gemeinschaftsfreundliche Preisgestaltung ein — ohne Überraschungen.',
-    cta: 'Loslegen',
+    title: 'Ein Preis für das ganze Zentrum',
+    note: 'Alle Funktionen, Ihr ganzes Team, ein Abonnement — NoticeBoard.cc wird pro Zentrum abgerechnet, nicht pro Person.',
+    tiers: [
+      {
+        id: 'monthly',
+        name: 'Monatlich',
+        price: '15 $/Mon.',
+        priceNote: 'Monatliche Abrechnung',
+        features: [
+          'Alles von NoticeBoard.cc',
+          'Ihr ganzes Team, ohne Gebühr pro Person',
+          '30 Tage Geld-zurück-Garantie',
+        ],
+        ctaLabel: 'Loslegen',
+      },
+      {
+        id: 'yearly',
+        name: 'Jährlich',
+        price: '99 $/Jahr',
+        priceNote: 'Entspricht 8,25 $ pro Monat',
+        features: [
+          'Alles von NoticeBoard.cc',
+          'Ihr ganzes Team, ohne Gebühr pro Person',
+          '90 Tage Geld-zurück-Garantie',
+        ],
+        badge: '81 $ pro Jahr sparen',
+        featured: true,
+        ctaLabel: 'Loslegen',
+      },
+    ],
   },
-
   ctaBand: {
     title: 'Bereit, Ihr Zentrum an einem Ort zu verwalten?',
-    text: 'Richten Sie Ihr Gemeindezentrum in wenigen Minuten ein — der Einstieg ist kostenlos.',
+    text: 'Richten Sie Ihr Gemeindezentrum in wenigen Minuten ein — mit 30 Tagen Geld-zurück-Garantie.',
     cta: 'Loslegen',
   },
 
@@ -127,6 +191,7 @@ export const de: Copy = {
     productTitle: 'Produkt',
     product: [
       { label: 'So funktioniert’s', href: '#how-it-works' },
+      { label: 'Räume', href: '#rooms' },
       { label: 'Funktionen', href: '#features' },
       { label: 'Preise', href: '#pricing' },
       { label: 'Anmelden', href: '/app/login' },

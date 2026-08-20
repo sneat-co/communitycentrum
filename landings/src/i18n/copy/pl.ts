@@ -17,10 +17,10 @@ export const pl: Copy = {
     headlineAccent: 'jednym miejscu.',
     lede: 'NoticeBoard.cc łączy Twój kalendarz, sale i rezerwacje z ludźmi, organizacjami, zajęciami i lokalnymi zawodami, które napędzają Twoje centrum.',
     navCta: 'Zaloguj się',
-    navCtaShort: 'Zaloguj się',
+    navCtaShort: 'Zaloguj',
     ctaPrimary: 'Rozpocznij',
     ctaSecondary: 'Zobacz, jak to działa',
-    microcopy: '🗓️ Kalendarz, sale i rezerwacje w jednym miejscu · 🔒 Dane należą do Twojego centrum · 🆓 Bezpłatnie na etapie wczesnego dostępu',
+    microcopy: 'Kalendarz, sale i rezerwacje w jednym miejscu · Dane należą do Twojego centrum · 30 dni gwarancji zwrotu pieniędzy',
     seoTitle: 'NoticeBoard.cc — prowadź swoje centrum społecznościowe w jednym miejscu.',
     seoDescription:
       'NoticeBoard.cc łączy kalendarz, sale, rezerwacje, ludzi, zajęcia i lokalne zawody Twojego centrum społecznościowego w jednym miejscu.',
@@ -28,6 +28,7 @@ export const pl: Copy = {
 
   nav: [
     { label: 'Jak to działa', href: '#how-it-works' },
+    { label: 'Sale', href: '#rooms' },
     { label: 'Funkcje', href: '#features' },
     { label: 'Cennik', href: '#pricing' },
   ],
@@ -36,11 +37,45 @@ export const pl: Copy = {
     eyebrow: 'Jak to działa',
     title: 'Od konfiguracji do pełnego sezonu',
     steps: [
-      { icon: '🏢', title: 'Utwórz swoje centrum', text: 'Zarejestruj swoje centrum społecznościowe i zyskaj wspólną przestrzeń dla zespołu.' },
-      { icon: '🗓️', title: 'Dodaj sale i kalendarz', text: 'Wprowadź swoje sale, studia i pokoje spotkań oraz zbierz wszystkie wydarzenia w jednym kalendarzu.' },
-      { icon: '✅', title: 'Otwórz rezerwacje', text: 'Pozwól grupom i mieszkańcom zgłaszać zapotrzebowanie na salę lub termin.' },
-      { icon: '🤝', title: 'Prowadź sezon', text: 'Trzymaj ludzi, zajęcia i lokalne zawody w jednym miejscu.' },
+      { title: 'Utwórz swoje centrum', text: 'Zarejestruj swoje centrum społecznościowe i zyskaj wspólną przestrzeń dla zespołu.' },
+      { title: 'Dodaj sale i kalendarz', text: 'Wprowadź swoje sale, studia i pokoje spotkań oraz zbierz wszystkie wydarzenia w jednym kalendarzu.' },
+      { title: 'Otwórz rezerwacje', text: 'Pozwól grupom i mieszkańcom zgłaszać zapotrzebowanie na salę lub termin.' },
+      { title: 'Prowadź sezon', text: 'Trzymaj ludzi, zajęcia i lokalne zawody w jednym miejscu.' },
     ],
+  },
+
+  week: {
+    eyebrow: 'Jeden wspólny tydzień',
+    title: 'Ten tydzień w centrum',
+    rows: [
+      { day: 'Pon', time: '09:30', what: 'Gimnastyka na siedząco', room: 'Sala główna' },
+      { day: 'Wt', time: '18:00', what: 'Klub badmintona', room: 'Sala sportowa' },
+      { day: 'Śr', time: '10:00', what: 'Grupa maluchów', room: 'Studio' },
+      { day: 'Czw', time: '19:30', what: 'Rada osiedla', room: 'Pokój spotkań' },
+      { day: 'Sob', time: '09:00', what: 'Targ rolniczy', room: 'Sala główna', highlight: true },
+    ],
+    roomLabel: 'Sala',
+    note: 'To przykładowy tydzień, a nie tydzień prawdziwego centrum — ale taki jest zamysł: każda rezerwacja, każde zajęcia i każda sala w jednym miejscu, widoczne dla całego zespołu.',
+  },
+
+  rooms: {
+    eyebrow: 'Sale',
+    title: 'Wszystkie wynajmowane sale na jednej liście',
+    lede: 'Wprowadź swoje sale, studia i pokoje spotkań wraz z pojemnością i wyposażeniem — a kalendarz i rezerwacje będą korzystać z tej samej listy.',
+    items: [
+      { photo: 'mainHall', name: 'Sala główna', detail: 'Największa przestrzeń — targi, spotkania, występy.' },
+      { photo: 'sportsHall', name: 'Sala sportowa', detail: 'Korty, kluby i mecze ligowe.' },
+      { photo: 'studio', name: 'Studio', detail: 'Joga, taniec i wszystko, co wymaga sprężystej podłogi.' },
+      { photo: 'meetingRoom', name: 'Pokój spotkań', detail: 'Komisje, korepetycje i małe grupy.' },
+      { photo: 'classroom', name: 'Sala zajęciowa', detail: 'Rękodzieło, kursy i zajęcia dla dzieci.' },
+      { photo: 'kitchen', name: 'Kuchnia', detail: 'Wspólne posiłki, catering i dyżury wolontariuszy.' },
+    ],
+    note: 'Te sześć typów sal zostaje utworzonych przy zakładaniu centrum. Zmień im nazwy, usuń je lub dodaj własne.',
+  },
+
+  bands: {
+    one: 'Sala jest zajęta sześć wieczorów w tygodniu. Jej grafik nie powinien istnieć tylko w czyjejś głowie.',
+    two: 'Ci, którzy prowadzą centrum, już wiedzą, co się dzieje. Cała reszta musi pytać.',
   },
 
   features: {
@@ -48,7 +83,7 @@ export const pl: Copy = {
     title: 'Co możesz zrobić już dziś — i co nadchodzi',
     items: [
       {
-        icon: '🗓️',
+        icon: 'calendar',
         title: 'Wspólny kalendarz',
         examples:
           'Wszystkie zajęcia, wydarzenia i rezerwacje sal w jednym kalendarzu widocznym dla całego centrum.',
@@ -57,7 +92,7 @@ export const pl: Copy = {
         cta: 'Otwórz',
       },
       {
-        icon: '🏛️',
+        icon: 'rooms',
         title: 'Sale',
         examples:
           'Wprowadź swoje sale, studia, pokoje spotkań i kuchnię — z pojemnością i wyposażeniem w jednym miejscu.',
@@ -66,7 +101,7 @@ export const pl: Copy = {
         cta: 'Otwórz',
       },
       {
-        icon: '👥',
+        icon: 'people',
         title: 'Ludzie i organizacje',
         examples:
           'Trzymaj razem członków, wolontariuszy, prowadzących zajęcia i lokalne grupy jako kontakty Twojego centrum.',
@@ -75,49 +110,78 @@ export const pl: Copy = {
         cta: 'Otwórz',
       },
       {
-        icon: '📋',
+        icon: 'bookings',
         title: 'Rezerwacje',
         examples:
           'Pozwól grupom i mieszkańcom zgłaszać zapotrzebowanie na salę lub termin i potwierdzaj rezerwacje bez zbędnej wymiany wiadomości.',
         status: 'soon',
       },
       {
-        icon: '🎈',
+        icon: 'activities',
         title: 'Zajęcia społecznościowe',
         examples:
           'Organizuj kluby, zajęcia i wydarzenia społecznościowe i informuj wszystkich na bieżąco.',
         status: 'soon',
       },
       {
-        icon: '🏆',
+        icon: 'trophy',
         title: 'Lokalne zawody',
         examples:
           'Prowadź lokalne ligi i zawody w tym samym miejscu, w którym zarządzasz centrum.',
         status: 'soon',
       },
     ],
+    liveLabel: 'Dostępne',
+    soonLabel: 'Wkrótce',
+    roadmapLabel: 'W planach',
   },
 
   why: {
     eyebrow: 'Dlaczego NoticeBoard.cc',
     title: 'Jeden dom dla całego centrum',
     tiles: [
-      { icon: '🗂️', title: 'Jedno miejsce zamiast pięciu arkuszy' },
-      { icon: '🤝', title: 'Stworzone dla centrów społecznościowych' },
-      { icon: '🔒', title: 'Dane należą do Twojego centrum' },
+      { icon: 'stack', title: 'Jedno miejsce zamiast pięciu arkuszy' },
+      { icon: 'community', title: 'Stworzone dla centrów społecznościowych' },
+      { icon: 'lock', title: 'Dane należą do Twojego centrum' },
     ],
   },
 
   pricing: {
     eyebrow: 'Cennik',
-    title: 'Bezpłatnie na etapie wczesnego dostępu',
-    note: 'NoticeBoard.cc jest bezpłatny na etapie wczesnego dostępu. Zanim to się zmieni, wprowadzimy jasny, przyjazny dla społeczności cennik — bez niespodzianek.',
-    cta: 'Rozpocznij',
+    title: 'Jedna cena za całe centrum',
+    note: 'Wszystkie funkcje, cały zespół, jedna subskrypcja — NoticeBoard.cc rozlicza się za centrum, a nie za osobę.',
+    tiers: [
+      {
+        id: 'monthly',
+        name: 'Miesięcznie',
+        price: '15 $/mies.',
+        priceNote: 'Rozliczane co miesiąc',
+        features: [
+          'Wszystko, co oferuje NoticeBoard.cc',
+          'Cały zespół, bez opłat za osobę',
+          '30 dni gwarancji zwrotu pieniędzy',
+        ],
+        ctaLabel: 'Rozpocznij',
+      },
+      {
+        id: 'yearly',
+        name: 'Rocznie',
+        price: '99 $/rok',
+        priceNote: 'To 8,25 $ miesięcznie',
+        features: [
+          'Wszystko, co oferuje NoticeBoard.cc',
+          'Cały zespół, bez opłat za osobę',
+          '90 dni gwarancji zwrotu pieniędzy',
+        ],
+        badge: 'Oszczędzasz 81 $ rocznie',
+        featured: true,
+        ctaLabel: 'Rozpocznij',
+      },
+    ],
   },
-
   ctaBand: {
     title: 'Gotowy, by prowadzić centrum w jednym miejscu?',
-    text: 'Skonfiguruj swoje centrum społecznościowe w kilka minut — start jest bezpłatny.',
+    text: 'Skonfiguruj swoje centrum w kilka minut — z 30-dniową gwarancją zwrotu pieniędzy.',
     cta: 'Rozpocznij',
   },
 
@@ -126,6 +190,7 @@ export const pl: Copy = {
     productTitle: 'Produkt',
     product: [
       { label: 'Jak to działa', href: '#how-it-works' },
+      { label: 'Sale', href: '#rooms' },
       { label: 'Funkcje', href: '#features' },
       { label: 'Cennik', href: '#pricing' },
       { label: 'Zaloguj się', href: '/app/login' },

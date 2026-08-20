@@ -5,8 +5,34 @@
  * This is the reason the copy layer exists: the prose here is threaded through
  * the markup, so forking this file per locale would mean maintaining N copies
  * of the layout to change N copies of the words.
+ *
+ * COMPOSITION
+ * -----------
+ * The page alternates explanation with photography, and the photography carries
+ * the argument: a community centre is people in rooms, so the page is people in
+ * rooms. The rule inherited from ToGethered — the subject is always the
+ * community, never the software — is why there is not a single screenshot here.
+ *
+ *   PhotoHero ─┐  the centre in use, headline over it
+ *   WeekCard  ─┘  overlaps upward into the hero; the two are one composition
+ *   How it works  four numbered steps
+ *   PhotoBand     a breath
+ *   Rooms         the six seeded room types, photographed
+ *   Features      what is live vs. what is coming, said plainly
+ *   PhotoBand     a breath
+ *   Why / Pricing / CTA
+ *
+ * PhotoHero and WeekCard are tuned against each other (hero height vs. card
+ * pull-up). Change one, check the other at 360px, 768px and 1440px.
  */
+import PhotoHero from "./PhotoHero.astro";
+import WeekCard from "./WeekCard.astro";
+import PhotoBand from "./PhotoBand.astro";
+import RoomGallery from "./RoomGallery.astro";
 import ServiceCard from "./ServiceCard.astro";
+import PricingTiers from "@sneat/astro/components/PricingTiers.astro";
+import Icon from "./Icon.astro";
+import { photos } from "../data/photos";
 import { localeHref, type LangCode } from "../i18n/languages";
 import { getCopy } from "../i18n/copy";
 
@@ -19,25 +45,23 @@ const copy = getCopy(locale);
 const home = localeHref(locale, "/");
 ---
 
-<!-- Hero -->
-<section class="hero">
-  <div class="container">
-    <h1>
-      {copy.site.headline}{" "}
-      <span class="accent">{copy.site.headlineAccent}</span>
-    </h1>
-    <p class="lede">{copy.site.lede}</p>
+<PhotoHero
+  headline={copy.site.headline}
+  headlineAccent={copy.site.headlineAccent}
+  lede={copy.site.lede}
+  ctaPrimary={{ label: copy.site.ctaPrimary, href: "/app/login" }}
+  ctaSecondary={{ label: copy.site.ctaSecondary, href: `${home}#how-it-works` }}
+  microcopy={copy.site.microcopy}
+  photo={photos.hero}
+/>
 
-    <div class="cta-row">
-      <a class="btn btn-primary" href="/app/login">{copy.site.ctaPrimary}</a>
-      <a class="btn btn-secondary" href={`${home}#how-it-works`}>
-        {copy.site.ctaSecondary}
-      </a>
-    </div>
-
-    <p class="microcopy">{copy.site.microcopy}</p>
-  </div>
-</section>
+<WeekCard
+  eyebrow={copy.week.eyebrow}
+  title={copy.week.title}
+  rows={copy.week.rows}
+  roomLabel={copy.week.roomLabel}
+  note={copy.week.note}
+/>
 
 <!-- How it works -->
 <section id="how-it-works" class="section">
@@ -46,31 +70,41 @@ const home = localeHref(locale, "/");
       <p class="eyebrow">{copy.howItWorks.eyebrow}</p>
       <h2>{copy.howItWorks.title}</h2>
     </div>
-    <div class="grid grid-4">
+    <ol class="grid grid-4 steps">
       {
-        copy.howItWorks.steps.map((s) => (
-          <div class="step">
-            <span class="step-icon" aria-hidden="true">
-              {s.icon}
+        copy.howItWorks.steps.map((s, i) => (
+          <li class="step">
+            <span class="step-num" aria-hidden="true">
+              {i + 1}
             </span>
             <h3>{s.title}</h3>
             <p>{s.text}</p>
-          </div>
+          </li>
         ))
       }
-    </div>
+    </ol>
   </div>
 </section>
 
+<PhotoBand photo={photos.aroundTheTable} quote={copy.bands.one} objectPosition="50% 45%" />
+
+<RoomGallery
+  eyebrow={copy.rooms.eyebrow}
+  title={copy.rooms.title}
+  lede={copy.rooms.lede}
+  rooms={copy.rooms.items}
+  note={copy.rooms.note}
+/>
+
 <!-- Features -->
-<section id="features" class="section soft">
+<section id="features" class="section">
   <div class="container">
     <div class="text-center section-head">
       <p class="eyebrow">{copy.features.eyebrow}</p>
       <h2>{copy.features.title}</h2>
     </div>
 
-    <div class="grid grid-2 featured">
+    <div class="grid grid-3 featured">
       {
         copy.features.items.map((f) => (
           <ServiceCard
@@ -80,6 +114,9 @@ const home = localeHref(locale, "/");
             status={f.status}
             href={f.href}
             cta={f.cta}
+            liveLabel={copy.features.liveLabel}
+            soonLabel={copy.features.soonLabel}
+            roadmapLabel={copy.features.roadmapLabel}
           />
         ))
       }
@@ -87,8 +124,10 @@ const home = localeHref(locale, "/");
   </div>
 </section>
 
+<PhotoBand photo={photos.artClass} quote={copy.bands.two} objectPosition="50% 40%" />
+
 <!-- Why -->
-<section id="why" class="section">
+<section id="why" class="section soft">
   <div class="container">
     <div class="text-center section-head">
       <p class="eyebrow">{copy.why.eyebrow}</p>
@@ -98,7 +137,9 @@ const home = localeHref(locale, "/");
       {
         copy.why.tiles.map((w) => (
           <div class="why-tile">
-            <span aria-hidden="true">{w.icon}</span>
+            <span class="why-icon" aria-hidden="true">
+              <Icon name={w.icon} />
+            </span>
             <h3>{w.title}</h3>
           </div>
         ))
@@ -108,12 +149,33 @@ const home = localeHref(locale, "/");
 </section>
 
 <!-- Pricing -->
-<section id="pricing" class="section soft">
-  <div class="container text-center pricing">
-    <p class="eyebrow">{copy.pricing.eyebrow}</p>
-    <h2>{copy.pricing.title}</h2>
-    <p class="pricing-note">{copy.pricing.note}</p>
-    <a class="btn btn-primary" href="/app/login">{copy.pricing.cta}</a>
+<section id="pricing" class="section">
+  <div class="container pricing">
+    <div class="text-center section-head">
+      <p class="eyebrow">{copy.pricing.eyebrow}</p>
+      <h2>{copy.pricing.title}</h2>
+      <p class="pricing-note">{copy.pricing.note}</p>
+    </div>
+    {/*
+      The grid comes from @sneat/astro rather than a local component: it is
+      already the fleet's pricing-card renderer, it is pure data in / cards out,
+      and it themes off the same --color-* contract as everything else here.
+      The section wrapper (eyebrow, heading, #pricing anchor) stays the page's
+      job, as the package documents.
+    */}
+    <PricingTiers
+      tiers={copy.pricing.tiers.map((t) => ({
+        id: t.id,
+        name: t.name,
+        price: t.price,
+        priceNote: t.priceNote,
+        features: t.features,
+        badge: t.badge,
+        featured: t.featured,
+        unit: "account" as const,
+        cta: { label: t.ctaLabel, href: "/app/login" },
+      }))}
+    />
   </div>
 </section>
 
@@ -127,88 +189,89 @@ const home = localeHref(locale, "/");
 </section>
 
 <style>
-  .hero {
-    background: linear-gradient(
-      135deg,
-      var(--brand-hero-1) 0%,
-      var(--brand-hero-2) 100%
-    );
-    padding-block: var(--space-5);
-    text-align: center;
-  }
-  .hero h1 {
-    font-size: clamp(2.2rem, 6vw, 3.4rem);
-  }
-  .hero .accent {
-    color: var(--color-accent);
-  }
-  .lede {
-    font-size: 1.15rem;
-    max-width: 52ch;
-    margin-inline: auto;
-    color: var(--brand-ink);
-    opacity: 0.82;
-  }
-  .cta-row {
-    display: flex;
-    gap: var(--space-2);
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-top: var(--space-3);
-  }
-  .microcopy {
-    margin-top: var(--space-2);
-    margin-bottom: 0;
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: step;
   }
 
   .step {
     text-align: center;
     padding: var(--space-2);
   }
-  .step-icon {
-    font-size: 2rem;
-    display: block;
+
+  /* A kraft tag, not an emoji. The number is the sequence, so it cannot drift
+     out of step with the copy the way a per-locale emoji could. */
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    border: 1px solid var(--color-border);
+    color: var(--color-accent-strong);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
   }
+
   .step h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
     font-size: 1.1rem;
-    margin-top: 0.4rem;
+    margin-top: 0.7rem;
   }
 
   .featured {
     align-items: stretch;
-    max-width: 880px;
-    margin-inline: auto;
   }
 
   .why-tile {
-    background: var(--brand-hero-1);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: var(--brand-radius);
     padding: var(--space-3);
     text-align: center;
   }
-  .why-tile span {
-    font-size: 1.6rem;
+
+  .why-icon {
+    display: inline-flex;
+    color: var(--color-accent-strong);
   }
+
   .why-tile h3 {
-    font-size: 1rem;
-    margin: 0.4rem 0 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.05rem;
+    margin: 0.5rem 0 0;
   }
 
   .pricing-note {
-    max-width: 52ch;
+    max-width: 54ch;
     margin-inline: auto;
     color: var(--color-text-muted);
   }
-  .pricing .btn {
-    margin-top: var(--space-2);
-  }
 
+  /* The closing CTA is the page's one flat dark block — after two photographic
+     bands a third photo would read as wallpaper rather than emphasis. */
   .cta-band {
-    background: var(--brand-soft);
+    background: var(--brand-ink);
     text-align: center;
   }
+
+  .cta-band h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .cta-band p {
+    color: rgba(255, 255, 255, 0.78);
+  }
+
   .cta-band .btn {
     margin-top: var(--space-1);
   }
