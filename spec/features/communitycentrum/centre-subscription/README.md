@@ -20,7 +20,9 @@ creates the `community-center` space ends by choosing a plan — **$15/month** o
 Stripe Billing via `paymentus`. Until the subscription is active the centre is not
 operational. There is no free trial: the risk reversal is the published money-back
 guarantee, 30 days on monthly and 90 days on yearly. A lapsed subscription degrades
-the centre to read-only; it never deletes a trust's data.
+the centre's admin side to read-only while its **public pages stay up**; it never
+deletes a trust's data. After a grace period a lapsed centre becomes **claimable** by
+another member, so an abandoned centre does not hold its name for ever.
 
 ## Problem
 
@@ -87,10 +89,31 @@ provider's own surface.
 #### REQ: lapsed-centre-is-read-only
 
 When a subscription lapses — failed payment past its retries, or cancellation — the
-centre MUST become **read-only**: existing happenings, rooms and bookings remain
-readable and exportable, and new writes are refused with a message naming the
-subscription as the cause. A lapse MUST NOT delete or hide the centre's data, and
-reactivating the subscription MUST restore write access to the same centre.
+centre MUST become **read-only** on its admin side: existing happenings, rooms and
+bookings remain readable and exportable, and new writes are refused with a message
+naming the subscription as the cause. A lapse MUST NOT delete or hide the centre's
+data, and reactivating the subscription MUST restore write access to the same centre.
+
+The centre's **public surfaces MUST stay up** — the public venue calendar, the room
+pages and the happening pages continue to serve, since the community did not lapse and
+should not lose its noticeboard over an expired card. New bookings MUST be refused
+while the centre is lapsed, with the refusal saying the centre is not currently taking
+bookings rather than exposing the billing state to a visitor.
+
+### Grace, then a takeover path
+
+#### REQ: grace-then-claimable
+
+A lapse MUST open a **grace period** during which the existing owner can restore the
+centre simply by paying, with no re-registration and no data migration. After the
+grace period expires the centre MUST become **claimable**: another party may take
+ownership of it by starting a new subscription, keeping the centre's rooms,
+happenings, bookings and public URL intact, and the previous owner MUST lose owner
+rights at that point. A claim MUST be restricted to **existing members of that centre**
+by default; a claim by anyone else MUST require manual verification, because an
+unverified open claim would let a stranger take over a named village hall. The centre's
+admins and the claimant MUST each be told, in advance, the date the centre becomes
+claimable.
 
 ### Admins can see and change the subscription
 
@@ -151,6 +174,27 @@ cancellation MUST show the date on which it takes effect.
 **When** an admin opens the centre
 **Then** its rooms, happenings and bookings are readable and exportable, new writes are refused with the subscription named as the cause, and reactivating restores write access to the same data.
 
+### AC: public-surfaces-survive-a-lapse (verifies REQ:lapsed-centre-is-read-only)
+
+**Scenario:** the village keeps its noticeboard
+**Given** a centre whose subscription has lapsed
+**When** an unauthenticated visitor opens its public calendar, a room page and a happening page
+**Then** all three serve as before; and attempting to book is refused with a message that the centre is not currently taking bookings, disclosing nothing about its billing.
+
+### AC: grace-period-restores-by-paying (verifies REQ:grace-then-claimable)
+
+**Scenario:** the treasurer's new card arrives
+**Given** a lapsed centre still inside its grace period
+**When** the owner pays
+**Then** write access is restored to the same centre with no re-registration and no data migration, and the admins were shown the date the centre would become claimable.
+
+### AC: claim-is-restricted-to-members (verifies REQ:grace-then-claimable)
+
+**Scenario:** a stranger cannot take St Mary's Village Hall
+**Given** a lapsed centre past its grace period
+**When** an existing member of that centre starts a new subscription, and separately a non-member attempts to claim it
+**Then** the member takes ownership with the rooms, happenings, bookings and public URL intact and the previous owner loses owner rights; and the non-member's claim requires manual verification rather than completing on its own.
+
 ### AC: admin-changes-plan (verifies REQ:subscription-state-visible)
 
 **Scenario:** switching to yearly
@@ -182,9 +226,14 @@ cancellation MUST show the date on which it takes effect.
 
 ## Open Questions
 
-- **Does a lapsed centre's public calendar stay up?** Taking it down is leverage on a
-  late-paying trust; leaving it up avoids punishing a community for a treasurer's
-  expired card. This needs a founder ruling before the read-only path is built.
+- **How long is the grace period, and how long until claimable?** Founder's steer
+  2026-08-21 was *"grace period and then allow to take ownership, maybe after a couple
+  of months"* — so the shape is settled and only the two durations are open. They want
+  choosing together: the grace period is a dunning question, the claimable date is a
+  trust-governance one.
+- **What happens to a claimable centre with no other members?** The member-only default
+  has no one to claim it, so it stays lapsed indefinitely and holds its public URL. A
+  manual verification route exists but has no trigger.
 - **Multi-centre trusts.** A trust running three halls pays three subscriptions under
   the per-centre rule — correct, but a discount or a trust-level account may be worth
   offering before a competitor does.
