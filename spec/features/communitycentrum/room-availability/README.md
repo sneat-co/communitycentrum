@@ -14,13 +14,19 @@ status: Draft
 
 ## Summary
 
-A centre **publishes when each asset can be booked**, as availability windows on
-the asset (`kind=availability` happenings, per
+A centre **publishes when its venue and rooms can be booked**, as availability
+windows on the asset (`kind=availability` happenings, per
 [Decision 0002](../../../decisions/0002-bookings-are-happenings.md)). Bookable
 time is **stated, never inferred** from the absence of bookings, so a hall can be
-free on Christmas morning and still not bookable. Windows recur, carry a term,
-and can be excepted for a single date. What a visitor is offered is availability
-minus existing reservations minus buffers.
+free on Christmas morning and still not bookable.
+
+Availability is declared **once on the venue** and inherited by its rooms, which
+may override it individually
+([Decision 0005](../../../decisions/0005-venue-is-an-asset.md)) — one caretaker,
+one set of hours, entered once. Windows recur, carry a term, and can be excepted
+for a single date, all of which **Calendarius already implements**. What a visitor
+is offered is availability minus existing reservations minus buffers, chopped into
+slots of the venue's configured duration.
 
 ## Problem
 
@@ -49,11 +55,18 @@ yet lost.
 #### REQ: availability-is-published
 
 Each asset MUST be able to carry **availability windows** declaring when it can be
-booked, recorded as `kind=availability` happenings on that asset. An asset with no
-availability windows MUST be treated as **not bookable**, and MUST NOT fall back to
-"available whenever nothing else is booked". A centre MUST be able to see, per
-asset, that it has published no availability — because an unpublished asset is
-invisible to every hirer and is the most likely way to get a centre wrong.
+booked, recorded as `kind=availability` happenings on that asset. Windows declared
+on a **venue** MUST be inherited by its rooms; a room MAY override them with its
+own, and an override MUST be explicit — absence means inherit, not "none". Where a
+room's availability is inherited, the surface showing it MUST say so and name the
+venue it came from, or an admin will look for the hours on the room and not find
+them.
+
+An asset with no availability, its own or inherited, MUST be treated as **not
+bookable**, and MUST NOT fall back to "available whenever nothing else is booked".
+A centre MUST be able to see which of its assets have published no availability —
+an unpublished asset is invisible to every hirer and is the most likely way to get
+a centre wrong.
 
 ### Availability recurs and ends
 
@@ -66,12 +79,26 @@ run forever. A centre MUST be able to record **exceptions** that remove or repla
 occurrences on named dates, so the fortnight the floor is re-sealed and the
 Christmas closure do not require deleting the whole pattern.
 
+### Slot duration is configured, not invented
+
+#### REQ: slot-duration
+
+Bookable time MUST be offered in slots of a configured **duration**, declared on
+the **venue** and overridable per room, defaulting to **60 minutes**. The duration
+MUST reuse Calendarius' existing `Timing.DurationInMinutes` rather than introducing
+a parallel field, and the 60-minute default MUST become that configured value
+rather than remaining a compile-time constant. A centre MUST also be able to set a
+**minimum** and **maximum** booking length; where unset, the minimum is one slot and
+the maximum is the enclosing availability window.
+
 ### Offered time is availability minus what is taken
 
 #### REQ: offered-slots-are-derived
 
 The bookable time offered to a visitor for an asset MUST be its published
-availability, **minus** every existing reservation of that asset, **minus** the
+availability — its own or inherited — **minus** every existing reservation of that
+asset, **minus** any reservation of an asset that contains or is contained by it
+(booking the whole venue takes its rooms with it, and vice versa), **minus** the
 setup and teardown buffers those reservations imply
 ([Decision 0004](../../../decisions/0004-setup-teardown-buffers.md)). It MUST be
 derived at read time from those sources, never maintained as a separate record
@@ -103,6 +130,27 @@ resolve to their union.
 **When** a visitor looks for bookable time on 25 December
 **Then** none is offered, even though nothing is booked that day.
 
+### AC: rooms-inherit-venue-availability (verifies REQ:availability-is-published)
+
+**Scenario:** the hours are entered once
+**Given** a venue published Monday to Friday 09:00–23:00 and six rooms with no availability of their own
+**When** a visitor looks for bookable time on any of them
+**Then** each offers the venue's hours, and the surface says the availability is inherited and names the venue.
+
+### AC: room-override-is-explicit (verifies REQ:availability-is-published)
+
+**Scenario:** the Studio closes early
+**Given** a venue open until 23:00 and a Studio that declares its own availability ending at 21:00
+**When** a visitor looks for bookable time in the Studio
+**Then** it ends at 21:00, and removing the override returns the Studio to the venue's hours rather than leaving it unbookable.
+
+### AC: slot-duration-defaults-to-an-hour (verifies REQ:slot-duration)
+
+**Scenario:** an hour unless told otherwise
+**Given** a venue with no slot duration configured
+**When** its availability is chopped into offered slots
+**Then** they are 60 minutes long; and setting the venue's duration to 30 minutes changes them, without any room needing to be edited.
+
 ### AC: recurring-availability-needs-a-term (verifies REQ:recurring-availability)
 
 **Scenario:** availability cannot run forever
@@ -126,11 +174,30 @@ resolve to their union.
 
 ## Architecture & Dependencies
 
+**Almost all of this already exists in Calendarius — verified 2026-08-21.** This
+Feature configures and inherits it; it does not rebuild it.
+
+| Needed | Already in Calendarius |
+|---|---|
+| Slot start/end and length | `Timing` — `Start`, `End`, `DurationInMinutes` |
+| Correct times across DST | `Timing.TimeZone`, `UTCOffset`, `EndUTCOffset` |
+| Recurrence | `HappeningSlotTiming.Repeats` (once/daily/weekly/monthly/yearly), `Weekdays`, `Weeks` |
+| Per-date exceptions | `SingleHappeningSlotCancellation`, `Adjustments` |
+| An hour by default | `defaultSlotDurationMinutes = 60` |
+| The availability kind | `HappeningKindAvailability` |
+
+**The gaps are configuration, not mechanism:** the 60-minute default is a
+compile-time constant — and is **duplicated** in `facade4calendarius/slot_end_fill.go`
+and `convoservice4calendarius/convo_service.go`, where the two copies can drift.
+Promoting it to a configured, inherited value should consolidate them rather than
+add a third. There is also no minimum/maximum booking length and no venue-level
+configuration of any of it.
+
 - **Model** — `kind=availability` happenings on the Assetus asset, per
-  [Decision 0002](../../../decisions/0002-bookings-are-happenings.md); the kind
-  already exists in Calendarius.
-- **Recurrence and exceptions** — Calendarius `Repeats`/`Weekdays`/`Weeks` plus
-  `Adjustments`, which already models per-occurrence changes.
+  [Decision 0002](../../../decisions/0002-bookings-are-happenings.md).
+- **Inheritance** — declared on the venue asset, overridden per room, via Assetus'
+  existing `ParentAssetID`/`SubAssets`
+  ([Decision 0005](../../../decisions/0005-venue-is-an-asset.md)).
 - **Buffers** — [Decision 0004](../../../decisions/0004-setup-teardown-buffers.md);
   offered slots shrink by the buffers of the reservations around them.
 - **Consumers** — [slot-booking](../slot-booking/README.md) can only offer what is
@@ -149,11 +216,11 @@ resolve to their union.
 
 ## Open Questions
 
-- **Is availability per asset, or can a centre set an opening pattern once** and
-  have rooms inherit it? Most halls have one caretaker and one set of opening
-  hours, so per-asset entry may be busywork that stops centres publishing at all.
-- **Minimum and maximum booking length, and slot granularity** — is a room offered
-  in hours, half-hours, or as a free span within the window? This decides what the
-  visitor's picker looks like.
 - **Do exceptions need a reason** that a visitor sees ("closed for maintenance")
   rather than the time silently not being there?
+- **Do offered slots align to the clock or to the availability window's start?** A
+  window opening at 09:15 with hourly slots offers either 09:15/10:15/… or
+  10:00/11:00/… — the second wastes 45 minutes, the first reads oddly on a page.
+- **May a booking span several consecutive slots**, or is a longer hire a single
+  slot of a longer duration? This is the difference between a picker that
+  multi-selects and one that offers a length.

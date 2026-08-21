@@ -48,7 +48,8 @@ Hallmaster, MIDAS, Bookteq — all publish this, which is why the category term 
 
 #### REQ: public-venue-calendar
 
-A centre MUST have a public calendar at a stable URL, readable **without
+A centre MUST have a public calendar at **`noticeboard.cc/venue/<venue-slug>`**
+([Decision 0006](../../../decisions/0006-public-url-shape.md)), readable **without
 authentication**, showing the happenings of every room in the centre. Each entry MUST
 name its room and link to that room's page. The calendar MUST offer at least a month
 and a week view, and MUST render correctly on a phone, which is where a hirer looking
@@ -58,7 +59,9 @@ at a poster's QR code will open it.
 
 #### REQ: public-room-page
 
-Each room MUST have its own public page showing the room's name, its photographs where
+Each room MUST have its own public page at
+**`noticeboard.cc/venue/<venue-slug>/rooms/<room-slug>`**, mirroring the asset
+tree, showing the room's name, its photographs where
 present, its **capacity rendered as layouts, in words** (see
 [room-capacity](../room-capacity/README.md)), its facilities, and a calendar filtered
 to that room alone. The page MUST also answer *when can I have it?* — showing the
@@ -175,20 +178,9 @@ happening MUST be reflected in the public calendar without any further admin act
 
 ## Open Questions
 
-- **URL shape** — hard to reverse once a trustee prints it on a poster, and it decides
-  whether room pages can be indexed sensibly. Five candidates, with what each costs:
-
-  | | Example | Verdict |
-  |---|---|---|
-  | **A** | `noticeboard.cc/space/community-center/7Hk2Qm9xLp/public` | Zero new routing, works today. Opaque ID — unprintable, unmemorable, un-typeable. |
-  | **B** | `noticeboard.cc/c/st-marys-village-hall`<br>`…/c/st-marys-village-hall/rooms/main-hall` | Printable; one domain so SEO authority stays together; `/c/` cannot collide with the locale prefixes or `RESERVED_PAGES` in `landings/worker.js`. Needs one worker rule. **Recommended.** |
-  | **C** | `noticeboard.cc/st-marys-village-hall` | Shortest, and genuinely blocked: the worker routes any unreserved bare path to the Angular app, and every future marketing page would permanently steal a name a centre might want. |
-  | **D** | `st-marys-village-hall.noticeboard.cc` | Feels like the trust's own. Needs wildcard DNS and TLS, and splits SEO authority — every centre starts from zero instead of inheriting the domain's. |
-  | **E** | `stmarysvillagehall.org.uk` → us | What a trust with an existing website eventually wants. A later paid add-on, and **compatible with B** rather than an alternative to it. |
-
-  The real decision is B versus D, and it turns on whether a centre's page should
-  inherit `noticeboard.cc`'s search authority (B) or read as the trust's own front
-  door (D). B keeps the option of E open at no cost.
+- **Are venue slugs globally unique**, and what does a second "St Mary's Village
+  Hall" get offered? A slug is permanent once printed, so the collision rule needs
+  settling before the first two centres collide.
 - **Should room pages be search-indexed?** A `/village-hall-booking-system`-style
   landing page ranks for the category; an indexed room page ranks for the building's
   own name, which is what a local actually searches. Different intents, both real.

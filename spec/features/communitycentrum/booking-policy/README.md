@@ -19,8 +19,9 @@ configured per asset with a per-happening override:
 
 - **Who may book it** — any registered user, or only contacts of named types or
   groups (residents, member organisations, affiliated clubs).
-- **How long a pending booking holds the slot** — an explicit hold duration, after
-  which an undecided request expires and the time returns to the pool.
+- **How long a pending booking holds the slot** — an explicit hold duration,
+  **48 hours by default and configurable by the centre**, after which an undecided
+  request expires and the time returns to the pool.
 - **What a booking requires before it is confirmed** — nothing, a manager's
   approval, a deposit, or both.
 
@@ -59,8 +60,12 @@ and that a human confirmed it arrived, is useful long before any card is taken.
 
 #### REQ: policy-per-asset-and-happening
 
-Each bookable asset MUST carry a booking policy, and each bookable happening MAY
-carry one that **overrides** the asset's for that happening. Where a basket spans
+A booking policy MUST be declarable on the **venue** and inherited by its rooms,
+which MAY override it individually
+([Decision 0005](../../../decisions/0005-venue-is-an-asset.md)); each bookable
+happening MAY in turn override the asset's for that happening. Absence MUST mean
+inherit, never "no policy", and a surface showing an inherited policy MUST say so
+and name where it came from. Where a basket spans
 several assets ([Decision 0003](../../../decisions/0003-basket-of-assets.md)), the
 **strictest** applicable policy MUST govern the whole basket — the most
 restrictive eligibility, the shortest hold, and the union of all requirements —
@@ -81,7 +86,8 @@ policy change between the two cannot let an ineligible booking through.
 
 #### REQ: hold-duration
 
-A policy MUST carry an explicit **hold duration** for pending bookings. A pending
+A policy MUST carry an explicit **hold duration** for pending bookings,
+configurable by the centre and defaulting to **48 hours**. A pending
 booking MUST reserve its slot for that duration, so no one else may take it while
 a decision is outstanding. On expiry the pending booking MUST lapse, the slot MUST
 return to the pool automatically, and **both** the visitor and the centre MUST be
@@ -143,9 +149,16 @@ request is held — rather than surfacing it as a refusal at submit.
 ### AC: pending-booking-holds-the-slot (verifies REQ:hold-duration)
 
 **Scenario:** a request under consideration is not double-sold
-**Given** a pending booking on a slot with a 48-hour hold
+**Given** a pending booking on a slot holding for the centre's configured duration
 **When** a second visitor tries to take the same slot
 **Then** it is unavailable to them, and the first visitor and the approving admin can both see the remaining hold time.
+
+### AC: hold-defaults-to-48-hours (verifies REQ:hold-duration)
+
+**Scenario:** a sensible default the centre can change
+**Given** a centre that has configured no hold duration
+**When** a pending booking is created
+**Then** it holds for 48 hours; and setting the venue's hold to 24 hours changes it for every room that has not overridden it.
 
 ### AC: hold-expires-and-releases (verifies REQ:hold-duration)
 
@@ -210,10 +223,6 @@ request is held — rather than surfacing it as a refusal at submit.
 
 ## Open Questions
 
-- **What is the default hold duration?** It must not be so short that a volunteer
-  cannot answer in time, nor so long that one unanswered request costs the trust a
-  Saturday. 48 hours is the obvious starting guess and deserves checking against a
-  real hall's habits.
 - **Who may approve** — any centre admin, or a nominated role? Nominating one
   concentrates the delay on one person; not nominating means nobody owns the queue.
 - **Does a lapsed hold notify anyone earlier** — a nudge before expiry, or only the

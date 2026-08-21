@@ -82,8 +82,10 @@ than silently truncated.
 
 #### REQ: reservation-window
 
-Each asset MUST carry configurable **setup** and **teardown** durations in
-minutes, defaulting to zero, which a happening MAY override. An occurrence's
+Setup and teardown durations in minutes MUST be declarable on the **venue** and
+inherited by its rooms, which MAY override them individually
+([Decision 0005](../../../decisions/0005-venue-is-an-asset.md)); they default to
+zero, and a happening MAY override them again for itself. An occurrence's
 **reservation window** MUST be its published start minus setup to its published
 end plus teardown, and MUST be the window the conflict check uses. The
 **published window** MUST be the only one shown as the event on any visitor-facing
@@ -95,7 +97,10 @@ setup/teardown bands, visibly not the event.
 #### REQ: asset-reservation
 
 Each occurrence MUST reserve **every** asset the happening names, for that
-occurrence's reservation window. Creating, moving, extending or unbounding a
+occurrence's reservation window. A reservation MUST propagate through **asset
+containment**: reserving a venue MUST make its rooms unavailable, and reserving any
+room MUST make its venue unavailable as a whole, so "hire the whole centre" and
+"hire the Studio" cannot both be sold for the same hour. Creating, moving, extending or unbounding a
 happening such that any occurrence's reservation window overlaps an existing
 reservation of any of its assets MUST be **refused**, and the refusal MUST name
 the asset, the conflicting happening and the conflicting time — never a bare
@@ -160,6 +165,13 @@ independently of who may edit the room's licensed limits.
 **Given** a happening naming the Main Hall, the kitchen and the car park, where only the kitchen is already reserved for that time
 **When** the admin saves it
 **Then** the whole happening is refused, naming the kitchen, and none of the three assets is reserved.
+
+### AC: venue-booking-blocks-its-rooms (verifies REQ:asset-reservation)
+
+**Scenario:** hiring the whole centre takes the Studio with it
+**Given** a venue booked whole on Saturday afternoon
+**When** someone tries to book the Studio, one of its rooms, for that afternoon
+**Then** it is refused naming the venue booking; and the reverse — booking the whole venue while the Studio is booked — is refused too.
 
 ### AC: partial-recurrence-conflict-listed (verifies REQ:asset-reservation)
 
