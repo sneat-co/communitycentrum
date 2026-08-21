@@ -3,8 +3,15 @@
 **Last updated:** 2026-08-21
 
 What is live, what is next, and what is deliberately not being built. The
-detail behind each item lives in SpecScore (`spec/features/**`,
-`spec/ideas/**`) — this page is the ordering and the reasoning, not the specs.
+detail behind each item lives in SpecScore (`spec/features/**`, `spec/ideas/**`,
+`spec/decisions/**`, `spec/plans/**`) — this page is the ordering and the
+reasoning, not the specs.
+
+> **The current build is the
+> [venue-booking-journey plan](../spec/plans/venue-booking-journey.md)** — the
+> end-to-end story from *"I register a community centre"* to *"a stranger books
+> the hall"*, in nineteen tasks across six Features, each stage naming the
+> observable result that proves it happened.
 
 > **The one rule this roadmap enforces:** the value chain is
 > **availability → bookings → money**. Each link is worth little until the one
@@ -136,6 +143,13 @@ Stripe Billing via `sneat-co/paymentus`, which already has `stripeplumbing` and
 a `subscriptions` module. Read paymentus and its coordination mailbox before
 touching any payment surface — never add a second Stripe client.
 
+Our own billing is **not** in the "later" column any more. Founder ruling
+2026-08-21: **centre registration includes taking the subscription**, so it is
+Tasks 1–2 of the journey plan and the first thing built. See
+[centre-subscription](../spec/features/communitycentrum/centre-subscription/README.md).
+There is no free trial; the published money-back guarantee (30 days monthly,
+90 days yearly) is the risk reversal instead.
+
 ---
 
 ## Also later
@@ -145,10 +159,13 @@ touching any payment surface — never add a second Stripe client.
 - **Local competitions** — Competios' public read API is live, but its UI is a
   standalone SSR app rather than a composable extension. See
   [`competios-ui-extraction-proposal.md`](competios-ui-extraction-proposal.md).
-- **A public "what's on" surface** — the discovery half of the problem, and the
-  answer to _"I'd have come, I didn't know it was on."_ Blocked on a
-  server-side public read endpoint: Firestore rules are read-only and
-  membership-gated, so a no-account page cannot read them from the browser.
+- ~~**A public "what's on" surface**~~ — **now planned, not "later"**: it is
+  Tasks 10–15 of the
+  [venue-booking-journey plan](../spec/plans/venue-booking-journey.md), covering
+  the public venue calendar, per-room pages and the shareable happening page.
+  The blocker is unchanged and is now Task 10 in its own right — Firestore rules
+  are read-only *and* membership-gated, so a no-account page cannot read them
+  from the browser and a **server-side public read endpoint** must exist first.
 - **Locale segment pages** — the equivalent institution is a _dom kultury_ or
   _świetlica_ (PL), a _salle des fêtes_ (FR), a _Bürgerhaus_ or
   _Dorfgemeinschaftshaus_ (DE). Different segments needing their own copy, not

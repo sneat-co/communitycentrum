@@ -24,8 +24,10 @@ calendar, people, bookings, activities and local competitions — each surface
 delegated to Calendarius, the Contactus extension, Assetus, Bookius, ToGethered or
 Competios via their contract packages. This Feature owns the composition contract
 (what NoticeBoard itself is responsible for) and points to its child Features for
-the concrete slices: [centre-registration](centre-registration/README.md),
-[centre-navigation](centre-navigation/README.md) and [rooms](rooms/README.md).
+the concrete slices, listed under Contents below. The end-to-end journey those slices
+add up to — register and subscribe, record rooms and capacities, programme the diary
+against real rooms, and let a stranger find and book the hall — is sequenced in the
+[venue-booking-journey plan](../../plans/venue-booking-journey.md).
 
 ## Contents
 
@@ -34,6 +36,12 @@ the concrete slices: [centre-registration](centre-registration/README.md),
 | [centre-registration](centre-registration/README.md) | Registering a community centre by creating a Sneat space of type `community-center` (`POST /v0/spaces/create_space {type:'community-center', title}`, title required) and redirecting into the new space. |
 | [centre-navigation](centre-navigation/README.md) | The space-scoped nav scaffold of seven items (Dashboard, Calendar, Rooms, Bookings, Contacts, Community/Activities, Competitions), each routing under `/space/community-center/:spaceID/<segment>` to a resolvable page. |
 | [rooms](rooms/README.md) | Rooms as a first-class NoticeBoard experience over Assetus `dwelling` assets (Main Hall, Sports Hall, Meeting Room, Classroom, Kitchen, Studio), exposing details/capacity/facilities/calendar/availability/bookings at scaffold level. |
+| [room-capacity](room-capacity/README.md) | Typed capacity on a room: units (human/dog/vehicle) x kinds (standing/sitting/entry), several per room. |
+| [room-bound-happenings](room-bound-happenings/README.md) | Every happening at a centre names the room it occupies; single and recurring-with-a-term. |
+| [public-venue-calendar](public-venue-calendar/README.md) | A visitor sees what is on at the centre and in each room, without an account; each room has its own page. |
+| [public-happening-page](public-happening-page/README.md) | A visitor sees one happening: what it is, when, which room, and whether it can be booked. |
+| [slot-booking](slot-booking/README.md) | A visitor picks a slot and books it, capacity-checked, confirmed straight away or sent for approval per the room's setting. |
+| [centre-subscription](centre-subscription/README.md) | Registering a centre includes taking its subscription: $15/mo or $99/yr per centre, via Stripe Billing through paymentus. |
 
 ## Problem
 
@@ -149,8 +157,14 @@ the specific gap.
 - **New domain logic for any composed capability** — calendar, contacts, assets,
   bookings, activities and competitions logic stay in their extensions.
 - **A new tenant/organisation model** — a centre is a `community-center` space.
-- **Payments, CRM, messaging, analytics or membership subsystems** — out of scope
-  for this product.
+- **CRM, messaging, analytics or membership subsystems** — out of scope for this
+  product.
+- **Money flowing between a centre and its hirers** — hire rates, invoicing hirers
+  and taking payment for a booking are roadmap, not this product's current scope; see
+  [the invoicing idea](../../ideas/hall-hire-invoicing.md). NoticeBoard's *own*
+  subscription billing is the one exception and it is **bought, not built** — Stripe
+  Billing via `paymentus` — see
+  [centre-subscription](centre-subscription/README.md).
 - **Multi-centre hierarchies / franchises / cross-centre rollups** — one space = one
   centre in this slice.
 - **The concrete registration, navigation and rooms behavior** — owned by the child
