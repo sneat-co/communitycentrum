@@ -56,8 +56,8 @@ page.
 #### REQ: remaining-capacity
 
 Where a happening is bookable, the page MUST show the places remaining for each
-`(unit, kind)` pair that has an **effective limit** — the lower of the room's and the
-happening's, per
+`(unit, kind)` pair that has an **effective limit** — the lower of the room's capacity
+resolved under the happening's layout and the happening's own value, per
 [Decision 0001](../../../decisions/0001-capacity-on-asset-and-happening.md) — phrased
 in words ("12 of 20 places left"). When the remaining count for a pair is zero the
 page MUST say **Full** for that pair and MUST NOT offer a booking action for it. A
@@ -77,7 +77,10 @@ into a social or messaging app MUST render as a card with the happening's photog
 #### REQ: cta-to-booking
 
 A bookable happening's page MUST carry exactly one primary call to action, leading
-into [slot-booking](../slot-booking/README.md) for that happening. A happening that is
+into [slot-booking](../slot-booking/README.md) for that happening, and MUST state the
+applicable booking policy — who may book, what is required, how long a request is held
+— in plain words before that action
+([booking-policy](../booking-policy/README.md)). A happening that is
 not bookable MUST instead state plainly how to enquire — the centre's published
 contact route — rather than showing a disabled button or nothing at all.
 
@@ -107,7 +110,7 @@ contact route — rather than showing a disabled button or nothing at all.
 ### AC: remaining-places-shown (verifies REQ:remaining-capacity)
 
 **Scenario:** the effective limit is the lower of the two
-**Given** a hall with `{human, sitting, 120}` and a happening declaring `{human, sitting, 20}` with 8 places taken
+**Given** a hall resolving to 120 sitting under the happening's layout, a happening declaring `{human, sitting, 20}`, and 8 places taken
 **When** a visitor opens the happening page
 **Then** it reads "12 of 20 places left", using the happening's lower limit and not the hall's 120.
 

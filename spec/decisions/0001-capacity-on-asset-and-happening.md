@@ -58,12 +58,34 @@ A capacity is a triple — **`{unit, kind, value}`** — and a thing carries a
 | `kind` | `standing`, `sitting`, `entry` | how it is being counted |
 | `value` | non-negative integer | the limit |
 
-So a Main Hall might carry `{human, standing, 200}`, `{human, sitting, 120}`
-and, for its car park asset, `{vehicle, entry, 40}`.
+Triples are held in **capacity groups**, and a group is either **fixed** or
+**flex**:
 
-**The effective limit for a booking is the minimum of the asset's and the
-happening's capacity for the matching `(unit, kind)` pair.** A happening that
-declares no capacity for a pair inherits the asset's.
+- A **fixed** group's entries always apply. They are floor the room cannot lose.
+- A **flex** group's entries are **mutually exclusive alternatives over the same
+  floor space** — exactly one applies at a time, because they describe different
+  ways of using the *same* square metres.
+
+A room's capacity is therefore a set of groups, and a **layout** is a choice of
+one alternative per flex group. The founder's own example
+(2026-08-21):
+
+| Group | Type | Entries |
+|---|---|---|
+| Seating core | fixed | `{human, sitting, 20}` |
+| Main floor | flex | `{human, sitting, 10}` **or** `{human, standing, 15}` |
+
+which yields exactly two layouts:
+
+| Layout | Resolves to |
+|---|---|
+| Main floor seated | **30 sitting** (20 fixed + 10 flex) |
+| Main floor standing | **20 sitting and 15 standing** |
+
+**The effective limit for a booking is the minimum of the asset's resolved
+limit under the chosen layout and the happening's own capacity, for the matching
+`(unit, kind)` pair.** A happening that declares no capacity for a pair inherits
+the asset's; a happening that declares no layout takes the room's default one.
 
 Both `unit` and `kind` are **open vocabularies with a registered known set**,
 following the precedent of `HappeningKind` and Bookius' `BookingTargetKind` —
@@ -77,6 +99,15 @@ once a decade, and a trustee should need a good reason to touch it. An
 organiser limit changes per session and should be editable by whoever runs that
 session. Modelling them as one field forces one permission model, one audit
 story and one edit surface onto two things that deserve three of each.
+
+Fixed-versus-flex is what makes the exclusivity question answerable at all. The
+naive framings both fail on a real hall: treating every kind as additive lets a
+room advertise 200 standing *plus* 120 seated when the seats are standing on the
+same floor, and treating them as globally exclusive forbids the ordinary village
+hall that has twenty fixed seats round the edge and a clear floor in the middle.
+Exclusivity is a property of a *group of alternatives over one resource*, not of
+the room and not of the kind — so that is where it is modelled. The room states
+what it physically is; the layout picks how it is being used today.
 
 The typed triple is not gold-plating: it is the difference between a capacity
 check that can be trusted and one that cannot. "Is there room for 150?" has no
@@ -114,6 +145,17 @@ The obvious middle. Lost on the seated-vs-standing problem above: one number
 per level still cannot answer "room for 150?" correctly, and the failure is
 silent — it returns a confident wrong answer rather than an error.
 
+### Kinds globally additive, or globally exclusive
+
+The two obvious readings of "can a hall be 200 standing and 120 seated at once?".
+Globally **additive** lost because it lets a room advertise capacity it does not
+have — the seats and the standing room are the same floor. Globally **exclusive**
+lost because it cannot express the very common hall with fixed perimeter seating
+*and* a convertible middle: forcing a choice between the twenty fixed seats and
+the floor misdescribes the building. Flex groups scope the exclusivity to the
+alternatives that genuinely compete for one resource, which is the only level at
+which the question has a single answer.
+
 ### A general attributes bag on the asset (`capacity.*` keys)
 
 Maximally flexible, no schema change ever. Lost because an untyped bag cannot
@@ -144,10 +186,11 @@ value of this decision is that the comparison is well-defined.
   blockers, but an unregistered typo would silently create a capacity nothing
   compares against.
 
-**Deliberately left open:** whether kinds are mutually exclusive at the asset
-level — a hall is 200 standing *or* 120 seated, not both at once — and
-therefore whether a happening must declare which layout it uses. See the
-journey plan's Open Questions.
+**Settled 2026-08-21 (founder), after this decision was first drafted:** kinds
+are neither globally exclusive nor globally additive. Exclusivity is scoped to a
+**flex group**, and a happening declares a **layout** — one alternative per flex
+group — which the capacity check resolves before comparing. A room with no flex
+groups needs no layout, so the simple case stays simple.
 
 ## Observed Consequences
 
@@ -158,6 +201,7 @@ None observed yet.
 - `communitycentrum/rooms` — rooms gain the typed capacity set.
 - `communitycentrum/room-capacity` — the feature this decision creates.
 - `communitycentrum/slot-booking` — consumes the `min()` rule.
+- `communitycentrum/room-bound-happenings` — a happening declares its layout.
 
 ---
 *This document follows the https://specscore.md/decision-specification*

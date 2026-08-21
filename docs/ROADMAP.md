@@ -10,8 +10,8 @@ reasoning, not the specs.
 > **The current build is the
 > [venue-booking-journey plan](../spec/plans/venue-booking-journey.md)** — the
 > end-to-end story from *"I register a community centre"* to *"a stranger books
-> the hall"*, in nineteen tasks across six Features, each stage naming the
-> observable result that proves it happened.
+> the hall"*, in twenty-four tasks across eight Features and four Decisions, each
+> stage naming the observable result that proves it happened.
 
 > **The one rule this roadmap enforces:** the value chain is
 > **availability → bookings → money**. Each link is worth little until the one
@@ -93,7 +93,12 @@ comments, not inferred:
 3. **No recurring bookings.** `BookingSlot` is a single window, so a weekly
    yoga class is N unrelated bookings with nothing tying them together —
    and recurring hirers are most of a community centre's timetable.
-4. **No rates.** See below.
+4. **One target per booking.** Founder ruling 2026-08-21: a customer assembles a
+   **basket** — one booking over several assets, committing whole or not at all,
+   so a wedding cannot end up with a kitchen and no hall. Bookius' transactional
+   check generalises from one target to N; see
+   [Decision 0003](../spec/decisions/0003-basket-of-assets.md).
+5. **No rates.** See below.
 
 **Honest summary:** reusing Bookius is right and saves the hard concurrency
 work, but "quick" depends entirely on which gaps are in scope. Wiring a
@@ -160,10 +165,10 @@ There is no free trial; the published money-back guarantee (30 days monthly,
   standalone SSR app rather than a composable extension. See
   [`competios-ui-extraction-proposal.md`](competios-ui-extraction-proposal.md).
 - ~~**A public "what's on" surface**~~ — **now planned, not "later"**: it is
-  Tasks 10–15 of the
+  Tasks 13–18 of the
   [venue-booking-journey plan](../spec/plans/venue-booking-journey.md), covering
   the public venue calendar, per-room pages and the shareable happening page.
-  The blocker is unchanged and is now Task 10 in its own right — Firestore rules
+  The blocker is unchanged and is now Task 13 in its own right — Firestore rules
   are read-only *and* membership-gated, so a no-account page cannot read them
   from the browser and a **server-side public read endpoint** must exist first.
 - **Locale segment pages** — the equivalent institution is a _dom kultury_ or

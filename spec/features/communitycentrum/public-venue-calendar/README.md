@@ -59,10 +59,17 @@ at a poster's QR code will open it.
 #### REQ: public-room-page
 
 Each room MUST have its own public page showing the room's name, its photographs where
-present, its **typed capacity rendered in words** (see
+present, its **capacity rendered as layouts, in words** (see
 [room-capacity](../room-capacity/README.md)), its facilities, and a calendar filtered
-to that room alone. The page MUST be reachable from the centre's public calendar and
-from any happening held in that room.
+to that room alone. The page MUST also answer *when can I have it?* — showing the
+room's **bookable time**, derived from its published availability minus existing
+reservations minus buffers (see
+[room-availability](../room-availability/README.md)) — and MUST state its booking
+policy in plain words before offering any booking action (see
+[booking-policy](../booking-policy/README.md)). A room that has published no
+availability MUST say it is not currently bookable rather than appearing endlessly
+free. The page MUST be reachable from the centre's public calendar and from any
+happening held in that room.
 
 ### Published happenings, private detail
 
@@ -78,8 +85,11 @@ room unavailable and the public calendar MUST say so.
 
 #### REQ: availability-is-derived
 
-Free/busy on every public surface MUST be computed from the room reservations held by
-Calendarius. NoticeBoard MUST NOT maintain a separate availability record, cache that
+Free/busy on every public surface MUST be computed from the room's published
+availability and the reservations held against it in Calendarius, and every time shown
+as an event MUST be the happening's **published window**, never its buffered
+reservation window
+([Decision 0004](../../../decisions/0004-setup-teardown-buffers.md)). NoticeBoard MUST NOT maintain a separate availability record, cache that
 can go stale without invalidation, or manually-edited "available" flag. A change to a
 happening MUST be reflected in the public calendar without any further admin action.
 
@@ -95,9 +105,16 @@ happening MUST be reflected in the public calendar without any further admin act
 ### AC: visitor-sees-room-page (verifies REQ:public-room-page)
 
 **Scenario:** a hirer sizes up a room
-**Given** a Studio with photos, capacity `{human, sitting, 40}` and facilities recorded
+**Given** a Studio with photos, a fixed capacity of 40 seated, facilities recorded, published availability and a residents-only policy
 **When** an unauthenticated visitor opens the Studio's public page
-**Then** the page shows the photos, "40 seated", the facilities and a calendar containing only the Studio's happenings.
+**Then** the page shows the photos, "40 seated", the facilities, a calendar containing only the Studio's happenings, its bookable time, and its booking policy in plain words.
+
+### AC: unpublished-room-says-not-bookable (verifies REQ:public-room-page)
+
+**Scenario:** an empty diary is not an open door
+**Given** a room with no published availability
+**When** a visitor opens its page
+**Then** it says the room is not currently bookable, rather than showing every hour as free.
 
 ### AC: private-happening-shows-as-busy (verifies REQ:published-vs-private)
 
@@ -105,6 +122,13 @@ happening MUST be reflected in the public calendar without any further admin act
 **Given** a private booking of the Main Hall on Saturday afternoon
 **When** an unauthenticated visitor views the public calendar for that Saturday
 **Then** the Main Hall shows as Busy for that span with its time, and the title, organiser and description are absent from the page and from its underlying response.
+
+### AC: buffers-never-shown-as-the-event (verifies REQ:availability-is-derived)
+
+**Scenario:** the event does not start at 13:45
+**Given** a happening published 14:00–17:00 in a room with 15 minutes of setup and teardown
+**When** a visitor views the public calendar and the room page
+**Then** both show 14:00–17:00, and the buffered reservation window appears nowhere as part of the event.
 
 ### AC: public-calendar-follows-edits (verifies REQ:availability-is-derived)
 
@@ -151,9 +175,20 @@ happening MUST be reflected in the public calendar without any further admin act
 
 ## Open Questions
 
-- **URL shape.** A public path under the space, a per-centre slug, or a subdomain? The
-  choice is hard to reverse once trustees print it on a poster, and it determines
-  whether room pages can be indexed sensibly.
+- **URL shape** — hard to reverse once a trustee prints it on a poster, and it decides
+  whether room pages can be indexed sensibly. Five candidates, with what each costs:
+
+  | | Example | Verdict |
+  |---|---|---|
+  | **A** | `noticeboard.cc/space/community-center/7Hk2Qm9xLp/public` | Zero new routing, works today. Opaque ID — unprintable, unmemorable, un-typeable. |
+  | **B** | `noticeboard.cc/c/st-marys-village-hall`<br>`…/c/st-marys-village-hall/rooms/main-hall` | Printable; one domain so SEO authority stays together; `/c/` cannot collide with the locale prefixes or `RESERVED_PAGES` in `landings/worker.js`. Needs one worker rule. **Recommended.** |
+  | **C** | `noticeboard.cc/st-marys-village-hall` | Shortest, and genuinely blocked: the worker routes any unreserved bare path to the Angular app, and every future marketing page would permanently steal a name a centre might want. |
+  | **D** | `st-marys-village-hall.noticeboard.cc` | Feels like the trust's own. Needs wildcard DNS and TLS, and splits SEO authority — every centre starts from zero instead of inheriting the domain's. |
+  | **E** | `stmarysvillagehall.org.uk` → us | What a trust with an existing website eventually wants. A later paid add-on, and **compatible with B** rather than an alternative to it. |
+
+  The real decision is B versus D, and it turns on whether a centre's page should
+  inherit `noticeboard.cc`'s search authority (B) or read as the trust's own front
+  door (D). B keeps the option of E open at no cost.
 - **Should room pages be search-indexed?** A `/village-hall-booking-system`-style
   landing page ranks for the category; an indexed room page ranks for the building's
   own name, which is what a local actually searches. Different intents, both real.
