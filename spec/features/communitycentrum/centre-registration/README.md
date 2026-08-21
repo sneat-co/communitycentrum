@@ -39,6 +39,17 @@ inside their new centre.
 
 ## Behavior
 
+### Registration creates the venue asset
+
+#### REQ: create-venue-asset
+
+Registering a centre MUST also create its **venue asset** — the building itself, as
+an Assetus asset — so a centre is never in a state with rooms but no building
+([Decision 0005](../../../decisions/0005-venue-is-an-asset.md)). Rooms created later
+MUST be sub-assets of it, and the venue MUST be where availability, setup/teardown
+buffers, booking policy and slot duration are declared for the centre as a whole. A
+centre MAY later hold more than one venue.
+
 ### Create a community-center space
 
 #### REQ: create-community-center-space
@@ -73,6 +84,13 @@ back stack. Registration MUST NOT dead-end on a success message or leave the use
 the creation form.
 
 ## Acceptance Criteria
+
+### AC: venue-asset-created-with-centre (verifies REQ:create-venue-asset)
+
+**Scenario:** a centre always has a building
+**Given** a user registering a new community centre
+**When** registration completes
+**Then** a venue asset exists in the new space, and a room added afterwards is created as its sub-asset.
 
 ### AC: space-created-with-correct-type (verifies REQ:create-community-center-space)
 

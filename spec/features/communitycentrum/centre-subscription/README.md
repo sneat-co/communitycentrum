@@ -104,9 +104,9 @@ bookings rather than exposing the billing state to a visitor.
 
 #### REQ: grace-then-claimable
 
-A lapse MUST open a **grace period** during which the existing owner can restore the
-centre simply by paying, with no re-registration and no data migration. After the
-grace period expires the centre MUST become **claimable**: another party may take
+A lapse MUST open a **grace period of two months** during which the existing owner
+can restore the centre simply by paying, with no re-registration and no data
+migration. When the grace period expires the centre MUST become **claimable**: another party may take
 ownership of it by starting a new subscription, keeping the centre's rooms,
 happenings, bookings and public URL intact, and the previous owner MUST lose owner
 rights at that point. A claim MUST be restricted to **existing members of that centre**
@@ -226,11 +226,10 @@ cancellation MUST show the date on which it takes effect.
 
 ## Open Questions
 
-- **How long is the grace period, and how long until claimable?** Founder's steer
-  2026-08-21 was *"grace period and then allow to take ownership, maybe after a couple
-  of months"* — so the shape is settled and only the two durations are open. They want
-  choosing together: the grace period is a dunning question, the claimable date is a
-  trust-governance one.
+- **Are grace and claimable one boundary or two?** Founder answered "2 months"
+  2026-08-21, which this Feature reads as a single two-month grace period after
+  which the centre becomes claimable immediately. A separate, longer quiet period
+  before takeover would need saying.
 - **What happens to a claimable centre with no other members?** The member-only default
   has no one to claim it, so it stays lapsed indefinitely and holds its public URL. A
   manual verification route exists but has no trigger.

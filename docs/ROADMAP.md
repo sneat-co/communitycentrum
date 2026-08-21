@@ -10,7 +10,7 @@ reasoning, not the specs.
 > **The current build is the
 > [venue-booking-journey plan](../spec/plans/venue-booking-journey.md)** — the
 > end-to-end story from *"I register a community centre"* to *"a stranger books
-> the hall"*, in twenty-four tasks across eight Features and four Decisions, each
+> the hall"*, in twenty-five tasks across eight Features and six Decisions, each
 > stage naming the observable result that proves it happened.
 
 > **The one rule this roadmap enforces:** the value chain is
@@ -105,6 +105,26 @@ work, but "quick" depends entirely on which gaps are in scope. Wiring a
 one-off room booking is small. The approve flow and recurrence are real work,
 and they are the two things a community centre actually needs.
 
+### Slots, recurrence and exceptions are already built
+
+Verified 2026-08-21 against `sneat-co/calendarius`, after the founder asked whether
+this was already implemented rather than something to reinvent. It largely is:
+
+| Needed | Already in Calendarius |
+| --- | --- |
+| Slot start/end and length | `Timing` — `Start`, `End`, `DurationInMinutes` |
+| Correct times across DST | `Timing.TimeZone`, `UTCOffset`, `EndUTCOffset` |
+| Recurrence | `HappeningSlotTiming.Repeats`, `Weekdays`, `Weeks` |
+| Per-date exceptions | `SingleHappeningSlotCancellation`, `Adjustments` |
+| An hour by default | `defaultSlotDurationMinutes = 60` |
+
+**The gaps are configuration, not mechanism.** The 60-minute default is a
+compile-time constant and is **duplicated** in `facade4calendarius/slot_end_fill.go`
+and `convoservice4calendarius/convo_service.go` — two copies that can drift.
+Promoting it to a per-venue configured value should consolidate them, not add a
+third. There is also no minimum/maximum booking length and no venue-level
+configuration of any of it.
+
 ### Rooms need rates
 
 An hour in a room currently has no price. Nearly every real hall has several
@@ -165,10 +185,10 @@ There is no free trial; the published money-back guarantee (30 days monthly,
   standalone SSR app rather than a composable extension. See
   [`competios-ui-extraction-proposal.md`](competios-ui-extraction-proposal.md).
 - ~~**A public "what's on" surface**~~ — **now planned, not "later"**: it is
-  Tasks 13–18 of the
+  Tasks 14–19 of the
   [venue-booking-journey plan](../spec/plans/venue-booking-journey.md), covering
   the public venue calendar, per-room pages and the shareable happening page.
-  The blocker is unchanged and is now Task 13 in its own right — Firestore rules
+  The blocker is unchanged and is now Task 14 in its own right — Firestore rules
   are read-only *and* membership-gated, so a no-account page cannot read them
   from the browser and a **server-side public read endpoint** must exist first.
 - **Locale segment pages** — the equivalent institution is a _dom kultury_ or

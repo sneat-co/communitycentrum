@@ -42,7 +42,11 @@ before the deeper capabilities (real booking, availability) exist upstream.
 #### REQ: rooms-over-assetus-dwelling
 
 A room MUST be represented as an Assetus asset of the `dwelling` category within the
-centre space; NoticeBoard MUST read and create rooms through Assetus' injected
+centre space, and MUST be a **sub-asset of the centre's venue asset** via Assetus'
+existing `ParentAssetID`/`SubAssets` relationship
+([Decision 0005](../../decisions/0005-venue-is-an-asset.md)), so that availability,
+buffers, booking policy and slot duration inherit from the venue unless the room
+overrides them; NoticeBoard MUST read and create rooms through Assetus' injected
 contract service (`AssetService`) and MUST NOT introduce a separate room data model
 or import the Assetus runtime. The six seed room kinds a centre may have — **Main
 Hall, Sports Hall, Meeting Room, Classroom, Kitchen, Studio** — MUST each map to a
@@ -91,10 +95,14 @@ availability capability lands.
 **Scenario:** rooms are Assetus dwelling assets, not a new model
 **Given** the six seed room kinds (Main Hall, Sports Hall, Meeting Room, Classroom, Kitchen, Studio)
 **When** they are created as rooms in a centre
-**Then** each is an Assetus `dwelling` asset created through `AssetService` (with an appropriate `dwelling` subtype), with no separate room data model and no import of the Assetus runtime.
+**Then** each is an Assetus `dwelling` asset created through `AssetService` (with an appropriate `dwelling` subtype) and parented to the centre's venue asset, with no separate room data model and no import of the Assetus runtime.
 
 ## Architecture & Dependencies
 
+- **Venue** — the building itself is an Assetus asset; rooms are its sub-assets and
+  inherit its defaults
+  ([Decision 0005](../../decisions/0005-venue-is-an-asset.md)). The venue is itself
+  bookable, so "hire the whole centre" needs no special case.
 - **Rooms model** — Assetus `dwelling` category assets, space-scoped to the centre;
   accessed via the injected `AssetService` contract token
   (`@sneat/extension-assetus-contract`), consumed but not imported at runtime.
