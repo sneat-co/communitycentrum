@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/sneat-co/calendarius/backend/dto4calendarius"
-	"github.com/sneat-co/communitycentrum/backend/const4communitycentrum"
 	"github.com/sneat-co/communitycentrum/backend/models4communitycentrum"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
@@ -20,13 +19,11 @@ import (
 // mocking framework, no Firestore emulator. When an *Err field is set the
 // matching method returns it, so error branches are covered.
 type fakeRig struct {
-	Spaces     map[coretypes.SpaceID]dto4spaceus.CreateSpaceRequest
 	Happenings map[string]dto4calendarius.CreateHappeningRequest
 	Rooms      map[string]models4communitycentrum.RoomAssetSpec
 	notices    []models4communitycentrum.NoticeView
 	activities []models4communitycentrum.ActivityView
 
-	CreateSpaceErr    error
 	CreateHappenErr   error
 	WriteRoomErr      error
 	ListNoticesErr    error
@@ -37,19 +34,9 @@ type fakeRig struct {
 
 func newFakeRig() *fakeRig {
 	return &fakeRig{
-		Spaces:     make(map[coretypes.SpaceID]dto4spaceus.CreateSpaceRequest),
 		Happenings: make(map[string]dto4calendarius.CreateHappeningRequest),
 		Rooms:      make(map[string]models4communitycentrum.RoomAssetSpec),
 	}
-}
-
-func (r *fakeRig) CreateSpace(_ context.Context, _ string, req dto4spaceus.CreateSpaceRequest) (coretypes.SpaceID, error) {
-	if r.CreateSpaceErr != nil {
-		return "", r.CreateSpaceErr
-	}
-	spaceID := coretypes.SpaceID("space-" + req.Title)
-	r.Spaces[spaceID] = req
-	return spaceID, nil
 }
 
 func (r *fakeRig) CreateHappening(_ context.Context, _ string, req dto4calendarius.CreateHappeningRequest) (string, error) {
@@ -86,89 +73,7 @@ func (r *fakeRig) ListActivities(_ context.Context, _ coretypes.SpaceID) ([]mode
 
 // newFacadeWith builds a Facade wired to rig for every port.
 func newFacadeWith(rig *fakeRig) Facade {
-	return NewFacade(rig, rig, rig, rig, rig)
-}
-
-func TestCreateCentreSpace(t *testing.T) {
-	ctx := context.Background()
-
-	validSpec := models4communitycentrum.CentreSpaceSpec{
-		SpaceID:   "cc-limerick-1",
-		Title:     "Limerick Community Centre",
-		Slug:      "limerick-cc",
-		City:      "Limerick",
-		CountryID: "ie",
-	}
-
-	t.Run("fails on invalid spec", func(t *testing.T) {
-		f := newFacadeWith(newFakeRig())
-		_, err := f.CreateCentreSpace(ctx, "usr_1", models4communitycentrum.CentreSpaceSpec{})
-		assert.Error(t, err)
-	})
-
-	t.Run("fails when SpaceCreator port not wired", func(t *testing.T) {
-		f := NewFacade(nil, nil, nil, nil, nil)
-		_, err := f.CreateCentreSpace(ctx, "usr_1", validSpec)
-		assert.Error(t, err)
-	})
-
-	t.Run("propagates SpaceCreator error", func(t *testing.T) {
-		rig := newFakeRig()
-		rig.CreateSpaceErr = errors.New("boom")
-		f := newFacadeWith(rig)
-		_, err := f.CreateCentreSpace(ctx, "usr_1", validSpec)
-		assert.Error(t, err)
-	})
-
-	t.Run("creates community-center space via port", func(t *testing.T) {
-		rig := newFakeRig()
-		f := newFacadeWith(rig)
-
-		spaceID, err := f.CreateCentreSpace(ctx, "usr_owner_1", validSpec)
-		require.NoError(t, err)
-		assert.NotEmpty(t, spaceID)
-
-		saved, ok := rig.Spaces[spaceID]
-		require.True(t, ok)
-		assert.Equal(t, const4communitycentrum.SpaceTypeCommunityCentre, saved.Type)
-		assert.Equal(t, coretypes.SpaceType("community-center"), saved.Type)
-		assert.Equal(t, "Limerick Community Centre", saved.Title)
-		assert.Equal(t, "cc-space-cc-limerick-1", saved.RequestID)
-	})
-
-	t.Run("prefers the caller's RequestID as the idempotency key", func(t *testing.T) {
-		rig := newFakeRig()
-		f := newFacadeWith(rig)
-
-		spec := validSpec
-		spec.RequestID = "cc-centre-11111111-2222-3333-4444-555555555555"
-
-		spaceID, err := f.CreateCentreSpace(ctx, "usr_owner_1", spec)
-		require.NoError(t, err)
-
-		saved, ok := rig.Spaces[spaceID]
-		require.True(t, ok)
-		assert.Equal(t, "cc-centre-11111111-2222-3333-4444-555555555555", saved.RequestID)
-	})
-
-	t.Run("sends no idempotency key when the spec identifies nothing", func(t *testing.T) {
-		// Neither RequestID nor SpaceID is set — and SpaceID is documented as
-		// optional. The key must be empty so CreateSpace allocates a fresh
-		// Space: a constant key here would make every centre this user
-		// registers replay their first one.
-		rig := newFakeRig()
-		f := newFacadeWith(rig)
-
-		spec := validSpec
-		spec.SpaceID = ""
-
-		spaceID, err := f.CreateCentreSpace(ctx, "usr_owner_1", spec)
-		require.NoError(t, err)
-
-		saved, ok := rig.Spaces[spaceID]
-		require.True(t, ok)
-		assert.Empty(t, saved.RequestID)
-	})
+	return NewFacade(rig, rig, rig, rig)
 }
 
 func TestProvisionRooms(t *testing.T) {
@@ -179,7 +84,7 @@ func TestProvisionRooms(t *testing.T) {
 	}
 
 	t.Run("nil port is a no-op", func(t *testing.T) {
-		f := NewFacade(nil, nil, nil, nil, nil)
+		f := NewFacade(nil, nil, nil, nil)
 		assert.NoError(t, f.ProvisionRooms(ctx, "space-1", rooms))
 	})
 
@@ -213,7 +118,7 @@ func TestScheduleHappening(t *testing.T) {
 	}
 
 	t.Run("fails when port not wired", func(t *testing.T) {
-		f := NewFacade(nil, nil, nil, nil, nil)
+		f := NewFacade(nil, nil, nil, nil)
 		_, err := f.ScheduleHappening(ctx, "usr_1", req)
 		assert.Error(t, err)
 	})
@@ -241,7 +146,7 @@ func TestListNotices(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("fails when port not wired", func(t *testing.T) {
-		f := NewFacade(nil, nil, nil, nil, nil)
+		f := NewFacade(nil, nil, nil, nil)
 		_, err := f.ListNotices(ctx, "space-1")
 		assert.Error(t, err)
 	})
@@ -269,7 +174,7 @@ func TestListActivities(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("fails when port not wired", func(t *testing.T) {
-		f := NewFacade(nil, nil, nil, nil, nil)
+		f := NewFacade(nil, nil, nil, nil)
 		_, err := f.ListActivities(ctx, "space-1")
 		assert.Error(t, err)
 	})

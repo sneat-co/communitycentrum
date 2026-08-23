@@ -8,19 +8,15 @@ package facade4communitycentrum
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"github.com/sneat-co/calendarius/backend/dto4calendarius"
-	"github.com/sneat-co/communitycentrum/backend/const4communitycentrum"
 	"github.com/sneat-co/communitycentrum/backend/models4communitycentrum"
 	"github.com/sneat-co/communitycentrum/backend/ports4communitycentrum"
-	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 )
 
 // Facade is the NoticeBoard.cc application facade over injected ports.
 type Facade struct {
-	spaces     ports4communitycentrum.SpaceCreator
 	happenings ports4communitycentrum.HappeningCreator
 	rooms      ports4communitycentrum.RoomAssetWriter
 	notices    ports4communitycentrum.RegularNoticeReader
@@ -31,67 +27,17 @@ type Facade struct {
 // method that needs a nil port reports it rather than panicking, so the host can
 // wire the extension incrementally.
 func NewFacade(
-	spaces ports4communitycentrum.SpaceCreator,
 	happenings ports4communitycentrum.HappeningCreator,
 	rooms ports4communitycentrum.RoomAssetWriter,
 	notices ports4communitycentrum.RegularNoticeReader,
 	activities ports4communitycentrum.RegularActivityReader,
 ) Facade {
 	return Facade{
-		spaces:     spaces,
 		happenings: happenings,
 		rooms:      rooms,
 		notices:    notices,
 		activities: activities,
 	}
-}
-
-// centreSpaceRequestID is the idempotency key sent to spaceus for this centre.
-//
-// An empty result means "no idempotency key", and CreateSpace then allocates a
-// fresh Space id. That is deliberately preferred over a constant key: this
-// previously read fmt.Sprintf("cc-space-%s", spec.SpaceID), and SpaceID is
-// documented as optional — so whenever it was empty every centre registered by
-// the same user shared the request id "cc-space-", and the second one replayed
-// the first and failed validateIdempotentSpaceReplay's title check with a
-// misleading conflict error.
-func centreSpaceRequestID(spec models4communitycentrum.CentreSpaceSpec) string {
-	if requestID := strings.TrimSpace(spec.RequestID); requestID != "" {
-		return requestID
-	}
-	if spec.SpaceID != "" {
-		return fmt.Sprintf("cc-space-%s", spec.SpaceID)
-	}
-	return ""
-}
-
-// CreateCentreSpace registers a community centre by creating a Sneat Space of
-// type const4communitycentrum.SpaceTypeCommunityCentre via the SpaceCreator port.
-// This is the thin composition seam: it validates the extension-owned spec and
-// delegates space creation to spaceus — it does NOT own a tenant record.
-func (f Facade) CreateCentreSpace(
-	ctx context.Context,
-	actorUserID string,
-	spec models4communitycentrum.CentreSpaceSpec,
-) (coretypes.SpaceID, error) {
-	if err := spec.Validate(); err != nil {
-		return "", fmt.Errorf("invalid centre space spec: %w", err)
-	}
-	if f.spaces == nil {
-		return "", fmt.Errorf("SpaceCreator port is not wired")
-	}
-
-	req := dto4spaceus.CreateSpaceRequest{
-		Type:      const4communitycentrum.SpaceTypeCommunityCentre,
-		Title:     spec.Title,
-		RequestID: centreSpaceRequestID(spec),
-	}
-
-	spaceID, err := f.spaces.CreateSpace(ctx, actorUserID, req)
-	if err != nil {
-		return "", fmt.Errorf("failed to create centre space via facade4spaceus: %w", err)
-	}
-	return spaceID, nil
 }
 
 // ProvisionRooms registers a centre's rooms as Assetus dwelling assets via the

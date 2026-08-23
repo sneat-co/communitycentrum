@@ -15,7 +15,15 @@ reused-extension inventory, and the known integration gaps.
   from Calendarius (calendar), Contactus (contacts), Assetus (rooms as `dwelling` assets),
   Bookius (bookings), ToGethered (activities/notices — extend its `regular*` model, do not
   invent a schema), and Competios (competitions). Do not duplicate their functionality.
-- **A centre = a Sneat space** of type `community-center`. No parallel tenant model.
+- **A centre = a Sneat space** of type `company` — its staff are members and its
+  public are customers, which is what `company` means. What makes the space a centre
+  is this extension's id in `SpaceDbo.Modules`, not the space type. No parallel tenant
+  model, and **no product-specific space type**: see
+  [sneat-specs decision 0006](https://github.com/sneat-co/sneat-specs/blob/main/spec/decisions/0006-unified-space-registration.md).
+- **Registration goes through the platform**, not this repo: a centre is registered by
+  `POST /v0/spaces/register_space` with `extensionID: "communitycentrum"`, which reads
+  the profile declared in `const4communitycentrum`. This backend owns no create-space
+  facade of its own.
 - **Roles are already decided:** centre staff = `member`, public = `customer`
   (Competios decision 0009). Do not invent NoticeBoard roles.
 - **Keep it thin.** No payments, CRM, messaging, analytics, or membership subsystems.
@@ -30,9 +38,9 @@ NoticeBoard.cc and GameTable.space overlap and are coordinated via
 `noticeboard.cc`, a public no-account read path, a shared bookings port, and space-type
 role registration are shared changes to agree in backstage first.
 
-The `community-center` space type additions are prepared on the `communitycentrum-space-type`
-branch of `sneat-libs` + `sneat-go-core` and are release-gated (a core release + backend
-redeploy is needed before `create_space` accepts the type).
+The `community-center` space type is **retired** (decision 0006) — a centre registers as
+`company`. The `communitycentrum-space-type` branches on `sneat-libs` and `sneat-go-core`
+should be dropped rather than released.
 
 ## Backend
 
