@@ -24,6 +24,21 @@ export const appRoutes: Route[] = [
       import('./space/communitycentrum-space.routes').then((m) => m.communitycentrumSpaceRoutes),
   },
   {
+    // Register a community centre — the unified space-registration flow
+    // (sneat-specs decision 0006). Guarded: registering creates a Space owned
+    // by the signed-in user, so there must be one.
+    path: 'register',
+    loadComponent: () =>
+      import('./register/register-centre-page.component').then(
+        (m) => m.RegisterCentrePageComponent,
+      ),
+    canActivate: [AuthGuard],
+    data: {
+      title: 'Register a centre',
+      authGuardPipe: () => redirectToLoginIfNotSignedIn,
+    },
+  },
+  {
     // sneat-auth-menu-item navigates here on sign-out; mirror sneat-app and
     // redirect to the login page (where the sign-in form is shown).
     path: 'signed-out',
