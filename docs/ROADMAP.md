@@ -105,6 +105,23 @@ work, but "quick" depends entirely on which gaps are in scope. Wiring a
 one-off room booking is small. The approve flow and recurrence are real work,
 and they are the two things a community centre actually needs.
 
+### Two upstream changes this needs
+
+Both found by reading the extensions rather than assuming, and both belong
+upstream rather than in this repo:
+
+1. **A readable public space slug in `spaceus`.** A centre's public URL is
+   `noticeboard.cc/venue/<space-slug>` — rooted at the space, because Assetus
+   slugs are unique only within a space while space IDs are globally unique. But
+   `getUniqueSpaceID` **strips hyphens** from the title slug, so "St Mary's
+   Village Hall" becomes `stmarysvillagehall`, and a collision appends `_` plus a
+   random character. Fine for an internal ID; poor for something a trustee prints
+   on a poster.
+2. **Capacity groups and a venue total in Assetus.** See
+   [Decision 0001](../spec/decisions/0001-capacity-on-asset-and-happening.md) and
+   [0005](../spec/decisions/0005-venue-is-an-asset.md). GameTable consumes the
+   same shape, so coordinate via backstage.
+
 ### Slots, recurrence and exceptions are already built
 
 Verified 2026-08-21 against `sneat-co/calendarius`, after the founder asked whether

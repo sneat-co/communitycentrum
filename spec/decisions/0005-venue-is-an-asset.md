@@ -47,8 +47,31 @@ that asset's sub-assets. Defaults inherit down the asset tree.**
   them individually. An override is explicit; absence means inherit.
 - The **venue is itself bookable**, so "hire the whole centre" is an ordinary
   booking of the venue asset rather than a special case.
-- A centre MAY have **more than one venue** — a trust with a hall and a separate
-  scout hut gets two, each with its own hours.
+- The venue asset carries the centre's **total capacity**, and no set of rooms may
+  be created whose capacities exceed it — see below.
+- **One space, one centre, one venue.** A trust running a hall *and* a separate
+  scout hut registers two centres, which is also two subscriptions and consistent
+  with the per-centre pricing rule.
+- **Identity belongs to the space, not to the asset.** Assetus slugs are unique
+  only within their space, so the public address is rooted at the globally-unique
+  space slug ([Decision 0006](0006-public-url-shape.md)). The venue asset is the
+  inheritance root and the bookable whole-building object; it is not the name.
+
+### Total capacity constrains the rooms
+
+The venue's capacity is its **total** for the building, in the same typed form as
+a room's. Creating or editing a room MUST be refused where, for any
+`(unit, kind)` pair, the sum across the venue's rooms of their **maximum
+resolvable value** for that pair would exceed the venue's total.
+
+This is deliberately the *static, structural* rule and not the dynamic one.
+Founder ruling 2026-08-21: *"yes, it should limit how many people can book places
+— but should be overridable with a log. I'd say it's a good question to have and
+to resolve later. Let's for now just let venue have total capacity and not allow
+to create assets with sum of capacities exceeding total one."*
+
+So limiting **concurrent bookings** across rooms against the building total, and
+the override-with-an-audit-log that must accompany it, are explicitly deferred.
 
 ## Rationale
 
@@ -68,6 +91,15 @@ like any other, and the basket can hold it.
 Multi-building trusts settle the question on their own. A space-level pattern
 forces one set of opening hours across a hall and a scout hut that genuinely differ.
 Venues make that case correct by construction rather than by exception.
+
+The static capacity rule is the right thing to build first because it is checkable
+at the moment of editing, needs no runtime coordination, and fails safe: a building
+licensed for 200 cannot be configured into rooms totalling 260. It will occasionally
+be stricter than reality — a hall for 200 and a meeting room for 12 are refused even
+though the trust knows they are never both full — and that is precisely why the
+dynamic rule and its override log are wanted later rather than never. A conservative
+constraint that annoys is recoverable; an optimistic one that overfills a licensed
+building is not.
 
 And it reuses rather than invents, which was the founder's explicit instruction on
 the neighbouring question. `ParentAssetID`/`SubAssets` already exist; this decision
@@ -122,9 +154,11 @@ to every surface that already understands assets.
 - One more object at registration, and a migration path for any centre created
   before venues existed.
 
-**Deliberately left open:** whether capacity also inherits — a venue's total
-licensed occupancy is a real number and is *not* the sum of its rooms, so it may
-need to be a ceiling rather than a default.
+**Settled 2026-08-21:** capacity does **not** inherit as a default. The venue's
+total is a **ceiling**, enforced structurally against the sum of its rooms.
+**Deliberately left open:** the dynamic form — capping concurrent bookings across
+rooms against the building total — and the override-with-a-log that has to come
+with it.
 
 ## Observed Consequences
 
@@ -138,6 +172,7 @@ None observed yet.
 - `communitycentrum/booking-policy` — inherits down the tree.
 - `communitycentrum/room-bound-happenings` — buffers inherit; venue/room conflicts.
 - `communitycentrum/public-venue-calendar` — the venue has a page of its own.
+- `communitycentrum/room-capacity` — the venue total and the sum constraint.
 
 ---
 *This document follows the https://specscore.md/decision-specification*

@@ -48,9 +48,11 @@ Hallmaster, MIDAS, Bookteq — all publish this, which is why the category term 
 
 #### REQ: public-venue-calendar
 
-A centre MUST have a public calendar at **`noticeboard.cc/venue/<venue-slug>`**
-([Decision 0006](../../../decisions/0006-public-url-shape.md)), readable **without
-authentication**, showing the happenings of every room in the centre. Each entry MUST
+A centre MUST have a public calendar at **`noticeboard.cc/venue/<space-slug>`**,
+where the slug identifies the **space** — globally unique — and not the venue
+asset, whose slug is unique only within its own space
+([Decision 0006](../../../decisions/0006-public-url-shape.md)). It MUST be readable
+**without authentication**, showing the happenings of every room in the centre. Each entry MUST
 name its room and link to that room's page. The calendar MUST offer at least a month
 and a week view, and MUST render correctly on a phone, which is where a hirer looking
 at a poster's QR code will open it.
@@ -60,8 +62,8 @@ at a poster's QR code will open it.
 #### REQ: public-room-page
 
 Each room MUST have its own public page at
-**`noticeboard.cc/venue/<venue-slug>/rooms/<room-slug>`**, mirroring the asset
-tree, showing the room's name, its photographs where
+**`noticeboard.cc/venue/<space-slug>/rooms/<room-slug>`** — rooted at the space,
+mirroring the asset tree below it — showing the room's name, its photographs where
 present, its **capacity rendered as layouts, in words** (see
 [room-capacity](../room-capacity/README.md)), its facilities, and a calendar filtered
 to that room alone. The page MUST also answer *when can I have it?* — showing the
@@ -178,9 +180,12 @@ happening MUST be reflected in the public calendar without any further admin act
 
 ## Open Questions
 
-- **Are venue slugs globally unique**, and what does a second "St Mary's Village
-  Hall" get offered? A slug is permanent once printed, so the collision rule needs
-  settling before the first two centres collide.
+- **What is a second "St Mary's Village Hall" offered?** Uniqueness itself is
+  settled — the slug is the space's, and space IDs are globally unique. But
+  `spaceus`' `getUniqueSpaceID` resolves a collision by appending `_` and a random
+  character, which is fine for an internal ID and poor for an address a trustee
+  prints. It also strips hyphens, so today's slug would be `stmarysvillagehall`;
+  a readable public slug is an upstream `spaceus` change.
 - **Should room pages be search-indexed?** A `/village-hall-booking-system`-style
   landing page ranks for the category; an indexed room page ranks for the building's
   own name, which is what a local actually searches. Different intents, both real.
