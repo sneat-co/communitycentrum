@@ -135,6 +135,40 @@ func TestCreateCentreSpace(t *testing.T) {
 		assert.Equal(t, "Limerick Community Centre", saved.Title)
 		assert.Equal(t, "cc-space-cc-limerick-1", saved.RequestID)
 	})
+
+	t.Run("prefers the caller's RequestID as the idempotency key", func(t *testing.T) {
+		rig := newFakeRig()
+		f := newFacadeWith(rig)
+
+		spec := validSpec
+		spec.RequestID = "cc-centre-11111111-2222-3333-4444-555555555555"
+
+		spaceID, err := f.CreateCentreSpace(ctx, "usr_owner_1", spec)
+		require.NoError(t, err)
+
+		saved, ok := rig.Spaces[spaceID]
+		require.True(t, ok)
+		assert.Equal(t, "cc-centre-11111111-2222-3333-4444-555555555555", saved.RequestID)
+	})
+
+	t.Run("sends no idempotency key when the spec identifies nothing", func(t *testing.T) {
+		// Neither RequestID nor SpaceID is set — and SpaceID is documented as
+		// optional. The key must be empty so CreateSpace allocates a fresh
+		// Space: a constant key here would make every centre this user
+		// registers replay their first one.
+		rig := newFakeRig()
+		f := newFacadeWith(rig)
+
+		spec := validSpec
+		spec.SpaceID = ""
+
+		spaceID, err := f.CreateCentreSpace(ctx, "usr_owner_1", spec)
+		require.NoError(t, err)
+
+		saved, ok := rig.Spaces[spaceID]
+		require.True(t, ok)
+		assert.Empty(t, saved.RequestID)
+	})
 }
 
 func TestProvisionRooms(t *testing.T) {

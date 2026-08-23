@@ -8,6 +8,7 @@ package facade4communitycentrum
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/sneat-co/calendarius/backend/dto4calendarius"
 	"github.com/sneat-co/communitycentrum/backend/const4communitycentrum"
@@ -45,6 +46,25 @@ func NewFacade(
 	}
 }
 
+// centreSpaceRequestID is the idempotency key sent to spaceus for this centre.
+//
+// An empty result means "no idempotency key", and CreateSpace then allocates a
+// fresh Space id. That is deliberately preferred over a constant key: this
+// previously read fmt.Sprintf("cc-space-%s", spec.SpaceID), and SpaceID is
+// documented as optional — so whenever it was empty every centre registered by
+// the same user shared the request id "cc-space-", and the second one replayed
+// the first and failed validateIdempotentSpaceReplay's title check with a
+// misleading conflict error.
+func centreSpaceRequestID(spec models4communitycentrum.CentreSpaceSpec) string {
+	if requestID := strings.TrimSpace(spec.RequestID); requestID != "" {
+		return requestID
+	}
+	if spec.SpaceID != "" {
+		return fmt.Sprintf("cc-space-%s", spec.SpaceID)
+	}
+	return ""
+}
+
 // CreateCentreSpace registers a community centre by creating a Sneat Space of
 // type const4communitycentrum.SpaceTypeCommunityCentre via the SpaceCreator port.
 // This is the thin composition seam: it validates the extension-owned spec and
@@ -64,7 +84,7 @@ func (f Facade) CreateCentreSpace(
 	req := dto4spaceus.CreateSpaceRequest{
 		Type:      const4communitycentrum.SpaceTypeCommunityCentre,
 		Title:     spec.Title,
-		RequestID: fmt.Sprintf("cc-space-%s", spec.SpaceID),
+		RequestID: centreSpaceRequestID(spec),
 	}
 
 	spaceID, err := f.spaces.CreateSpace(ctx, actorUserID, req)
