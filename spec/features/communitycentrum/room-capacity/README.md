@@ -89,6 +89,24 @@ flex groups MUST resolve identically under every layout and MUST NOT require a
 layout to be named. Where no layout is supplied, each flex group's default entry
 MUST be used.
 
+### The venue's total constrains its rooms
+
+#### REQ: venue-total-capacity
+
+The **venue** asset MAY carry a **total capacity** for the building, in the same
+typed form as a room's. Where it does, creating or editing a room MUST be
+**refused** if, for any `(unit, kind)` pair, the sum across the venue's rooms of
+each room's **maximum resolvable value** for that pair — its largest value across
+all its layouts, the worst case — would exceed the venue's total for that pair.
+The refusal MUST state the venue's total, the current sum and the room that
+breaches it. Where the venue states no total for a pair, no constraint applies to
+that pair. The venue's total MUST NOT be inherited by rooms as a default: it is a
+**ceiling**, not a starting value.
+
+Limiting **concurrent bookings** across rooms against the venue's total, and the
+override-with-an-audit-log that must accompany it, are **out of scope here** and
+recorded in [Decision 0005](../../../decisions/0005-venue-is-an-asset.md).
+
 ### Capacity is the physical ceiling
 
 #### REQ: capacity-is-physical-limit
@@ -180,6 +198,27 @@ MUST omit the capacity line entirely rather than showing "0" or "unlimited".
 **When** a happening on that hall declares `{human, standing, 400}`
 **Then** the happening is refused, naming the room's resolved limit for that pair.
 
+### AC: rooms-cannot-exceed-venue-total (verifies REQ:venue-total-capacity)
+
+**Scenario:** a building licensed for 200 cannot be carved into 260
+**Given** a venue with a total of `{human, standing, 200}` and rooms already summing to 180 standing
+**When** an admin adds a room whose maximum resolvable standing value is 40
+**Then** it is refused, stating the venue's total of 200, the current sum of 180 and the room that breaches it; and a room of 20 is accepted.
+
+### AC: worst-case-layout-counts-toward-the-sum (verifies REQ:venue-total-capacity)
+
+**Scenario:** the sum uses each room's largest layout
+**Given** a room that is either 30 seated or 20 seated and 15 standing
+**When** it is counted toward the venue's `{human, sitting}` total
+**Then** 30 is used — its maximum resolvable value for that pair — not the value of whichever layout happens to be current.
+
+### AC: venue-total-is-a-ceiling-not-a-default (verifies REQ:venue-total-capacity)
+
+**Scenario:** rooms do not inherit the building's number
+**Given** a venue with a total of `{human, standing, 200}` and a room stating no capacity of its own
+**When** the room's capacity is read
+**Then** it is *not stated* — the room does not silently become a 200-capacity room.
+
 ### AC: capacity-edited-by-admin (verifies REQ:capacity-editing)
 
 **Scenario:** an admin maintains the capacity set
@@ -203,6 +242,10 @@ MUST omit the capacity line entirely rather than showing "0" or "unlimited".
 - **Decision** —
   [0001 Capacity lives on both the asset and the happening, and is typed](../../../decisions/0001-capacity-on-asset-and-happening.md),
   including the fixed/flex refinement settled 2026-08-21.
+- **Venue total** — the ceiling the rooms are checked against, on the venue asset
+  ([Decision 0005](../../../decisions/0005-venue-is-an-asset.md)). Capacity is the
+  one inheritable-looking setting that does **not** inherit: it constrains rather
+  than defaults.
 - **Sibling half** — the organiser's limit on the happening, and the happening's
   declared layout, in
   [room-bound-happenings](../room-bound-happenings/README.md).
@@ -218,6 +261,9 @@ MUST omit the capacity line entirely rather than showing "0" or "unlimited".
   refinement — see Open Questions.
 - **A flex alternative carrying several entries at once** — one entry per
   alternative in this slice.
+- **Capping concurrent bookings across rooms** against the venue's total at
+  runtime, and the override-with-a-log that must come with it — deferred by
+  founder ruling; the structural sum check is what ships first.
 - **Time-varying capacity** — a room whose limit differs by time of day or season.
 - **Storing the licence or fire certificate** that justifies the number.
 - **Capacity-based search** across rooms or centres ("find me a hall for 150").

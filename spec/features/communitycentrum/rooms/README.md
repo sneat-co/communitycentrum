@@ -99,8 +99,9 @@ availability capability lands.
 
 ## Architecture & Dependencies
 
-- **Venue** — the building itself is an Assetus asset; rooms are its sub-assets and
-  inherit its defaults
+- **Venue** — the building itself is an Assetus asset, one per centre; rooms are
+  its sub-assets and inherit its defaults, except **capacity**, where the venue's
+  total is a ceiling the rooms' sum may not exceed. Rooms inherit
   ([Decision 0005](../../decisions/0005-venue-is-an-asset.md)). The venue is itself
   bookable, so "hire the whole centre" needs no special case.
 - **Rooms model** — Assetus `dwelling` category assets, space-scoped to the centre;

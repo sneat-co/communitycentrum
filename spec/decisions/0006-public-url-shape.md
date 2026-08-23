@@ -36,17 +36,41 @@ Founder ruling 2026-08-21:
 **A centre's public pages live under `/venue/<slug>` on the main domain, and
 custom domains are a later addition rather than a replacement.**
 
-- The venue's public page is `noticeboard.cc/venue/<venue-slug>`.
-- Rooms hang below it: `noticeboard.cc/venue/<venue-slug>/rooms/<room-slug>`, and
-  happenings likewise, so the URL mirrors the asset tree from
-  [Decision 0005](0005-venue-is-an-asset.md).
-- `<venue-slug>` is claimed uniquely and is stable: it is what gets printed.
+- The venue's public page is `noticeboard.cc/venue/<space-slug>`.
+- **The slug identifies the SPACE, not the venue asset.** Founder ruling
+  2026-08-21: *"Assetus IDs/slugs are unique by space… space ID/slug is unique
+  globally."* An asset slug is unique only within its own space, so it cannot
+  address anything publicly; a space ID is unique across the platform by
+  construction, and `spaceus`' `getUniqueSpaceID` proves it with a
+  claim-and-retry loop against the spaces collection.
+- Rooms hang below it: `noticeboard.cc/venue/<space-slug>/rooms/<room-slug>`, and
+  happenings likewise. The path still mirrors the asset tree from
+  [Decision 0005](0005-venue-is-an-asset.md); only its **root** is the space.
+- The space slug is stable and is what gets printed.
 - `/venue` is added to the landing worker's reserved public paths, so it is served
   rather than falling through to the `/app` back-compat redirect.
 - **Custom domains** — a trust's own `stmarysvillagehall.org.uk` pointing at us —
   are roadmap, and resolve to the same pages.
 
+### The readable slug is not what `spaceus` produces today
+
+`getUniqueSpaceID` derives a space ID from the title's slug **with hyphens
+stripped**, so "St Mary's Village Hall" becomes `stmarysvillagehall`, and a
+collision appends `_` plus a random character. Today's URL would therefore be
+`noticeboard.cc/venue/stmarysvillagehall`, not the hyphenated form.
+
+A **public space slug** that preserves hyphens is needed to get
+`/venue/st-marys-village-hall`, claimed with the same uniqueness discipline. That
+is an upstream `spaceus` change, coordinated via backstage — not something
+NoticeBoard adds locally.
+
 ## Rationale
+
+Rooting the URL at the space is what makes it addressable at all. Assetus slugs
+are scoped to their space, so two centres could each have a `main-hall` and a
+`venue`; only the space is unique platform-wide. Using the asset would have
+required inventing a second, global namespace for something the space model
+already guarantees.
 
 One domain keeps the search authority together. A centre's page inherits whatever
 `noticeboard.cc` has earned, which matters most for exactly the centres least able
@@ -100,10 +124,13 @@ poster nothing.
 
 - `landings/worker.js` gains `/venue` in its reserved public paths, alongside the
   locale prefixes and `RESERVED_PAGES`.
-- Venue slugs need unique claiming, a reserved-word list, and a rule for what
-  happens when two St Mary's halls register.
-- The URL hierarchy mirrors the asset tree, so a room's canonical URL is derivable
-  rather than stored separately.
+- A readable **public space slug** in `spaceus`, preserving hyphens and claimed
+  with the existing uniqueness loop — an upstream change the whole fleet gets.
+- Uniqueness needs no new mechanism: space IDs are already globally unique. What
+  it needs is a better answer than `_` plus a random character when two St Mary's
+  halls register, because the result is printed on a poster.
+- Below the root, the URL hierarchy mirrors the asset tree, so a room's canonical
+  URL is derivable rather than stored separately.
 
 **Costs accepted:**
 
@@ -112,8 +139,10 @@ poster nothing.
 - A slug is effectively permanent once printed; renaming needs a redirect that
   lives forever.
 
-**Deliberately left open:** whether venue slugs are globally unique or scoped
-somehow, and what a second "St Mary's Village Hall" gets offered.
+**Settled:** slugs are globally unique because they are space slugs.
+**Deliberately left open:** what a second "St Mary's Village Hall" is offered —
+`spaceus`' current `_`+random-character suffix is fine for an internal ID and
+poor for a printed address.
 
 ## Observed Consequences
 
@@ -123,6 +152,7 @@ None observed yet.
 
 - `communitycentrum/public-venue-calendar` — the public URL shape.
 - `communitycentrum/public-happening-page` — happening URLs hang below the venue.
+- `communitycentrum/centre-registration` — the space slug is the public identity.
 
 ---
 *This document follows the https://specscore.md/decision-specification*

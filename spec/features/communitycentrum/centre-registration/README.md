@@ -47,8 +47,16 @@ Registering a centre MUST also create its **venue asset** — the building itsel
 an Assetus asset — so a centre is never in a state with rooms but no building
 ([Decision 0005](../../../decisions/0005-venue-is-an-asset.md)). Rooms created later
 MUST be sub-assets of it, and the venue MUST be where availability, setup/teardown
-buffers, booking policy and slot duration are declared for the centre as a whole. A
-centre MAY later hold more than one venue.
+buffers, booking policy and slot duration are declared for the centre as a whole,
+and where its **total capacity** is recorded. **One space, one centre, one venue**:
+a trust running a second building registers a second centre, which is also a second
+subscription and consistent with the per-centre pricing rule.
+
+The centre's **public identity is the space slug**, not the venue asset's — space
+slugs are globally unique, Assetus slugs are unique only within a space
+([Decision 0006](../../../decisions/0006-public-url-shape.md)). Registration MUST
+therefore claim a readable, stable public slug for the space, since it is what gets
+printed.
 
 ### Create a community-center space
 

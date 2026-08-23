@@ -55,7 +55,9 @@ the car park are its sub-assets. Capacity is not one number and not a flat list:
 twenty seats **fixed**, and a main floor that is *either* ten more seats *or* fifteen
 standing places. The venue declares **when it can be had** — *"rooms define slot
 availability"* — its hold and booking terms, its setup and teardown minutes and its
-slot duration, once; each room inherits them and may override any of them.
+slot duration, once; each room inherits them and may override any of them. The venue
+also carries the building's **total capacity**, which the rooms' capacities may not
+add up past.
 
 **Good result:** each room appears in the centre's Rooms list under its venue; its
 details surface shows its capacity as the layouts it actually offers — *30 seated, or
@@ -222,11 +224,14 @@ stranger take over a named village hall.
 **Depends-On:** 1
 **Status:** planning
 
-Create the centre's venue asset at registration and parent rooms to it through
-Assetus' existing `ParentAssetID`/`SubAssets`. Add the one resolution function every
-inheritable setting uses — *nearest explicit value walking up the tree* — shared by
-availability, buffers, booking policy and slot duration, and the rule that a surface
-showing an inherited value names where it came from.
+Create the centre's one venue asset at registration and parent rooms to it through
+Assetus' existing `ParentAssetID`/`SubAssets`. Add the single resolution function
+every inheritable setting uses — *nearest explicit value walking up the tree* —
+shared by availability, buffers, booking policy and slot duration, and the rule that
+a surface showing an inherited value names where it came from. Capacity is the
+exception and does not inherit: the venue's total is a ceiling, handled in Task 5.
+Claim the space's readable public slug here too, since it is the centre's public
+identity and what gets printed.
 
 ### Task 5: Fixed and flex capacity groups on the Assetus asset
 
@@ -238,8 +243,10 @@ showing an inherited value names where it came from.
 Add capacity **groups** to the Assetus asset: entries of `{unit, kind, value}` with
 open vocabularies, held in fixed groups (always apply) or flex groups (two or more
 mutually exclusive alternatives over the same floor, one nominated default), with
-uniqueness per `(unit, kind)` within a group and a *not stated* empty set.
-Cross-product change, coordinated via backstage.
+uniqueness per `(unit, kind)` within a group and a *not stated* empty set. Add the
+venue's **total capacity** and the structural check that refuses a room whose
+addition would push the sum of the rooms' worst-case values past it. Cross-product
+change, coordinated via backstage.
 
 ### Task 6: Capacity editor on the room details surface
 
@@ -364,7 +371,8 @@ client.
 **Depends-On:** 14
 **Status:** planning
 
-The centre's unauthenticated calendar at **`noticeboard.cc/venue/<venue-slug>`**,
+The centre's unauthenticated calendar at **`noticeboard.cc/venue/<space-slug>`** —
+rooted at the globally-unique space slug, not the venue asset —
 with `/venue` added to the landing worker's reserved public paths so it is served
 rather than bounced to the Angular app; month and week views, phone first, each entry naming and linking to its room and showing only published windows —
 derived from reservations with no second availability record.
@@ -376,8 +384,8 @@ derived from reservations with no second availability record.
 **Depends-On:** 7, 15, 20
 **Status:** planning
 
-A dedicated public page per room at `/venue/<venue-slug>/rooms/<room-slug>`, mirroring
-the asset tree: photos, capacity as layouts, facilities, a calendar filtered to that
+A dedicated public page per room at `/venue/<space-slug>/rooms/<room-slug>`, mirroring
+the asset tree below the space root: photos, capacity as layouts, facilities, a calendar filtered to that
 room, **its bookable time**, and its booking policy in plain words —
 with an explicit "not currently bookable" for a room that has published no
 availability.
@@ -498,18 +506,25 @@ Each of these blocks a specific task, not the plan as a whole. Nine earlier ques
 were answered by the founder on 2026-08-21 and now live in Decisions 0001 and 0003–0006
 and in the Features they affect.
 
-- **Are venue slugs globally unique**, and what does a second "St Mary's Village Hall"
-  get offered? A slug is permanent the moment it is printed on a poster. Blocks
-  Task 15.
+- **What is a second "St Mary's Village Hall" offered, and where does the readable
+  slug come from?** Uniqueness is settled — the slug is the space's, and space IDs
+  are globally unique. But `spaceus`' `getUniqueSpaceID` **strips hyphens** (so today
+  the slug would be `stmarysvillagehall`) and resolves collisions with `_` plus a
+  random character — fine for an internal ID, poor for a printed address. A readable
+  public space slug is an upstream `spaceus` change, coordinated via backstage.
+  Blocks Task 4.
 - **Do offered slots align to the clock or to the availability window's start?** A
   window opening at 09:15 with hourly slots offers either 09:15/10:15/… or
   10:00/11:00/… — the second wastes 45 minutes, the first reads oddly. Blocks Task 13.
 - **May a booking span several consecutive slots**, or is a longer hire one slot of a
   longer duration? The difference between a picker that multi-selects and one that
   offers a length. Blocks Task 21.
-- **Does capacity inherit down the venue tree?** A venue's total licensed occupancy is
-  a real number and is *not* the sum of its rooms, so it may need to be a ceiling
-  rather than a default. Blocks nothing yet; would widen Task 5.
+- **Should the venue's total also cap concurrent bookings across rooms at runtime,
+  and how is the override logged?** Founder deferred this deliberately: for now the
+  total is enforced *structurally* against the sum of the rooms, which is
+  conservative and checkable at edit time. The dynamic form will occasionally need
+  overriding, and the override needs an audit trail. Blocks nothing; would extend
+  Tasks 5 and 22.
 - **Are grace and claimable one boundary or two?** Read as a single two-month grace
   period after which the centre is claimable; a separate, longer quiet period before
   takeover would need saying. Blocks Task 3.
