@@ -12,16 +12,8 @@ import (
 
 	"github.com/sneat-co/calendarius/backend/dto4calendarius"
 	"github.com/sneat-co/communitycentrum/backend/models4communitycentrum"
-	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 )
-
-// SpaceCreator creates a Sneat Space. Concrete implementations delegate to
-// facade4spaceus.CreateSpace. NoticeBoard uses it to register a community centre
-// as a space of type const4communitycentrum.SpaceTypeCommunityCentre.
-type SpaceCreator interface {
-	CreateSpace(ctx context.Context, actorUserID string, req dto4spaceus.CreateSpaceRequest) (spaceID coretypes.SpaceID, err error)
-}
 
 // HappeningCreator creates a Calendarius Happening. Concrete implementations
 // delegate to facade4calendarius.CreateHappening. NoticeBoard uses it to put a
