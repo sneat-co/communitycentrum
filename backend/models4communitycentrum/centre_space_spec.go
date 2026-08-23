@@ -15,11 +15,17 @@ import (
 type CentreSpaceSpec struct {
 	// SpaceID is optional on input (the platform allocates the real id); when set
 	// it seeds a deterministic request id for idempotency.
-	SpaceID   coretypes.SpaceID `json:"spaceId,omitempty"`
-	Title     string            `json:"title"`
-	Slug      string            `json:"slug,omitempty"`
-	City      string            `json:"city"`
-	CountryID string            `json:"countryId"`
+	SpaceID coretypes.SpaceID `json:"spaceId,omitempty"`
+	// RequestID makes one registration attempt idempotent. The registering
+	// client mints it when the operator opens the form and resends the same
+	// value on every retry, so a resubmit replays the original request instead
+	// of registering a second centre. Optional: an empty RequestID means "not
+	// idempotent" and each call allocates a new Space.
+	RequestID string `json:"requestId,omitempty"`
+	Title     string `json:"title"`
+	Slug      string `json:"slug,omitempty"`
+	City      string `json:"city"`
+	CountryID string `json:"countryId"`
 }
 
 // Validate reports whether the centre space spec has the fields required to
