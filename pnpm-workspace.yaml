@@ -89,3 +89,16 @@ onlyBuiltDependencies:
   - nx
   - protobufjs
   - unrs-resolver
+
+# The runtime lib declares only peerDependencies; auto-installing them gave
+# the lib its OWN instances of @sneat/ui etc. — two InjectionToken('className')
+# objects in one bundle, breaking DI (NG0201) on the space route in prod.
+# (Root-caused on sneat-club, sneat-club#20; same disease here.)
+autoInstallPeers: false
+# Legacy libs publish stale peer RANGES (extension-assetus wants @sneat/api ^0.9).
+# Unsatisfiable ranges make pnpm split peer contexts => duplicate instances again.
+# Versions are governed by the overrides above, so accept any version for @sneat peers.
+peerDependencyRules:
+  allowAny:
+    - '@sneat/*'
+dedupePeerDependents: true
