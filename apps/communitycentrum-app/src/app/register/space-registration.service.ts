@@ -89,24 +89,4 @@ export class SpaceRegistrationService {
   }
 }
 
-/**
- * Mints the id that makes one registration attempt idempotent.
- *
- * It must be created when the form is opened, not when it is submitted: an id
- * minted at submit time is new on every attempt, so a double submit registers
- * two centres — which is exactly what a stable id exists to prevent.
- */
-export function newRegistrationRequestId(): string {
-  return `cc-centre-${globalThis.crypto.randomUUID()}`;
-}
 
-/** Turns a centre name into a candidate public slug. */
-export function slugifyCentreName(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60);
-}
