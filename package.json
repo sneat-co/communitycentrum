@@ -40,7 +40,7 @@
     "@sneat/extension-contactus": "^0.13.0",
     "@sneat/extension-contactus-ui": "^0.13.0",
     "@sneat/extension-communitycentrum": "workspace:*",
-    "@sneat/extension-communitycentrum-contract": "^0.1.0",
+    "@sneat/extension-communitycentrum-contract": "workspace:*",
     "@sneat/grid": "0.26.0",
     "@sneat/logging": "0.26.0",
     "@sneat/mod-assetus-core": "0.11.0",
@@ -57,7 +57,8 @@
     "firebase": "12.17.1",
     "ionicons": "^8.0.13",
     "rxjs": "~7.8.2",
-    "zone.js": "0.16.2"
+    "zone.js": "0.16.2",
+    "@stripe/stripe-js": "^9.0.0"
   },
   "devDependencies": {
     "@analogjs/vite-plugin-angular": "2.6.4",
