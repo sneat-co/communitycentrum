@@ -22,15 +22,18 @@ export default defineConfig({
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
   },
-  /* Run your local dev server before starting the tests */
-  webServer: {
-    command: 'pnpm exec nx run communitycentrum-app:serve',
-    url: 'http://localhost:4200',
-    reuseExistingServer: true,
-    cwd: workspaceRoot,
-    // Cold CI builds the app on first request; allow generous startup time.
-    timeout: 180_000,
-  },
+  /* Run the dev server unless BASE_URL points at an already-served build
+     (the prod-smoke workflow serves dist/ itself). */
+  webServer: process.env['BASE_URL']
+    ? undefined
+    : {
+        command: 'pnpm exec nx run communitycentrum-app:serve',
+        url: 'http://localhost:4200',
+        reuseExistingServer: true,
+        cwd: workspaceRoot,
+        // Cold CI builds the app on first request; allow generous startup time.
+        timeout: 180_000,
+      },
   projects: [
     {
       name: 'chromium',
