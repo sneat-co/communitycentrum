@@ -12,7 +12,7 @@ import {
   IonNote,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { CommunitycentrumLanguageService } from '../../services/communitycentrum-language.service';
 
 // Calendar section. Backed by the Calendarius extension (the Sneat recurrence

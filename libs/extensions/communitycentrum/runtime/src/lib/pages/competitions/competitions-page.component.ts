@@ -13,7 +13,7 @@ import {
   IonNote,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { CommunitycentrumLanguageService } from '../../services/communitycentrum-language.service';
 
 // Competitions section. Intended to surface local competitions via Competios.
