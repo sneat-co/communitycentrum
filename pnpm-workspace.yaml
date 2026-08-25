@@ -2,12 +2,11 @@ overrides:
   '@angular/platform-server': 22.1.3
   '@angular/platform-browser-dynamic': 22.1.3
   # @angular/fire@20's bundled schematics pull in @angular-devkit/schematics /
-  # @angular-devkit/core@20.3.32, which resolves chokidar to two different
-  # peer-satisfying versions (4.x and 5.x) and trips `pnpm peers check`. That
-  # whole chain is CLI/schematics tooling only — never bundled into the
-  # browser app — so unifying it to the version the rest of the workspace
-  # already uses is a pure hygiene fix, not a runtime-duplication risk.
-  '@angular-devkit/core@20.3.32>chokidar': 5.0.0
+  # @angular-devkit/core@20.3.32 (sub-22 devkit; founder rule: no angular < 22).
+  # Pin the whole devkit chain to the toolchain minor the rest of the workspace
+  # already uses instead of patching the chokidar symptom underneath it.
+  '@angular-devkit/core': 22.1.5
+  '@angular-devkit/schematics': 22.1.5
   '@sneat/api-firebase-auth': 0.26.4
   '@sneat/api-public': 0.26.4
   '@sneat/app-auth': 0.26.4
