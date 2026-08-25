@@ -7,8 +7,7 @@ allowBuilds:
   workerd: true
 
 minimumReleaseAgeExclude:
-  - '@sneat/astro@0.2.2'
-  - '@sneat/astro@0.3.0'
+  - '@sneat/astro'
 
 onlyBuiltDependencies:
   - esbuild
