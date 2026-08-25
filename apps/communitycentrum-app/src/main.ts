@@ -3,7 +3,7 @@ import { registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
 import localeFr from '@angular/common/locales/fr';
 import localePl from '@angular/common/locales/pl';
-import { LOCALE_ID } from '@angular/core';
+import { LOCALE_ID, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import {
@@ -34,6 +34,11 @@ registerLocaleData(localeDe);
 
 bootstrapApplication(App, {
   providers: [
+    // @sneat/app@0.26.4's getStandardSneatProviders() does not yet wire
+    // zoneless change detection itself, so this app opts in explicitly.
+    // No zone.js polyfill is loaded (see project.json's build.polyfills: []),
+    // so this is required, not just an optimization.
+    provideZonelessChangeDetection(),
     ...getStandardSneatProviders(communitycentrumAppEnvironmentConfig),
     // Bind the template contract token (COMMUNITYCENTRUM_SERVICE) to its concrete
     // implementation. The app is the composition root and may wire the runtime.

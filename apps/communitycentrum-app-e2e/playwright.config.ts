@@ -3,7 +3,10 @@ import { nxE2EPreset } from '@nx/playwright/preset';
 import { workspaceRoot } from '@nx/devkit';
 
 // For CI, you may want to set BASE_URL to the deployed application.
-const baseURL = process.env['BASE_URL'] || 'http://localhost:4200';
+// Dedicated, non-4200 port: this worktree's Vite dev-server prebundle cache
+// resolves through the git commondir into the canonical clone's
+// .angular/cache and collides with any other worktree/app serving on 4200.
+const baseURL = process.env['BASE_URL'] || 'http://localhost:4319';
 
 /**
  * Read environment variables from file.
@@ -23,12 +26,17 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   /* Run the dev server unless BASE_URL points at an already-served build
-     (the prod-smoke workflow serves dist/ itself). */
+     (the prod-smoke workflow serves dist/ itself). Serve a production build
+     statically rather than the Vite dev-server: this worktree's dev-server
+     prebundle cache resolves through the git commondir into the canonical
+     clone's .angular/cache, which produces JIT-compiler errors and e2e
+     timeouts. serve-static (prod build) sidesteps that entirely, and uses a
+     dedicated, non-4200 port to avoid colliding with other worktrees/apps. */
   webServer: process.env['BASE_URL']
     ? undefined
     : {
-        command: 'pnpm exec nx run communitycentrum-app:serve',
-        url: 'http://localhost:4200',
+        command: 'pnpm exec nx run communitycentrum-app:serve-static',
+        url: baseURL,
         reuseExistingServer: true,
         cwd: workspaceRoot,
         // Cold CI builds the app on first request; allow generous startup time.

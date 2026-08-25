@@ -13,7 +13,7 @@ import {
   IonNote,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { CommunitycentrumLanguageService } from '../../services/communitycentrum-language.service';
 
 // Activities section. Intended to surface the ToGethered extension's regular

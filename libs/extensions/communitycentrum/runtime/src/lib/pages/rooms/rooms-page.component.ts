@@ -17,7 +17,7 @@ import {
   IonNote,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { COMMUNITYCENTRUM_ROOMS } from './rooms';
 import { CommunitycentrumLanguageService } from '../../services/communitycentrum-language.service';
 import { LocaleFormatService } from '../../services/locale-format.service';

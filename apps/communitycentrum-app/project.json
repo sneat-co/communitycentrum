@@ -19,6 +19,7 @@
         "browser": "apps/communitycentrum-app/src/main.ts",
         "tsConfig": "apps/communitycentrum-app/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
+        "polyfills": [],
         "assets": [
           {
             "glob": "**/*",
@@ -56,6 +57,10 @@
     "serve": {
       "continuous": true,
       "executor": "@angular/build:dev-server",
+      "options": {
+        "port": 4319,
+        "prebundle": false
+      },
       "configurations": {
         "production": {
           "buildTarget": "communitycentrum-app:build:production"
@@ -73,7 +78,8 @@
       "executor": "@angular/build:unit-test",
       "options": {
         "watch": false,
-        "runnerConfig": "apps/communitycentrum-app/vitest.config.ts"
+        "runnerConfig": "apps/communitycentrum-app/vitest.config.ts",
+        "providersFile": "apps/communitycentrum-app/src/test-providers.ts"
       }
     },
     "serve-static": {
@@ -81,7 +87,7 @@
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "communitycentrum-app:build",
-        "port": 4200,
+        "port": 4319,
         "staticFilePath": "dist/apps/communitycentrum-app/browser",
         "spa": true
       }

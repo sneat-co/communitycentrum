@@ -150,5 +150,3 @@ export class SpaceRegistrationService {
       .pipe(map((response) => response?.spaces ?? []));
   }
 }
-
-

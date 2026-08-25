@@ -13,7 +13,7 @@ import {
   IonNote,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { CommunitycentrumLanguageService } from '../../services/communitycentrum-language.service';
 
 // Bookings section. Intended to be backed by the Bookius extension (room /
