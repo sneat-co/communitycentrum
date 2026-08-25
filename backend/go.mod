@@ -1,6 +1,6 @@
 module github.com/sneat-co/communitycentrum/backend
 
-go 1.26
+go 1.27.0
 
 require (
 	github.com/sneat-co/calendarius/backend v0.5.1
