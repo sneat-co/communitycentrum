@@ -19,7 +19,7 @@
     "@sneat/space-models": "^0.26.4",
     "@sneat/space-services": "^0.26.4",
     "@sneat/ui": "^0.26.4",
-    "@sneat/extension-communitycentrum-contract": "workspace:^",
+    "@sneat/extension-communitycentrum-contract": "workspace:*",
     "vitest": "^4.0.9"
   },
   "sideEffects": false

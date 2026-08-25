@@ -25,19 +25,23 @@ export default defineConfig({
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
   },
-  /* Serve a production build statically rather than the Vite dev-server:
-   * this worktree's dev-server prebundle cache resolves through the git
-   * commondir into the canonical clone's .angular/cache, which produces
-   * JIT-compiler errors and e2e timeouts. serve-static (prod build) sidesteps
-   * that entirely. */
-  webServer: {
-    command: 'pnpm exec nx run communitycentrum-app:serve-static',
-    url: baseURL,
-    reuseExistingServer: true,
-    cwd: workspaceRoot,
-    // Cold CI builds the app on first request; allow generous startup time.
-    timeout: 180_000,
-  },
+  /* Run the dev server unless BASE_URL points at an already-served build
+     (the prod-smoke workflow serves dist/ itself). Serve a production build
+     statically rather than the Vite dev-server: this worktree's dev-server
+     prebundle cache resolves through the git commondir into the canonical
+     clone's .angular/cache, which produces JIT-compiler errors and e2e
+     timeouts. serve-static (prod build) sidesteps that entirely, and uses a
+     dedicated, non-4200 port to avoid colliding with other worktrees/apps. */
+  webServer: process.env['BASE_URL']
+    ? undefined
+    : {
+        command: 'pnpm exec nx run communitycentrum-app:serve-static',
+        url: baseURL,
+        reuseExistingServer: true,
+        cwd: workspaceRoot,
+        // Cold CI builds the app on first request; allow generous startup time.
+        timeout: 180_000,
+      },
   projects: [
     {
       name: 'chromium',
