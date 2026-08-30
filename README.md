@@ -10,9 +10,15 @@ NoticeBoard.cc is a Sneat product for **community centres and similar local venu
 
 ## Repository model
 
-This repo (`communitycentrum`) is the **implementation** — the Ionic app, the Go backend seam, the Astro landing site, and a local **starter contract** package. It was scaffolded from [`sneat-ext-template`](https://github.com/sneat-co/sneat-ext-template) via `./customize.sh communitycentrum`.
+This repo (`communitycentrum`) is the **implementation** — the Ionic app, the Go backend seam, and the Astro landing site. It was scaffolded from [`sneat-ext-template`](https://github.com/sneat-co/sneat-ext-template) via `./customize.sh communitycentrum`.
 
-The public contract package `@sneat/extension-communitycentrum-contract` starts life **local** (in `libs/extensions/communitycentrum/contract/`, a workspace package) and can graduate to a separate `ext-communitycentrum` repo + npm publish once it has cross-repo consumers.
+[`sneat-ext-contracts`](https://github.com/sneat-co/sneat-ext-contracts)
+owns and publishes the public
+`@sneat/extension-communitycentrum-contract` package from
+`libs/communitycentrum`; this implementation consumes that published contract.
+
+The `@sneat/extension-communitycentrum` runtime is workspace-private. It is
+built for the NoticeBoard.cc app and is not an npm release target.
 
 ## Layout
 
@@ -21,7 +27,6 @@ apps/
   communitycentrum-app/         # Ionic composition root (the NoticeBoard app)
   communitycentrum-app-e2e/     # Playwright harness
 libs/extensions/communitycentrum/
-  contract/                     # @sneat/extension-communitycentrum-contract (local starter surface)
   runtime/                      # @sneat/extension-communitycentrum (pages, space-menu, provide fn, routes)
 backend/                        # Go module github.com/sneat-co/communitycentrum/backend (thin ports seam)
 landings/                       # Astro marketing site → noticeboard.cc (Cloudflare Worker)

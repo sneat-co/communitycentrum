@@ -142,8 +142,8 @@ without a redesign. Dashboard MUST be a NoticeBoard-native summary surface.
 - **App shape** — mirrors `sneat-ext-template`: an Nx Angular/Ionic app with an
   app-level `communitycentrum-space-menu`, a runtime routing module of lazy standalone
   pages, an Astro `landings/` site, and the reusable Cloudflare `cf-deploy` CI.
-- **Repos** — implementation repo `communitycentrum`; public contract repo
-  `ext-communitycentrum` publishing `@sneat/extension-communitycentrum-contract`.
+- **Repos** — implementation repo `communitycentrum`; central contract repo
+  `sneat-ext-contracts` publishing `@sneat/extension-communitycentrum-contract`.
 - **Reference only (not a dependency)** — `gametable` (venue-operating-system) is a
   structural/domain reference; NoticeBoard composes the real extensions instead of
   `gametable`'s local mocks.
@@ -183,9 +183,9 @@ the specific gap.
 - **Competitions composition path** — extract a composable `@sneat/extension-competios`
   library, embed, or link the standalone `@competios/frontend` app? (Detailed in
   [centre-navigation](centre-navigation/README.md).)
-- **Feature-spec home** — these Features live in the `communitycentrum` implementation
-  repo (product-repo convention, as Sourcer does) rather than the public
-  `ext-communitycentrum` contract repo; confirm this is intended.
+- **Feature-spec home** — these Features live in the `communitycentrum`
+  implementation repo (product-repo convention, as Sourcer does) rather than
+  the central `sneat-ext-contracts` contract repo; confirm this is intended.
 
 ---
 *This document follows the https://specscore.md/feature-specification*
