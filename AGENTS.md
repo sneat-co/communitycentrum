@@ -5,6 +5,8 @@ centres. It owns the Ionic app (`apps/communitycentrum-app`), a thin Go backend 
 (`backend/`), and the Astro landing site (`landings/` → `noticeboard.cc`). The public
 `@sneat/extension-communitycentrum-contract` package is owned and published by
 `sneat-ext-contracts`; this repo consumes it.
+The `@sneat/extension-communitycentrum` runtime is workspace-private and must
+not be published to npm.
 
 Start from [`README.md`](README.md). It is the source of truth for architecture, the
 reused-extension inventory, and the known integration gaps.

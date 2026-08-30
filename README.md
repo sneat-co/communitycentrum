@@ -17,6 +17,9 @@ owns and publishes the public
 `@sneat/extension-communitycentrum-contract` package from
 `libs/communitycentrum`; this implementation consumes that published contract.
 
+The `@sneat/extension-communitycentrum` runtime is workspace-private. It is
+built for the NoticeBoard.cc app and is not an npm release target.
+
 ## Layout
 
 ```text
