@@ -46,7 +46,7 @@
     "@sneat/extension-contactus": "0.14.0",
     "@sneat/extension-contactus-ui": "0.14.0",
     "@sneat/extension-communitycentrum": "workspace:*",
-    "@sneat/extension-communitycentrum-contract": "workspace:*",
+    "@sneat/extension-communitycentrum-contract": "0.1.2",
     "@sneat/grid": "0.27.1",
     "@sneat/logging": "0.27.1",
     "@sneat/mod-assetus-core": "0.11.0",

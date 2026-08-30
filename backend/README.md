@@ -102,5 +102,6 @@ test · build) on every push/PR touching `backend/**`, and auto-tags the next
 ## Where shared types go
 
 If a type here turns out to be needed by more than one extension (a bookings
-port is the likely first), it belongs in the public `ext-communitycentrum`
-definition repo's `backend/` contract module or a shared core module — not here.
+port is the likely first), it belongs in the public
+`sneat-ext-contracts/communitycentrum` contract module or a shared core module
+— not here.

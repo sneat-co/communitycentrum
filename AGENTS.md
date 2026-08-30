@@ -2,9 +2,9 @@
 
 This is the **implementation repo** for **NoticeBoard.cc**, a Sneat product for community
 centres. It owns the Ionic app (`apps/communitycentrum-app`), a thin Go backend seam
-(`backend/`), the Astro landing site (`landings/` → `noticeboard.cc`), and a **local
-starter contract** package (`libs/extensions/communitycentrum/contract`, published in
-future as `@sneat/extension-communitycentrum-contract` from a separate `ext-communitycentrum`).
+(`backend/`), and the Astro landing site (`landings/` → `noticeboard.cc`). The public
+`@sneat/extension-communitycentrum-contract` package is owned and published by
+`sneat-ext-contracts`; this repo consumes it.
 
 Start from [`README.md`](README.md). It is the source of truth for architecture, the
 reused-extension inventory, and the known integration gaps.
