@@ -126,6 +126,12 @@ export class RoomPageComponent extends SpaceBaseComponent {
     super();
     combineLatest([this.spaceIDChanged$, this.route.paramMap])
       .pipe(
+        // Angular's Router never completes route.paramMap on deactivation, and
+        // combineLatest only completes once EVERY source completes — so
+        // without this, spaceIDChanged$ completing on destroy would not be
+        // enough to end the subscription: it would silently outlive the
+        // destroyed component, along with its signals and service reference.
+        this.takeUntilDestroyed(),
         switchMap(([spaceID, paramMap]) => {
           const roomID = paramMap.get('roomID');
           this.$room.set(undefined);
