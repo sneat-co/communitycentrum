@@ -2,11 +2,13 @@
  * The contract every locale must satisfy to render NoticeBoard.cc's OWN UI.
  *
  * SCOPE — this covers only strings NoticeBoard.cc owns: the seven navigation
- * sections, the six seed room names, and the page scaffolding (titles, leads and
- * "coming soon" notes) for each section page plus the room-detail page. It does
- * NOT cover the composed extensions (Calendarius / Contactus / Assetus / Bookius
- * / ToGethered / Competios) — those own their own surfaces and currently have no
- * i18n of their own. That is a documented gap, not this file's job.
+ * sections, localised names for the six well-known room ids, and the page
+ * scaffolding (titles, leads and "coming soon" notes) for each section page
+ * plus the room-detail page. Rooms and Contacts also carry `empty`/`error`
+ * strings since those two pages render a real list off Assetus/Contactus. It
+ * does NOT cover the composed extensions' OWN surfaces (Calendarius / Contactus
+ * / Assetus / Bookius / ToGethered / Competios) — those have no i18n of their
+ * own yet. That is a documented gap, not this file's job.
  *
  * Keep the SHAPE stable across locales. Adding a field here forces every locale
  * module to supply it; the type-checker is the only thing standing between you
@@ -29,14 +31,16 @@ export type Section =
   | 'activities'
   | 'competitions';
 
-/** The six seed rooms (see pages/rooms/rooms.ts). Matches room ids. */
-export type RoomId =
-  | 'main-hall'
-  | 'sports-hall'
-  | 'meeting-room'
-  | 'classroom'
-  | 'kitchen'
-  | 'studio';
+/**
+ * A room id. Rooms are now read from real Assetus `dwelling` assets (Stream C
+ * C1r), so this is deliberately an OPEN string, not a closed union of the six
+ * original seed ids — a real asset's Firestore id will never match one of
+ * them. `Copy.rooms` below still carries localised names for those six
+ * well-known ids (useful if a centre's rooms happen to reuse them); any other
+ * id falls back to the asset's own stored `name` via
+ * `CommunitycentrumLanguageService.roomName(id, fallbackName)`.
+ */
+export type RoomId = string;
 
 /**
  * A section page that is still a scaffold: a toolbar title, a card title and
@@ -100,7 +104,14 @@ export interface Copy {
       /** Lead prose. `{code}` marks where the `dwelling` code chip is rendered. */
       leadBefore: string;
       leadAfter: string;
+      /** Honesty note shown under the lead: no add/edit path yet, for any list state. */
       note: string;
+      /** Empty-state heading when the centre has no `dwelling` assets yet. */
+      empty: string;
+      /** Empty-state explanation: how a first room actually gets added. */
+      emptyNote: string;
+      /** Shown when the Assetus read fails. */
+      error: string;
     };
 
     room: {
@@ -111,10 +122,18 @@ export interface Copy {
       mappingLabel: string;
       note: string;
       notFound: string;
+      /** Shown when the Assetus read fails. */
+      error: string;
     };
 
     bookings: ScaffoldPageCopy;
-    contacts: ScaffoldPageCopy;
+    /** Contacts adds empty/error strings: unlike the other scaffolds it renders a real list. */
+    contacts: ScaffoldPageCopy & {
+      /** Empty-state text when the centre has no contacts yet. */
+      empty: string;
+      /** Shown when the Contactus read fails. */
+      error: string;
+    };
     activities: ScaffoldPageCopy;
     competitions: ScaffoldPageCopy;
   };

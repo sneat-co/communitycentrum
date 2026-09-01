@@ -233,6 +233,18 @@ exception and does not inherit: the venue's total is a ceiling, handled in Task 
 Claim the space's readable public slug here too, since it is the centre's public
 identity and what gets printed.
 
+> **Evidence, not progress:** the Rooms/room-detail pages now read real Assetus
+> `dwelling` assets over `GET /v0/assetus/assets?spaceID=`
+> (`libs/extensions/communitycentrum/runtime/src/lib/services/room-assets.service.ts`,
+> consumed by `pages/rooms/rooms-page.component.ts` and
+> `pages/rooms/room/room-page.component.ts`) — read-only, no create/update/delete,
+> no provision button. This is real-data plumbing this task's write path will sit
+> behind, not any part of Task 4 itself: no venue asset, no `ParentAssetID`
+> parenting, no inheritance and no capacity exist yet. The write path — venue
+> asset (this task), sub-assets, and capacity groups (Tasks 5-6) — stays
+> `planning` and coordination-gated (Assetus/Calendarius changes, agreed via
+> backstage) until it actually ships.
+
 ### Task 5: Fixed and flex capacity groups on the Assetus asset
 
 **Id:** task-5

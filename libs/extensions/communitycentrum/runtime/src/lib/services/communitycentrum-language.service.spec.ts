@@ -95,6 +95,18 @@ describe('CommunitycentrumLanguageService', () => {
     expect(svc.navLabel('unknown-segment')).toBe('unknown-segment');
     expect(svc.roomName('no-such-room')).toBe('no-such-room');
   });
+
+  it('roomName falls back to the asset name for a real (non-seed) room id', () => {
+    const svc = make();
+    // A real Assetus asset id (Firestore-generated) never matches one of the
+    // six known seed ids, so the asset's own stored Name wins over the id.
+    expect(svc.roomName('aBcD1234efGH', 'The Annex')).toBe('The Annex');
+  });
+
+  it('roomName still prefers the localised name for a known seed id, even with a fallback', () => {
+    const svc = make();
+    expect(svc.roomName('main-hall', 'Some Stored Name')).toBe('Main Hall');
+  });
 });
 
 describe('initialLocaleTag', () => {

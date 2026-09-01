@@ -106,9 +106,15 @@ export class CommunitycentrumLanguageService {
     return this.$copy().nav[segment as Section] ?? segment;
   }
 
-  /** Localised name for a seed room, falling back to the raw id. */
-  roomName(id: string): string {
-    return this.$copy().rooms[id as RoomId] ?? id;
+  /**
+   * A room's display name. `RoomId` is an open string (real rooms are
+   * Assetus assets with Firestore-generated ids), so the lookup only ever
+   * hits for the six well-known seed ids the runtime translates; any other
+   * id falls back to `fallbackName` — the asset's own stored `Name` — and
+   * finally to the raw id if no fallback was supplied.
+   */
+  roomName(id: string, fallbackName?: string): string {
+    return this.$copy().rooms[id as RoomId] ?? fallbackName ?? id;
   }
 
   private applyDocumentLang(lang: LangCode): void {

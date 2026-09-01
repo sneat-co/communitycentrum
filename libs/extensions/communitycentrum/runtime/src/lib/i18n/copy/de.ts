@@ -60,15 +60,19 @@ export const de: Copy = {
       subtitle: 'Basiert auf Assetus',
       leadBefore: 'Die buchbaren Räume des Zentrums, modelliert als Assetus-Ressourcen ',
       leadAfter: '. Wählen Sie einen Raum, um die Details zu sehen.',
-      note: 'Die folgenden Räume sind Beispieldaten; echte Räume werden aus Assetus geladen, sobald dessen Ressourcendienst angebunden ist.',
+      note: 'Räume werden hier nur angezeigt, nicht angelegt — das Hinzufügen und Bearbeiten von Räumen kommt mit der Arbeit an der Objekt-Ressource.',
+      empty: 'Noch keine Räume erfasst.',
+      emptyNote: 'Die Raumeinrichtung kommt mit der Arbeit an der Objekt-Ressource — hier gibt es noch keine Schaltfläche zum Anlegen.',
+      error: 'Räume konnten nicht geladen werden.',
     },
 
     room: {
       fallbackTitle: 'Raum',
       subtitle: 'Basiert auf Assetus',
       mappingLabel: 'Assetus-Zuordnung',
-      note: 'Ausstattung, Verfügbarkeit und Buchungen erscheinen, sobald dieser Raum eine echte Assetus-Ressource mit einem Calendarius-Kalender ist. Uhrzeiten werden in der gewählten Sprache angezeigt.',
+      note: 'Ausstattung, Verfügbarkeit und Buchungen sind noch ein Entwurf — sie kommen mit der Arbeit an der Objekt-Ressource und den Buchungen.',
       notFound: 'Raum nicht gefunden.',
+      error: 'Dieser Raum konnte nicht geladen werden.',
     },
 
     bookings: {
@@ -86,6 +90,8 @@ export const de: Copy = {
       subtitle: 'Basiert auf Contactus',
       lead: 'Mitglieder, Personal, Kursleiter und Partnerorganisationen des Zentrums — mit der produktiven Contactus-Erweiterung.',
       note: 'Contactus-Rollen sind gruppenbezogen (Mitglied / Kunde). Eine eigene Aufteilung nach Kursleitern / Organisationen würde eine Anpassung erfordern und ist als bekannte Lücke erfasst.',
+      empty: 'Noch keine Kontakte.',
+      error: 'Kontakte konnten nicht geladen werden.',
     },
 
     activities: {
