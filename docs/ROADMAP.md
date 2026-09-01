@@ -43,12 +43,20 @@ one person at a time.**
 
 ## Now — live today
 
-| Capability             | Backed by                   | Notes                                           |
-| ---------------------- | --------------------------- | ----------------------------------------------- |
-| Shared calendar        | Calendarius                 | Production. The whole team sees one week.       |
-| Rooms                  | Assetus (`dwelling` assets) | Six seeded room types. No rates — see below.    |
-| People & organisations | Contactus                   | Roles are group-scoped, per the platform model. |
-| Marketing site         | Astro → Cloudflare          | Incl. per-segment SEO pages.                    |
+| Capability             | Backed by                   | Notes                                                                                                                                          |
+| ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Rooms                  | Assetus (`dwelling` assets) | Read-only, real: lists a centre's actual `dwelling` assets over `GET /v0/assetus/assets`. No add/edit yet — ships with the venue-asset work (Tasks 4-6). No rates — see below. |
+| People & organisations | Contactus                   | Real: lists a centre's actual contact briefs. Roles are group-scoped, per the platform model.                                                  |
+| Marketing site         | Astro → Cloudflare          | Incl. per-segment SEO pages.                                                                                                                    |
+
+**Not live yet, despite the nav item existing:** the Calendar page is an
+honest placeholder. Calendarius has no HTTP endpoint to *read* happenings —
+`api4calendarius/routes.go` registers only writes
+(`POST /v0/happenings/create_happening` and friends) and no `GET` — so there
+is nothing for the app to wire to yet. The booking side is further along than
+the UI suggests; see
+[Reuse `bookius`](#reuse-bookius-rather-than-building-a-booking-engine) below
+for the facade that already exists ahead of any screen using it.
 
 ---
 

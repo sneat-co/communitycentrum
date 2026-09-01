@@ -42,8 +42,8 @@ The app mounts space-scoped routes at `/space/:spaceType/:spaceID/…` (standard
 | Nav item | Route segment | Backed by | Status |
 |---|---|---|---|
 | Dashboard | `dashboard` | NoticeBoard-native summary | scaffold |
-| Calendar | `calendar` | **Calendarius** (`@sneat/extension-calendarius-*`) | reuse |
-| Rooms | `rooms` (+ `rooms/:roomID`) | **Assetus** `dwelling` assets | reuse (dedicated NoticeBoard experience) |
+| Calendar | `calendar` | **Calendarius** (`@sneat/extension-calendarius-*`) | placeholder — Calendarius has no read endpoint yet, see gaps |
+| Rooms | `rooms` (+ `rooms/:roomID`) | **Assetus** `dwelling` assets | reuse, read-only (dedicated NoticeBoard experience) |
 | Bookings | `bookings` | **Bookius** | stub — see gaps |
 | Contacts | `contacts` | **Contactus** (`@sneat/extension-contactus-*`) | reuse |
 | Community / Activities | `activities` | **ToGethered** `regularActivities/regularNotices` | stub — see gaps |
@@ -74,7 +74,7 @@ explaining why it is expensive rather than merely unbuilt:
 
 NoticeBoard integrates each extension **at its current capability** and documents the gap rather than rebuilding it:
 
-- **Calendarius** — production; drives Calendar. ✅
+- **Calendarius** — production as a platform extension, but does not yet drive this app's Calendar page: it has no HTTP endpoint to *read* happenings (only writes — `POST /v0/happenings/create_happening` and friends — are mounted; see `api4calendarius/routes.go`), so the Calendar page stays an honest placeholder until a read path exists. Tracked in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - **Contactus** — production; drives Contacts. Contact roles are **group-scoped**, not hard member/instructor/organisation types (a hard partition would need Contactus changes). Roles per the platform model: centre staff = `member`, public = `customer` (Competios decision 0009) — NoticeBoard does **not** invent roles.
 - **Assetus** — MVP; rooms modelled as `dwelling` assets. No lending/sharing layer (deferred to a future Yardius). ✅ for inventory.
 - **Bookius** — **more complete than this line used to claim.** Verified against `bookius@62a16d8`: booking types, bookings, slots and transactional capacity enforcement are real, `BookingTargetKind` is an open string (so `"room"` needs no Bookius release), and `BookingConfirmationMode` (`automatic`/`manual`/`request`) is persisted per booking type. What is missing is the part we promise: approval is stored but **not implemented** (`CreateBooking` treats every mode as automatic), there is **no list/query**, and there are **no recurring bookings** or rates. See [`docs/ROADMAP.md`](docs/ROADMAP.md#next--bookings). A shared bookings port (rooms ↔ tables) is a cross-product coordination item.

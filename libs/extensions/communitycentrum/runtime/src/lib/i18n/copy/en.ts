@@ -61,15 +61,19 @@ export const en: Copy = {
       subtitle: 'Backed by Assetus',
       leadBefore: "The centre's bookable spaces, modelled as Assetus ",
       leadAfter: ' assets. Select a room to see its details.',
-      note: 'Rooms below are seed examples; real rooms load from Assetus once its asset service is wired.',
+      note: 'Rooms are read here, not created — adding and editing rooms ships with the venue-asset work.',
+      empty: 'No rooms registered yet.',
+      emptyNote: 'Room setup ships with the venue-asset work — there is no provisioning button here yet.',
+      error: 'Failed to load rooms.',
     },
 
     room: {
       fallbackTitle: 'Room',
       subtitle: 'Backed by Assetus',
       mappingLabel: 'Assetus mapping',
-      note: 'Facilities, availability and bookings appear once this room is a real Assetus asset with a Calendarius calendar. Times are shown in your chosen language.',
+      note: 'Facilities, availability and bookings are scaffolded — they ship with the venue-asset and booking work.',
       notFound: 'Room not found.',
+      error: 'Failed to load this room.',
     },
 
     bookings: {
@@ -87,6 +91,8 @@ export const en: Copy = {
       subtitle: 'Backed by Contactus',
       lead: 'Members, staff, instructors and partner organisations of the centre — using the production Contactus extension.',
       note: 'Contactus roles are group-scoped (member / customer). A dedicated instructor / organisation partition would need customisation and is tracked as a known gap.',
+      empty: 'No contacts yet.',
+      error: 'Failed to load contacts.',
     },
 
     activities: {

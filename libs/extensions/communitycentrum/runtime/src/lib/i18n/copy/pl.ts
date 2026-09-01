@@ -61,15 +61,19 @@ export const pl: Copy = {
       subtitle: 'Oparte na Assetus',
       leadBefore: 'Sale centrum dostępne do rezerwacji, modelowane jako zasoby Assetus ',
       leadAfter: '. Wybierz salę, aby zobaczyć szczegóły.',
-      note: 'Poniższe sale to przykłady początkowe; prawdziwe sale wczytają się z Assetus po podłączeniu jego usługi zasobów.',
+      note: 'Sale są tu tylko odczytywane, nie tworzone — dodawanie i edycja sal zostaną wprowadzone razem z obsługą zasobu obiektu.',
+      empty: 'Nie zarejestrowano jeszcze żadnych sal.',
+      emptyNote: 'Konfiguracja sal zostanie wprowadzona razem z obsługą zasobu obiektu — nie ma tu jeszcze przycisku dodawania.',
+      error: 'Nie udało się wczytać sal.',
     },
 
     room: {
       fallbackTitle: 'Sala',
       subtitle: 'Oparte na Assetus',
       mappingLabel: 'Mapowanie Assetus',
-      note: 'Wyposażenie, dostępność i rezerwacje pojawią się, gdy ta sala stanie się prawdziwym zasobem Assetus z kalendarzem Calendarius. Godziny są wyświetlane w wybranym języku.',
+      note: 'Wyposażenie, dostępność i rezerwacje są na razie szkicem — pojawią się razem z obsługą zasobu obiektu i rezerwacji.',
       notFound: 'Nie znaleziono sali.',
+      error: 'Nie udało się wczytać tej sali.',
     },
 
     bookings: {
@@ -87,6 +91,8 @@ export const pl: Copy = {
       subtitle: 'Oparte na Contactus',
       lead: 'Członkowie, personel, instruktorzy i organizacje partnerskie centrum — z wykorzystaniem produkcyjnego rozszerzenia Contactus.',
       note: 'Role w Contactus są przypisane do grup (członek / klient). Osobny podział na instruktorów / organizacje wymagałby dostosowania i jest odnotowany jako znana luka.',
+      empty: 'Brak kontaktów.',
+      error: 'Nie udało się wczytać kontaktów.',
     },
 
     activities: {

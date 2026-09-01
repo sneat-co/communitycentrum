@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import {
   IonBackButton,
   IonButtons,
@@ -14,21 +13,30 @@ import {
   IonLabel,
   IonList,
   IonNote,
+  IonSkeletonText,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
-import { findCommunitycentrumRoom } from '../rooms';
+import { SpaceBaseComponent, SpaceComponentBaseParams } from '@sneat/space-components';
+import { SpaceServiceModule } from '@sneat/space-services';
+import { ClassName } from '@sneat/ui';
+import { combineLatest, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { CommunitycentrumLanguageService } from '../../../services/communitycentrum-language.service';
-import { LocaleFormatService } from '../../../services/locale-format.service';
+import { IRoomAsset, RoomAssetsService } from '../../../services/room-assets.service';
 
-// Room detail page (rooms/:roomID). Scaffold structure only: it shows the seed
-// room's illustrative capacity and the Assetus subtype it maps to. Details,
-// facilities, availability and bookings arrive once the room is a real Assetus
-// asset with a Calendarius-backed calendar. Back button returns to the list.
+// Room detail page (rooms/:roomID). Reads the room off the same real Assetus
+// read RoomsPageComponent uses (GET /v0/assetus/assets?spaceID=, matched by
+// id) — no separate single-asset fetch. No fake capacity, no fake opening
+// hours: facilities, availability and bookings stay scaffold-level notes
+// until the venue-asset and booking work lands
+// (spec/plans/venue-booking-journey.md Tasks 4-6). Back button returns to the
+// list.
 @Component({
   selector: 'communitycentrum-room-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SpaceServiceModule,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -44,7 +52,9 @@ import { LocaleFormatService } from '../../../services/locale-format.service';
     IonItem,
     IonLabel,
     IonNote,
+    IonSkeletonText,
   ],
+  providers: [{ provide: ClassName, useValue: 'RoomPageComponent' }, SpaceComponentBaseParams],
   template: `
     <ion-header>
       <ion-toolbar>
@@ -55,80 +65,97 @@ import { LocaleFormatService } from '../../../services/locale-format.service';
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
-      @if (room; as room) {
+      @if ($error(); as error) {
+        <ion-card>
+          <ion-card-content>
+            <ion-note color="danger">{{ error }}</ion-note>
+          </ion-card-content>
+        </ion-card>
+      } @else if ($room(); as room) {
         <ion-card>
           <ion-card-header>
-            <ion-card-title>{{
-              languageService.roomName(room.id)
-            }}</ion-card-title>
+            <ion-card-title>{{ languageService.roomName(room.id, room.name) }}</ion-card-title>
             <ion-card-subtitle>{{ copy().pages.room.subtitle }}</ion-card-subtitle>
           </ion-card-header>
           <ion-card-content>
+            @if (room.description) {
+              <p>{{ room.description }}</p>
+            }
             <ion-list>
-              <ion-item>
-                <ion-label>
-                  {{ copy().common.capacity }}
-                  <p>{{ capacityLabel(room.capacity) }}</p>
-                </ion-label>
-              </ion-item>
-              <ion-item>
-                <ion-label>
-                  {{ copy().common.availability }}
-                  <p>{{ sampleHours() }}</p>
-                </ion-label>
-              </ion-item>
-              <ion-item>
-                <ion-label>
-                  {{ copy().pages.room.mappingLabel }}
-                  <p><code>dwelling</code> / {{ room.assetSubtype }}</p>
-                </ion-label>
-              </ion-item>
+              @if (room.type) {
+                <ion-item>
+                  <ion-label>
+                    {{ copy().pages.room.mappingLabel }}
+                    <p><code>dwelling</code> / {{ room.type }}</p>
+                  </ion-label>
+                </ion-item>
+              }
             </ion-list>
             <p>
               <ion-note>{{ copy().pages.room.note }}</ion-note>
             </p>
           </ion-card-content>
         </ion-card>
-      } @else {
+      } @else if ($room() === null) {
         <ion-card>
           <ion-card-content>
             <ion-note>{{ copy().pages.room.notFound }}</ion-note>
+          </ion-card-content>
+        </ion-card>
+      } @else {
+        <ion-card>
+          <ion-card-content>
+            <ion-skeleton-text [animated]="true" style="width: 60%" />
           </ion-card-content>
         </ion-card>
       }
     </ion-content>
   `,
 })
-export class RoomPageComponent {
-  private readonly route = inject(ActivatedRoute);
+export class RoomPageComponent extends SpaceBaseComponent {
   protected readonly languageService = inject(CommunitycentrumLanguageService);
-  private readonly localeFormat = inject(LocaleFormatService);
+  private readonly roomAssetsService = inject(RoomAssetsService);
 
   protected readonly copy = this.languageService.$copy;
 
-  protected readonly room = findCommunitycentrumRoom(
-    this.route.snapshot.paramMap.get('roomID'),
-  );
+  // undefined = loading; null = confirmed not found; IRoomAsset = found.
+  protected readonly $room = signal<IRoomAsset | null | undefined>(undefined);
+  protected readonly $error = signal<string | undefined>(undefined);
+
+  constructor() {
+    super();
+    combineLatest([this.spaceIDChanged$, this.route.paramMap])
+      .pipe(
+        switchMap(([spaceID, paramMap]) => {
+          const roomID = paramMap.get('roomID');
+          this.$room.set(undefined);
+          this.$error.set(undefined);
+          if (!spaceID || !roomID) {
+            return of(undefined);
+          }
+          return this.roomAssetsService.listRooms(spaceID).pipe(
+            map((rooms) => rooms.find((r) => r.id === roomID) ?? null),
+            // catchError INSIDE the switchMap: a failed read must not
+            // complete the outer stream, or switching space would go dead.
+            catchError((err) => {
+              this.errorLogger.logError(err, 'Failed to load this room');
+              this.$error.set(this.copy().pages.room.error);
+              return of(undefined);
+            }),
+          );
+        }),
+      )
+      .subscribe((room) => this.$room.set(room));
+  }
 
   protected roomTitle(): string {
-    return this.room
-      ? this.languageService.roomName(this.room.id)
-      : this.copy().pages.room.fallbackTitle;
-  }
-
-  // "Up to {n} people" with the number formatted for the current locale.
-  protected capacityLabel(capacity: number): string {
-    return this.copy().common.upToPeople.replace(
-      '{n}',
-      this.localeFormat.formatNumber(capacity),
-    );
-  }
-
-  // Illustrative opening hours (09:00–17:00), rendered via the Intl time helper
-  // so the format follows the chosen language (e.g. 24h vs. AM/PM).
-  protected sampleHours(): string {
-    const open = new Date(2026, 0, 1, 9, 0);
-    const close = new Date(2026, 0, 1, 17, 0);
-    return `${this.localeFormat.formatTime(open)} – ${this.localeFormat.formatTime(close)}`;
+    const room = this.$room();
+    if (room) {
+      return this.languageService.roomName(room.id, room.name);
+    }
+    if (room === null) {
+      return this.copy().pages.room.fallbackTitle;
+    }
+    return this.copy().common.loading;
   }
 }

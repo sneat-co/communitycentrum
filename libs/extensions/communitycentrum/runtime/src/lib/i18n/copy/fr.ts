@@ -60,15 +60,19 @@ export const fr: Copy = {
       subtitle: 'Propulsé par Assetus',
       leadBefore: 'Les espaces réservables du centre, modélisés comme des ressources Assetus ',
       leadAfter: '. Sélectionnez une salle pour voir ses détails.',
-      note: 'Les salles ci-dessous sont des exemples initiaux ; les vraies salles seront chargées depuis Assetus une fois son service de ressources raccordé.',
+      note: "Les salles sont seulement consultées ici, pas créées — l'ajout et la modification des salles arriveront avec le chantier de la ressource du site.",
+      empty: 'Aucune salle enregistrée pour le moment.',
+      emptyNote: "La configuration des salles arrivera avec le chantier de la ressource du site — il n'y a pas encore de bouton d'ajout ici.",
+      error: 'Échec du chargement des salles.',
     },
 
     room: {
       fallbackTitle: 'Salle',
       subtitle: 'Propulsé par Assetus',
       mappingLabel: 'Correspondance Assetus',
-      note: "Les équipements, la disponibilité et les réservations apparaîtront lorsque cette salle sera une véritable ressource Assetus dotée d'un calendrier Calendarius. Les heures sont affichées dans la langue choisie.",
+      note: "Les équipements, la disponibilité et les réservations sont à l'état d'ébauche — ils arriveront avec le chantier de la ressource du site et des réservations.",
       notFound: 'Salle introuvable.',
+      error: 'Échec du chargement de cette salle.',
     },
 
     bookings: {
@@ -86,6 +90,8 @@ export const fr: Copy = {
       subtitle: 'Propulsé par Contactus',
       lead: "Membres, personnel, instructeurs et organisations partenaires du centre — grâce à l'extension de production Contactus.",
       note: 'Les rôles Contactus sont définis par groupe (membre / client). Une répartition dédiée instructeurs / organisations nécessiterait une personnalisation et est suivie comme une lacune connue.',
+      empty: 'Aucun contact pour le moment.',
+      error: 'Échec du chargement des contacts.',
     },
 
     activities: {

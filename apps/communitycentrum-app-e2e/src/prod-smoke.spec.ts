@@ -28,6 +28,16 @@ const ROUTES = [
   '/register/welcome',
   '/register/return',
   '/space/company/probe-centre-id',
+  // Stream C wired these to real reads (RoomAssetsService / CONTACTUS_SPACE_SERVICE)
+  // via `extends SpaceBaseComponent`, which needs `SpaceServiceModule` imported
+  // per-component (not root-provided) — a mistake that stays green in unit
+  // tests (dev-mode module resolution collapses duplicate peer instances) but
+  // dies with NG0201 in the production bundle. These two routes are the real
+  // regression guard for that; the probe space/room don't exist, so the reads
+  // 404/403 — that network noise is expected and not what ANGULAR_ERROR matches.
+  '/space/company/probe-centre-id/rooms',
+  '/space/company/probe-centre-id/rooms/probe-room-id',
+  '/space/company/probe-centre-id/contacts',
   '/my',
 ];
 
