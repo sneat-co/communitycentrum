@@ -68,4 +68,46 @@ describe('RoomPageComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('Failed to load this room');
   });
+
+  it('tears down its subscription on destroy, even though route.paramMap never completes', async () => {
+    // Angular's Router never completes ActivatedRoute.paramMap on
+    // deactivation, and combineLatest([spaceIDChanged$, route.paramMap]) only
+    // completes once EVERY source completes — so this proves the
+    // takeUntilDestroyed() guard, not just that the component builds.
+    const { route, params$ } = fakeActivatedRoute({
+      spaceType: 'company',
+      spaceID: 'space-1',
+      roomID: 'aBc123',
+    });
+    const listRooms = vi
+      .fn()
+      .mockReturnValue(of([{ id: 'aBc123', name: 'The Annex', category: 'dwelling' }]));
+    TestBed.configureTestingModule({
+      imports: [RoomPageComponent],
+      providers: [
+        provideIonicAngular(),
+        provideRouter([]),
+        ...spaceBaseTestProviders(),
+        { provide: ActivatedRoute, useValue: route },
+        { provide: RoomAssetsService, useValue: { listRooms } },
+      ],
+    });
+    overrideSpaceService('space-1');
+
+    const fixture = TestBed.createComponent(RoomPageComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(listRooms).toHaveBeenCalledTimes(1);
+
+    fixture.destroy();
+
+    // Simulate a later emission the way a still-alive route observable would
+    // deliver one (e.g. a sibling reusing the same injector tree navigates
+    // between rooms). A leaked subscription would react to this; a torn-down
+    // one must not.
+    params$.next({ spaceType: 'company', spaceID: 'space-1', roomID: 'other-room' });
+
+    expect(listRooms).toHaveBeenCalledTimes(1);
+  });
 });
