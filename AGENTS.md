@@ -15,8 +15,13 @@ reused-extension inventory, and the known integration gaps.
 
 - **Reuse before building.** NoticeBoard is a thin composition layer. Capabilities come
   from Calendarius (calendar), Contactus (contacts), Assetus (rooms as `dwelling` assets),
-  Bookius (bookings), ToGethered (activities/notices — extend its `regular*` model, do not
-  invent a schema), and Competios (competitions). Do not duplicate their functionality.
+  Bookius (bookings), ToGethered (weekly activities — extend its `regularActivities`/
+  `regularOccurrences` model, do not invent a schema), and Competios (competitions). Do
+  not duplicate their functionality. **Notices are the one exception:** ToGethered's
+  `regularNotices` (`models4togd.RegularOccurrenceNoticeDbo`) is a per-member
+  notification-sent idempotency receipt, not notice content — it has no Title/Body to
+  extend. A real notices feature needs its own cc-owned model (see
+  `spec/features/communitycentrum/notices/README.md` and PR #33).
 - **A centre = a Sneat space** of type `company` — its staff are members and its
   public are customers, which is what `company` means. What makes the space a centre
   is this extension's id in `SpaceDbo.Modules`, not the space type. No parallel tenant

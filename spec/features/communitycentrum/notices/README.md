@@ -105,7 +105,7 @@ not merged", and the floor-plan editor plan's Task 4 — steps 2–4 are a delib
 **batched human checkpoint**, not something that happens automatically when step 1
 merges. Until all four have happened, the client UI MUST render the same
 **honest-unavailable** state the floor-plan editor ships
-(`gametable/backend/web/src/views/floor-plan-editor.ts`'s `unavailable()`): state the
+(`gametable/web/src/views/floor-plan-editor.ts`'s `unavailable()`): state the
 consequence ("posting a notice isn't available for this centre yet"), and MUST NOT
 assert a specific cause — a missing route, a stale CORS allow-list, and a dead
 network are indistinguishable to a browser. The UI MUST NOT fabricate, mock, or
@@ -127,6 +127,57 @@ Firestore collection on this platform already uses, and it is independent of
 REQ:honest-unavailable-until-mounted (a centre's existing notices remain readable
 even while the write route is unmounted; only posting a new one is blocked).
 
+**Ops note (platform-level, not resolved by this Feature):** no CI workflow found
+anywhere in the fleet deploys `firestore.rules` —
+`deploy-firestore-indexes.yml`'s own header comment scopes itself explicitly to
+`--only firestore:indexes` and states rules are out of scope. "Zero rule changes
+needed" above is accurate about the rule **as declared in git**; this Feature does
+not independently confirm that declared rule is the one actually serving
+`sneat-eur3-1` production traffic today, and it is not this Feature's job to
+close that gap. It is the same shape of risk as REQ:list-query-strategy's
+declared-vs-deployed concern, being raised to the founder separately at the
+platform level rather than fixed per-feature.
+
+### The notice list is a fetch-and-sort, never a compound Firestore query
+
+#### REQ: list-query-strategy
+
+Listing a centre's notices (REQ:client-read-no-endpoint) MUST fetch the space's
+`.../ext/communitycentrum/notices` collection using **at most a single equality
+filter** (`where Status == "published"`, which needs no composite index because a
+lone equality clause is served by Firestore's automatic single-field index) and
+MUST perform **all** ordering — pinned-first, then reverse-chronological by
+`CreatedAt` — **in memory** on the client, exactly mirroring `eventius`'s own
+`ListBySpace`/`ListUpcoming` (`eventius/backend/eventius/store_dalgo.go:157-197`),
+which deliberately avoids any Firestore inequality/`orderBy` combination by
+fetching and calling `sort.Slice` in Go. This Feature's client read path MUST NOT
+issue a Firestore query that combines an inequality/array filter with an `orderBy`
+on a different field (e.g. `where Status == "published" orderBy PinnedUntil desc,
+CreatedAt desc`) unless and until a named composite index for that exact query is
+(a) specified in this Feature by field list and sort direction, (b) declared in
+`sneat-firebase/firebase/firestore.indexes.json`, and (c) confirmed deployed via
+the fleet's `deploy-firestore-indexes.yml` CI — never assumed to exist because it
+is declared in git.
+
+This is not a hypothetical risk for this codebase specifically: the fleet has
+already shipped the declared-but-undeployed-index failure twice — the
+`qualificationStates` composite index was declared and believed deployed but was
+silently absent from production until `deploy-firestore-indexes.yml` was built,
+and the `happenings` `watchUpcomingSingles` query still has no matching index
+today and fails with `FailedPrecondition`. A compound query built for notices the
+"obvious" way would hit the identical wall — and because this is a **client**
+Firestore read with no backend intermediary, it fails silently in every member's
+browser console, not in a CI job anyone is watching. Fetch-all-and-sort-in-memory
+is chosen specifically to make that failure class structurally impossible for v1,
+not merely unlikely.
+
+**Accepted limitation:** this REQ bounds the *query shape*, not the *result size*.
+Fetch-all-published is unbounded as a centre's notice history grows; v1 accepts
+this at small-centre scale (a centre posts, at most, a handful of notices a
+month), and archived notices are excluded from the default fetch by the `Status`
+filter, which keeps the common case small even though nothing is hard-deleted.
+Pagination is deliberately deferred — see Not Doing.
+
 ### A notice can be pinned, and is never hard-deleted
 
 #### REQ: pin-and-lifecycle
@@ -137,6 +188,23 @@ position without further action. `Status` MUST distinguish `published` (the defa
 shown on the board) from `archived` (excluded from the default board render, kept —
 never hard-deleted — for audit). Archiving MUST be reversible by a member.
 
+### An existing notice can be edited and its pin adjusted
+
+#### REQ: edit-and-pin-existing-notice
+
+A member MUST be able to (a) edit `Title`/`Body` of an existing notice, and (b)
+set, extend, or cancel `PinnedUntil` on an existing notice, through the same
+authed, member-gated write route `REQ:member-gated-write` establishes for
+creation — archive-and-repost MUST NOT be the only way to correct a typo or
+adjust a pin. Editing MUST be subject to the same caps as creation
+(REQ:content-caps) and MUST NOT alter `AuthorID` or `CreatedAt`; only
+`Title`/`Body`/`PinnedUntil`/`Status` are ever mutable after creation. v1's
+default policy is the same "any member manages centre content" model
+REQ:member-gated-write already applies to creation and archiving: any member MAY
+edit any notice in the centre, not only its author. (Whether editing should be
+narrowed to author-only is left open — see Open Questions — but that is a
+tightening to consider, not a gap in what v1 must implement.)
+
 ### Content is capped so the board stays scannable and small
 
 #### REQ: content-caps
@@ -146,6 +214,21 @@ identically in the client and on the server — the same shape as the floor-plan
 editor's stored-plan caps — so an author is told before the round trip rather than
 after it, and so a single space-module document cannot grow past what a Firestore
 write and a board render can comfortably handle.
+
+### Body is always plain text — never interpreted as markup
+
+#### REQ: plain-text-rendering
+
+`Body` MUST be rendered as plain text by every client. Rendering MUST NOT
+interpret it as HTML or Markdown, and MUST NOT pass it through an
+`innerHTML`-shaped or otherwise markup-interpreting render path; a line break MAY
+be preserved visually (e.g. CSS `white-space: pre-wrap`) but no other formatting
+is ever derived from the stored string. This is a hard requirement, not a
+description of the storage type: `Body` is member-authored free text, up to 4,000
+characters, and is read by every other member of the space
+(REQ:member-gated-write permits any member to write it; REQ:client-read-no-endpoint
+permits any member to read it) — an unescaped render is a stored-XSS path from one
+member's session to another's, including a fellow staff member's.
 
 ## Acceptance Criteria
 
@@ -207,6 +290,16 @@ post-a-notice action shows the honest-unavailable state.
 **Then** `isSpaceItemGrantedToUser` already grants it, with no rule change shipped by
 this Feature.
 
+### AC: notice-list-is-fetch-and-sort-not-a-compound-query (verifies REQ:list-query-strategy)
+
+**Scenario:** no compound Firestore query ships for the notice list
+**Given** a centre with published, archived, and pinned notices
+**When** a member's client lists notices for the board
+**Then** the client issues at most a single-equality-filter Firestore query (`Status
+== "published"`) with no `orderBy`, and computes pin-first / reverse-chronological
+order in memory — no query combines an inequality/array filter with an `orderBy` on
+a different field, and no composite index is required.
+
 ### AC: pinned-notice-sorts-first-until-it-elapses (verifies REQ:pin-and-lifecycle)
 
 **Scenario:** a pin expires on its own
@@ -224,6 +317,24 @@ once `PinnedUntil` has elapsed — with no further write required to un-pin it.
 **Then** it disappears from the default board render, the `NoticeDbo` document still
 exists with `Status: archived`, and a member can restore it to `published`.
 
+### AC: existing-notice-title-and-body-can-be-corrected (verifies REQ:edit-and-pin-existing-notice)
+
+**Scenario:** a typo does not require archive-and-repost
+**Given** a published notice with a typo in `Body`
+**When** a member edits and saves it through the write route
+**Then** the stored `Title`/`Body` change, `AuthorID` and `CreatedAt` are unchanged,
+and the same content caps (REQ:content-caps) are enforced on the edit exactly as on
+creation.
+
+### AC: pin-can-be-set-extended-or-cancelled-after-creation (verifies REQ:edit-and-pin-existing-notice)
+
+**Scenario:** pinning is not create-only
+**Given** an already-published, unpinned notice
+**When** a member sets its `PinnedUntil` to a future time, later extends it, and
+later cancels it (clears it back to unset)
+**Then** each write succeeds through the same member-gated route, and the board's
+sort order reflects each change without requiring the notice to be re-created.
+
 ### AC: oversized-title-or-body-is-refused-before-the-round-trip (verifies REQ:content-caps)
 
 **Scenario:** the cap is enforced on both sides
@@ -231,6 +342,16 @@ exists with `Status: archived`, and a member can restore it to `published`.
 **When** `Title` exceeds 140 characters or `Body` exceeds 4,000 characters
 **Then** the client blocks save with a message naming the limit, and the server
 independently refuses the same oversized payload rather than trusting the client.
+
+### AC: body-renders-as-text-never-as-markup (verifies REQ:plain-text-rendering)
+
+**Scenario:** a script tag in a notice cannot execute in another member's browser
+**Given** a notice whose `Body` contains `<script>...</script>` and Markdown-shaped
+syntax (e.g. `**bold**`, a bare link)
+**When** any member's client renders the board
+**Then** the characters appear literally as text — via a text-node-equivalent
+render, never `innerHTML` or a Markdown parser — no script executes, and no
+formatting is applied.
 
 ## Architecture & Dependencies
 
@@ -240,7 +361,10 @@ independently refuses the same oversized payload rather than trusting the client
   `dal4communitycentrum` package owns the Firestore-backed store (`noticeKey`,
   `noticesCollectionRef`, mirroring `eventius`'s `store_dalgo.go` key-builder shape
   at `spaces/{spaceID} -> ext/communitycentrum -> notices/{noticeID}`);
-  `facade4communitycentrum` gains `CreateNotice`/`SetNoticeStatus` methods that call
+  `facade4communitycentrum` gains `CreateNotice`, `UpdateNoticeContent`
+  (Title/Body, REQ:edit-and-pin-existing-notice), `SetNoticePinnedUntil`
+  (set/extend/clear the pin, REQ:edit-and-pin-existing-notice), and
+  `SetNoticeStatus` (publish/archive, REQ:pin-and-lifecycle) methods that call
   the DAL directly. This is **not** a violation of "never import another extension's
   DAL" (`AGENTS.md`, `backend/README.md`) — `notices` is this extension's own data
   under its own `ext/communitycentrum` node, the same relationship `eventius` has to
@@ -261,6 +385,32 @@ independently refuses the same oversized payload rather than trusting the client
 - **Frontend**: a notices list/composer surfaced from the existing Community/
   Activities nav item (see Open Questions on nav placement), built to the
   honest-unavailable pattern from `gametable`'s floor-plan editor.
+
+### The membership check and the notice write are two separate transactions
+
+`dal4spaceus.RunModuleSpaceWorkerWithUserCtx` operates on exactly **one** document
+per `(space, moduleID)` — the `SpaceModuleEntry` at
+`spaces/{spaceID}/ext/{moduleID}` (`SpaceModulesCollection` is literally `"ext"`).
+It cannot itself be the transaction that writes a per-item `NoticeDbo` under
+`.../ext/communitycentrum/notices/{noticeID}` — that is a different document
+entirely. The pattern this Feature reuses, verified in
+`facade4gametable.RequireVenueMember` (used by `ValidateAndConnectBot` for
+GameTable's bot-token write), is **two-phase**: (1) call
+`RunModuleSpaceWorkerWithUserCtx` purely to *authorize* — it opens a
+transaction, reads the space's `ext/communitycentrum` module document only to
+trigger the membership compare, marks nothing as changed, and that transaction
+commits with no writes at all; (2) only once that call returns without error
+does the **real** write happen, **separately**, via `dal4communitycentrum`
+against `.../notices/{noticeID}`. `RequireCentreMember` above is exactly this
+step 1, not a wrapper that also performs step 2.
+
+The consequence: membership is checked in a transaction distinct from the one
+that persists the notice, which is a narrow, accepted TOCTOU window (a member
+could theoretically be removed from the space in the gap between steps 1 and 2)
+— not a flaw introduced here, but the same structure this codebase already
+tolerates for GameTable's venue-bot writes. An implementer following this spec
+MUST NOT attempt to shoehorn `NoticeDbo` into the `SpaceModuleEntry`'s single
+per-module document slot; the two writes are independent by design.
 
 ### Reusability — what is shared, what stays cc-local, and why
 
@@ -318,6 +468,11 @@ scaffolds.
   checkpoint described in REQ:honest-unavailable-until-mounted, coordinated
   separately from this Feature's UI, which must work correctly whether or not the
   mount has happened yet.
+- **Pagination or a query limit on the notice list** — REQ:list-query-strategy
+  deliberately bounds the *query shape* (fetch-all-published, sort in memory), not
+  the result size. Accepted at small-centre scale for v1; a page size / cursor
+  would be the natural fix if a centre's live notice count ever grows past what a
+  single fetch comfortably renders.
 
 ## Open Questions
 
@@ -332,10 +487,14 @@ scaffolds.
   or the client read path, both of which are additive to the field set as proposed.
 - **`Status` value set** — `published`/`archived` is proposed; confirm no
   draft/pending-moderation state is wanted for v1.
-- **Who may edit or archive an existing notice** — any member (parity with the
-  platform's "any member manages centre content" role model, Competios decision
-  0009), or author-only for edits with any-member for archive? Proposed the latter;
-  flagged for confirmation.
+- **Should editing ever be narrower than "any member"?** REQ:edit-and-pin-existing-notice
+  ships v1 with a single, consistent policy — any member may create, edit, pin, and
+  archive any notice (parity with the platform's "any member manages centre
+  content" role model, Competios decision 0009) — so the write route is
+  implementable without this question being resolved first. Whether `Title`/`Body`
+  edits specifically should later be narrowed to author-only (leaving pin/archive at
+  any-member) is a plausible tightening once real usage shows whether cross-editing
+  by other staff is ever actually a problem; flagged for confirmation, not blocking.
 - **Nav placement** — folded into the existing Community/Activities item, or its
   own nav entry? The parent umbrella Feature's `REQ:seven-item-scaffold` names
   exactly seven items; an eighth would need that Feature amended, not assumed here.
