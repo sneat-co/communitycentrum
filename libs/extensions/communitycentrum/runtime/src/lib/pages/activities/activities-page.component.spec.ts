@@ -62,4 +62,30 @@ describe('ActivitiesPageComponent', () => {
     expect(host.querySelector('communitycentrum-notices-board')).toBeTruthy();
     expect(host.textContent).toContain('Notice board');
   });
+
+  // N-4 (review round 2): SF-5's fix had no regression test — moving the board
+  // back inside the ToGethered card would have kept every test green, while a
+  // centre manager saw a working notice board under a "Coming soon" badge and
+  // a "roadmap placeholder" note. This pins the two apart structurally.
+  it('renders the board in its OWN card, NOT inside the "Coming soon" placeholder card', async () => {
+    configure();
+    const fixture = TestBed.createComponent(ActivitiesPageComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const board = host.querySelector('communitycentrum-notices-board');
+    expect(board).toBeTruthy();
+
+    const comingSoonCard = Array.from(host.querySelectorAll('ion-card')).find((card) =>
+      card.textContent?.includes('Coming soon'),
+    );
+    expect(comingSoonCard).toBeTruthy();
+    // The placeholder card must not contain the real board...
+    expect(comingSoonCard?.contains(board as Node)).toBe(false);
+    // ...and the board must still live in a card of its own, not loose in the page.
+    expect(board?.closest('ion-card')).toBeTruthy();
+    expect(board?.closest('ion-card')).not.toBe(comingSoonCard);
+  });
 });
