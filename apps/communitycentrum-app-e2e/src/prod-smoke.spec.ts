@@ -52,6 +52,18 @@ const ROUTES = [
 // deliberately not matched.
 const ANGULAR_ERROR = /NG0\d{3,4}/;
 
+// A "no NG0xxx" + "ion-app visible" check alone would still pass a silently
+// blank card — e.g. a template that throws inside an @if and renders nothing,
+// with no console error. For the two newest routes, also assert one piece of
+// content that renders unconditionally (the card title, from the English
+// default i18n copy — a fresh browser context has no stored language
+// preference) regardless of whether the probe space's Firestore/HTTP reads
+// succeed, fail, or are still pending when the page settles.
+const CONTENT_ASSERTIONS: Record<string, string> = {
+  '/space/company/probe-centre-id/calendar': 'Centre calendar',
+  '/space/company/probe-centre-id/dashboard': 'Your community centre',
+};
+
 for (const route of ROUTES) {
   test(`renders ${route} without Angular runtime errors`, async ({ page }) => {
     const errors: string[] = [];
@@ -78,6 +90,15 @@ for (const route of ROUTES) {
       const all = w.getAllAngularTestabilities?.();
       return !all || all.every((t) => t.isStable());
     });
+
+    const expectedContent = CONTENT_ASSERTIONS[route];
+    if (expectedContent) {
+      // exact: true — the dashboard's card title ("Your community centre")
+      // is itself a substring of its own lead paragraph ("Run your community
+      // centre in one place..."), so a loose substring match resolves to two
+      // elements and fails Playwright's strict-mode check.
+      await expect(page.getByText(expectedContent, { exact: true })).toBeVisible();
+    }
 
     expect(errors, `Angular errors on ${route}:\n${errors.join('\n')}`).toEqual([]);
   });

@@ -71,7 +71,7 @@ describe('DashboardPageComponent', () => {
     expect(calendarItem?.textContent).toContain('—');
   });
 
-  it('keeps the rooms count when the contacts read fails, and vice versa', async () => {
+  it('keeps the rooms count when the contacts read fails', async () => {
     configure(
       () => throwError(() => new Error('boom')),
       () => of([{ id: 'r1', name: 'Main Hall', category: 'dwelling' }]),
@@ -84,5 +84,20 @@ describe('DashboardPageComponent', () => {
     const items = Array.from(host.querySelectorAll('ion-list ion-item'));
     const roomsItem = items.find((el) => el.textContent?.includes('Rooms'));
     expect(roomsItem?.textContent).toContain('1');
+  });
+
+  it('keeps the contacts count when the rooms read fails', async () => {
+    configure(
+      () => of([{ id: 'c1', brief: { type: 'person', title: 'Jo' } }]),
+      () => throwError(() => new Error('boom')),
+    );
+    const fixture = TestBed.createComponent(DashboardPageComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const items = Array.from(host.querySelectorAll('ion-list ion-item'));
+    const contactsItem = items.find((el) => el.textContent?.includes('Contacts'));
+    expect(contactsItem?.textContent).toContain('1');
   });
 });
