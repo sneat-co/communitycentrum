@@ -76,9 +76,20 @@ problem it is:
 
 What stays NoticeBoard's: which eligibility constraint kinds a centre admin is
 offered; the wording of every refusal; the approval queue a volunteer trustee
-actually works; deposits and hall-hire invoicing; the public URL shape
-([0006](0006-public-url-shape.md)); and every read surface. NoticeBoard remains
-a thin composition product.
+actually works; the deposit and hall-hire **invoicing surface**; the public URL
+shape ([0006](0006-public-url-shape.md)); and every read surface. NoticeBoard
+remains a thin composition product.
+
+One boundary inside that line moved on 2026-09-02 and is worth stating exactly.
+Backstage **FD8** ("ledger later, designed for now") makes the *record* of a
+deposit platform-owned even though the invoicing surface is not: every money fact
+about a booking — deposit taken, refund issued, and **a trustee marking a cash
+deposit received** — is an append-only entry on the reservation itself, carrying
+`{amount, currency, kind, payrail reference, timestamp, actor}` and never a
+mutable balance. NoticeBoard therefore does not keep its own record of what has
+been paid; it renders the platform's. For a volunteer-run trust that is the
+useful direction: the cash-in-an-envelope case is auditable by construction
+rather than by whoever remembered to write it down.
 
 Three specific consequences for work already planned:
 
