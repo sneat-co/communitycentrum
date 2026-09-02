@@ -651,7 +651,7 @@ tasks below must be correct both before and after this lands.
 **Id:** task-7
 **Verifies:** communitycentrum/notices#ac:no-new-firestore-rule-is-needed
 **Depends-On:** —
-**Status:** complete
+**Status:** in_progress
 
 The gate Task 8 sits behind, and the direct answer to both silent-failure findings.
 Four checks at implementation time, no reading code written until they pass:
@@ -703,33 +703,70 @@ same checkpoint as Task 6 rather than run unilaterally.
    all on `title` (`happenings`, `teams`, `team_assets`, `team_contacts`,
    `team_members`, `users`) — none on `status`, none on any `notices`-shaped
    collection. Unchanged from the plan-time count.
-3. **Declared rules == live rules — STALE, re-dispatch owed at the checkpoint.** The
-   plan's recorded baseline (run `33643064238`, 2026-09-02T14:35:49Z) predates a rules
-   change that landed on `sneat-firebase` `main` the same day:
-   `cc00ddb` (2026-09-02T17:04:11+01:00, "fix(firestore-rules): deny existence
-   probing"), whose own commit message states **"NOT DEPLOYED... merging this makes
-   the file drift from live until a human dispatches it"** — i.e. `sneat-firebase`
-   `main` is, right now, in a disclosed declared-vs-live drift, independent of and
-   predating this PR. This is **not a notices-specific problem**: the change moves the
-   unauthenticated-read grant off `resource == null` and onto membership checks, but
-   the recursive `/spaces/{space}/**` grant `isSpaceMember()` (which is what the
-   notices read path actually relies on) still grants a member's read unconditionally
-   on membership, before and after — verified by reading both the pre- and post-commit
-   rule text directly (`sneat-firebase` `firebase/firestore.rules:95-97`,
-   `git show cc00ddb`). So Q1/Q2's coverage claim stands either way, but check #3
-   itself cannot be re-stamped clean from the stale baseline — `firestore-rules-drift.yml`
-   needs a fresh `workflow_dispatch` against the current commit before this check is
-   current, and per this task's own Checkpoint note that dispatch is founder-gated,
-   raised alongside Task 6's pin-bump rather than run unilaterally here.
+3. **Declared rules == live rules — STALE, re-dispatch owed at the checkpoint. This is
+   why this task reads `in_progress`, not `complete`.** The plan's recorded baseline
+   (run `33643064238`, 2026-09-02T14:35:49Z) predates a rules change that landed on
+   `sneat-firebase` `main` the same day: `cc00ddb` (2026-09-02T17:04:11+01:00,
+   "fix(firestore-rules): deny existence probing"), whose own commit message states
+   **"NOT DEPLOYED... merging this makes the file drift from live until a human
+   dispatches it"** — i.e. `sneat-firebase` `main` is, right now, in a disclosed
+   declared-vs-live drift, independent of and predating this PR. One of this task's
+   four defining checks therefore is not current, and a task with a defining check
+   admittedly not current is not complete — the same reason Task 6 (correctly) reads
+   `planning`. (Corrected in review round 1 on communitycentrum#44, SF-3: this evidence
+   note was accurate and this task's Status contradicted it.)
+
+   This is **not a notices-specific problem**, and the conclusion — safe to ship the
+   read path against the live rules — still holds; the earlier *reasoning* for it was
+   inaccurate and is corrected here (also SF-3, verified independently by the reviewer
+   against both rule versions):
+
+   - **Live** (`cc00ddb^`, deployed):
+     `match /spaces/{space}/{document=**} { allow list, read: if isSpaceItemGrantedToUser(database, space); }`
+   - **Declared** (`cc00ddb`, not deployed):
+     `match /spaces/{space}/{document=**} { allow list, read: if isUserListedOnDoc() || isSpaceMember(database, space); }`
+
+   So the live rules contain no `isSpaceMember()` at all (the earlier note claimed that
+   grant was "unchanged before and after" — it is not the same predicate), and they
+   additionally carry the `resource == null` existence-oracle clause `cc00ddb` removes.
+   What actually makes Q1/Q2 safe under BOTH versions is narrower and checkable: a space
+   member's `list` on `/spaces/{id}/ext/communitycentrum/notices` is granted either way,
+   a non-member's is denied either way, and the notices read path only ever issues a
+   `list` — it never `get`s a document by id, which is the only path the `resource ==
+   null` oracle affected. Check #3 still cannot be re-stamped clean from the stale
+   baseline: `firestore-rules-drift.yml` needs a fresh `workflow_dispatch` against the
+   current commit, and per this task's own Checkpoint note that dispatch is
+   founder-gated, raised alongside Task 6's pin-bump rather than run unilaterally here.
 4. **Wire-name diff.** Go side (`backend/models4communitycentrum/notice.go`'s
    `NoticeField*` constants, merged `b5772dc` / `backend/v0.4.0`): `title`, `body`,
    `authorID`, `createdAt`, `updatedAt`, `lastEditedBy`, `pinnedUntil`, `status`. TS
    side (`libs/extensions/communitycentrum/runtime/src/lib/services/notice.ts`'s
    `NOTICE_FIELD_*` constants): the identical eight values, character-for-character.
-   Diffed by hand at implementation time and pinned as an ongoing regression guard by
-   `notice.spec.ts` (`'matches backend/models4communitycentrum/notice.go NoticeField*
-   constants'`), mirroring `notice_test.go`'s reflection test on the Go side — the two
-   can no longer silently drift apart.
+   Diffed by hand at implementation time — and now pinned by a guard that actually
+   crosses the language boundary.
+
+   **Corrected in review round 1 on communitycentrum#44 (SF-1).** The first version of
+   this note claimed `notice.spec.ts` plus `notice_test.go` meant "the two can no
+   longer silently drift apart". They did not: `notice_test.go` compares Go struct tags
+   against **Go constants**, and `notice.spec.ts` compared TS constants against string
+   literals **hard-coded in that same TS file**. Neither read the other language's
+   source, so a coherent Go-side rename (constant, `firestore` tag and `json` tag moved
+   together — the ordinary way a rename happens) passed every test in both languages
+   while emptying the board in every member's browser, with no error anywhere. The
+   claim was false as written.
+
+   The guard that makes it true is a golden file:
+   `backend/models4communitycentrum/testdata/notice-wire-fields.json` is generated from
+   `NoticeDbo`'s **reflected** `firestore` tags and asserted on every backend test run
+   by `TestNoticeWireFieldsMatchGoldenFile`
+   (`notice_wire_fields_golden_test.go`; refresh with `UPDATE_GOLDEN=1 go test
+   ./models4communitycentrum/...`), while `notice.spec.ts` reads that SAME file and
+   asserts its `NOTICE_FIELD_*` constants equal it. Editing only the Go tag fails the
+   Go test; editing only the golden file also fails the Go test; refreshing the golden
+   file to match a Go rename fails the **TS** test until the TS constants move too — in
+   the same change, not silently in production. Demonstrated non-vacuously in that
+   review round by performing exactly such a rename and observing each of those three
+   failures in turn.
 
 ### Task 8: Client notices read — a single equality filter and an in-memory sort
 
@@ -803,7 +840,19 @@ DOM; a lint-level or unit assertion that the template contains no `innerHTML` bi
 
 **Shipped as:** `pages/activities/notices-board.component.ts`, composed into the
 existing `activities-page.component.ts` (now `extends SpaceBaseComponent` to supply
-`$spaceID()` to the board). `notices-board.component.ts`'s template binds title/body
+`$spaceID()` to the board) as its OWN `<ion-card>`, a sibling below the ToGethered
+placeholder card. (**Corrected in review round 1 on communitycentrum#44, SF-5:** the
+board was first rendered INSIDE the ToGethered card — the one carrying a "Coming soon"
+badge and a note calling the section "a roadmap placeholder" — so the one thing that
+actually works shipped under a label saying it does not exist yet. Same fix removes the
+Ionic oddity of an `<ion-list>` sitting directly inside `<ion-card>` rather than
+`<ion-card-content>`.) Also from that round, **SF-6**: the "Post a notice" entry point
+is hidden for a signed-out visitor — `/space/:spaceType/:spaceID` has no auth guard, so
+anyone can reach this page, and the server's `verify.AuthenticationRequired(true)` can
+only refuse their Save; and **SF-4**: the archived-notices watch (and the contact-briefs
+watch MB-1 adds) start only when actually needed, instead of doubling live Firestore
+listeners and permission-denied `logError` (Sentry feedback-dialog) calls on every
+visit, signed-out ones included. `notices-board.component.ts`'s template binds title/body
 through interpolation only — no `innerHTML`, no sanitizer bypass, no Markdown pipe —
 confirmed by `notices-board.component.spec.ts`'s XSS-payload case (a body containing
 `<script>alert(1)</script>` and `**bold**`), asserted on `textContent` **and** on
@@ -850,31 +899,80 @@ unavailable.
 (create/edit form, client-side caps, the honest-unavailable note) +
 `notices-board.component.ts` (post/edit/archive/restore wiring, the board list read
 independently of any write outcome). `NoticeWriteResult` is a plain discriminated
-union (`'ok' | 'unavailable' | 'forbidden' | 'error'`) — `isRouteUnavailable` matches
-BOTH the current opaque `status === 0` failure (`docs/defects/sneat-go-notfound-cors.md`)
-and the CORS-safe 404 sneat-go PR #1037 will produce once merged, so the honest-unavailable
-state survives that fix landing without a follow-up change here. Tests:
-`notice-write.service.spec.ts` (13 cases: ok/unavailable/forbidden/error × the three
-write calls, plus the nested `{error:{code,message}}` response-body parsing) and
-`notice-composer.component.spec.ts` (12 cases: create/edit, both caps, unavailable,
-forbidden, server error, and the no-optimistic-row / no-emit-on-failure assertions).
+union (`'ok' | 'unavailable' | 'not-found' | 'network-error' | 'forbidden' | 'error'`).
+
+**Corrected in review round 1 on communitycentrum#44 (MB-2).** The first version
+classified `status === 0 || status === 404` as `'unavailable'`, reasoned entirely from
+`docs/defects/sneat-go-notfound-cors.md`, and was never checked against a live server.
+sneat-go PR #1037 merged and deployed to production (`4c033d9d`, 2026-09-02T16:56:30Z)
+**before** that code shipped, which moved both premises it rested on, and the reviewer
+proved it by probing `api.sneat.cloud` read-only:
+
+- `status === 0` no longer means "route not mounted" (the preflight succeeds now and the
+  request returns a readable 404). It means the CALLER's connection failed — so telling
+  someone on a dropping mobile signal that "notices aren't available at this centre yet"
+  is a false statement about the centre, permanent-sounding, and would have them report
+  the feature as broken.
+- `404` is ALSO what the mounted route answers for a real missing notice
+  (`notice_routes.go`'s `writeRouteError(..., "not_found", "no such notice")`), e.g.
+  archiving a notice another staff member archived a second earlier.
+
+The two 404s are distinguished structurally, never by status alone: the router's
+unmounted-route handler (`pkg/sneatgaeapp/http_routing.go`'s `notFoundHandler`) returns
+`text/plain` `"404 page not found"`, so `HttpErrorResponse.error` is a raw string, while
+every `writeRouteError` body is JSON `{"error":{"code","message"}}`, so `.error` is an
+object. Hence: 404 + no structured body → `'unavailable'` (cause-free copy, unchanged);
+404 + structured body → `'not-found'` ("This notice no longer exists.", four locales);
+`status === 0` or 5xx → `'network-error'` ("Couldn't reach the server. Please try
+again.", four locales) — retryable, still naming no cause, and no longer blaming the
+centre for the visitor's own connection.
+
+Tests: `notice-write.service.spec.ts` (19 cases: ok/unavailable/not-found/network-error/
+forbidden/error across the three write calls, the three 404-vs-status-0 shapes built as
+REAL `HttpErrorResponse` objects matching the live probe, plus the nested
+`{error:{code,message}}` response-body parsing) and `notice-composer.component.spec.ts`
+(15 cases: create/edit, both caps, unavailable, not-found, network-error, forbidden,
+server error, the pin round-trip (SF-7), and the no-optimistic-row / no-emit-on-failure
+assertions).
 
 **Founder decision, mid-implementation (2026-09-02): author-or-staff gate on
 edit/pin/archive/restore.** After this task's write surface was built, the founder
 ruled that editing content/pin and changing status are restricted to a notice's AUTHOR
-or centre STAFF (owner/admin); ANY member may still create. A companion backend branch
-(`notices-author-staff`, not part of this PR) adds the server-side 403; this PR adds
-the two things that were this repo's to add:
+or centre STAFF; ANY member may still create. The companion backend branch
+(`notices-author-staff`, communitycentrum#45, merged `b24e3b3`, deployed as
+`backend/v0.5.0`) adds the server-side 403; this PR adds the two things that were this
+repo's to add:
 - **UI-level gate** (`pages/activities/notice-permissions.ts`, `canManageNotice`/
-  `isCentreStaff`): reuses the platform's OWN roles source rather than inventing a new
-  lookup — `SneatUserService.userState`'s `record.spaces[spaceID].roles`
-  (`@sneat/auth-models`'s `IUserSpaceBrief.roles`/`SpaceMemberTypeEnum`), the same field
-  the fleet's one existing UI role-gate precedent reads
-  (`sneat-apps/libs/space/pages/.../data-storage/ovdb-github.utils.ts`'s `isSpaceAdmin`).
+  `isCentreStaff`): mirrors the SERVER's own authority table and reads it from the SAME
+  record the server reads. The table is
+  `facade4invitus.AuthorityConferringSpaceMemberRoles`
+  (`sneat-core-modules/invitus/facade4invitus/grantable_member_role.go:52-57`):
+  `owner`, `admin`, `creator`, `contributor`, exported here as
+  `AUTHORITY_CONFERRING_ROLES` and pinned by a test naming that file. The source is the
+  caller's own **contact brief** — `CONTACTUS_SPACE_SERVICE.watchContactBriefs(spaceID)`
+  from `@sneat/extension-contactus-contract`, already used elsewhere in this library
+  (`pages/contacts/contacts-page.component.ts:121`), matched on `brief.userID === uid`.
   `notices-board.component.ts` shows Edit/Archive/Restore only when
-  `canManageNotice(notice.authorID, currentUserID, roles)` is true. Tests:
-  `notice-permissions.spec.ts` (12 cases, incl. the three required: author, staff,
-  ordinary-other-member) and three gating cases in `notices-board.component.spec.ts`.
+  `canManageNotice(notice.authorID, currentUserID, roles)` is true.
+
+  **Corrected in review round 1 on communitycentrum#44 (MB-1).** The first version
+  checked `roles.includes('staff') || roles.includes('creator')` against
+  `SneatUserService.userState`'s `record.spaces[spaceID].roles`. Both halves were wrong.
+  `staff` is not a contactus role at all — it belongs to `@sneat/auth-models`'
+  `SpaceMemberTypeEnum` (member TYPE: `creator | member | pet | pupil | staff`), a
+  different vocabulary — so the client and the server agreed on exactly ONE of five
+  values: an owner, an admin and a contributor each saw NO Edit button on someone
+  else's notice although the server would have allowed the write, while a `staff`-typed
+  member saw the button and was refused with a 403 whose message calls them "centre
+  staff". And `record.spaces[].roles` is a join-time, union-only mirror never corrected
+  on promotion or demotion, which cc#45's own `RequireCentreMember` doc comment names as
+  stale and deliberately avoids for the identical reason. Reading the live contact brief
+  fixes both, and reuses a reader that was already three files away in this same library.
+  Tests: `notice-permissions.spec.ts` (17 cases, incl. the four-role table pinned against
+  `grantable_member_role.go:52-57` and the old `staff` value now refused) and seven
+  gating cases in `notices-board.component.spec.ts` — author, each of the four authority
+  roles, a `staff`-typed member refused, and a DEMOTION arriving on the live briefs
+  stream removing the button with no reload.
 - **Honest 403 handling** (`notice-write.service.ts`'s `toResult`): a 403 from
   `updateNoticeContentAndPin`/`setNoticeStatus` is classified `'forbidden'`, distinct
   from a generic `'error'` — the composer/board show a fixed, client-owned message
@@ -883,16 +981,16 @@ the two things that were this repo's to add:
   loop anywhere. `createNotice`'s 403 stays a plain `'error'` with the server's real
   text, since create has no author/staff gate — a 403 there can only be the
   pre-existing not-a-member/module-disabled refusal.
-- This is a UI-level convenience only; the server (once the companion branch merges) is
-  the actual gate, and a stale/incorrect client-side role snapshot can only mis-render a
-  button, never let an unauthorized write through — the 403 handling above is what makes
-  that failure mode honest regardless.
+- This is a UI-level convenience only; the server (merged as cc#45, live from
+  `backend/v0.5.0`) is the actual gate, and an incorrect client-side role snapshot can
+  only mis-render a button, never let an unauthorized write through — the 403 handling
+  above is what makes that failure mode honest regardless.
 
 ### Task 11: Prod-smoke route walk, then frontend merge → auto-deploy
 
 **Id:** task-11
 **Depends-On:** 10
-**Status:** complete
+**Status:** in_progress
 
 No AC: this is the release gate for the frontend half.
 
@@ -924,18 +1022,28 @@ serves the board, with posting honestly unavailable until Task 6's checkpoint.
 
 **Evidence.** `apps/communitycentrum-app-e2e/src/prod-smoke.spec.ts`'s `ROUTES` now
 carries `/space/company/probe-centre-id/activities`, and `CONTENT_ASSERTIONS` maps it to
-`'Planned: ToGethered'` — the Activities card's SUBTITLE, not its title (the title
-renders inline with a `comingSoon` `ion-badge` in the SAME element, so its own combined
-text is never exactly `'Community activities'`; an `exact: true` Playwright match on it
-would never resolve — the subtitle has no such nested element and is the safer static
-label, still rendered unconditionally before the board's Firestore read settles either
-way). Both `lint · test · build` and `build prod · walk routes` are confirmed GREEN on
-communitycentrum#44 (checked via `gh pr checks`, not merely inferred from a local run):
-`build prod · walk routes` passed in 2m12s, `lint · test · build` in 3m18s. The
-remaining half of this task's AC — merging triggers `deploy-landings.yml` and
-noticeboard.cc actually serves the board — is a fact about the MERGE, which this PR
-deliberately does not perform (held for adversarial code review); it is not re-asserted
-here as already true, only that the two CI gates this task exists to add are green.
+`'Notice board'` — the notice board's OWN static heading
+(`i18n/copy/en.ts`'s `pages.activities.notices.heading`).
+
+**Corrected in review round 1 on communitycentrum#44 (SF-2).** The first version
+asserted `'Planned: ToGethered'`, the pre-existing ToGethered placeholder card's
+subtitle — a label that rendered fine before this plan's frontend existed and would
+still render if `NoticesBoardComponent` were deleted outright, so the assertion was
+vacuous with respect to the thing Task 11 exists to smoke. `notices.heading` is the very
+first line of `notices-board.component.ts`'s template, outside every `@if`, so it is
+just as static and just as independent of the probe centre's (404/403) Firestore read —
+it simply covers the new component instead of the old card. (The ToGethered card's own
+TITLE remains unusable for this: it renders inline with a `comingSoon` `ion-badge` in
+the SAME element, so an `exact: true` Playwright match on `'Community activities'` would
+never resolve.)
+
+**Status is `in_progress`, not `complete`:** the CI half of the AC was green on the
+round-1 head (`build prod · walk routes` 2m12s, `lint · test · build` 3m18s, checked via
+`gh pr checks` rather than inferred from a local run) and is re-run on this fix round's
+head; the other half — merging triggers `deploy-landings.yml` and noticeboard.cc
+actually serves the board — is a fact about a MERGE this PR deliberately has not
+performed (held for adversarial review, then for this fix round's re-check). Neither
+half is asserted here as more than it is.
 
 ### Task 12: Keep this board true as tasks ship
 
