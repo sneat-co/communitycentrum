@@ -216,6 +216,37 @@ of them do anything.
   [`RESERVATION-MODEL.md`](https://github.com/sneat-co/backstage/blob/main/RESERVATION-MODEL.md)
   §12.
 
+## A consequence NoticeBoard did not ask for: hosting other spaces' assets
+
+Founder ratification FD6 (2026-09-02) settles how a *school* lets its rooms: on
+the school's own branded "rooms for hire" page first, with an **optional
+per-school cross-listing to NoticeBoard.cc for local discovery**, over one shared
+booking engine. Portal-only was rejected (discovery limited to people who already
+know the school) and NoticeBoard-only was rejected (a school's rental traffic
+feeding another brand's surface).
+
+That gives NoticeBoard.cc a role this repo has not specified: **an optional local
+discovery surface for bookable assets belonging to other spaces.** It is the
+first case where a NoticeBoard surface would show an asset it does not own, and
+the platform rule that governs it is short — *a reservation belongs to the Space
+that owns the asset and is governed by that Space's policy, whatever surface it
+was initiated from*. So:
+
+- a cross-listed school hall resolves **the school's** confirmation, payment,
+  ordering, hold and eligibility — never a centre's defaults;
+- NoticeBoard must disclose the owner's resolved policy honestly, not its own
+  conventions, or a visitor reads "confirmed straight away" and meets a school's
+  approval requirement;
+- and NoticeBoard should decline to list what nobody in its audience could book —
+  a room restricted to `contact-group: [school-parents]` produces only refusals,
+  or under FD1 an escalation the school then has to decline.
+
+None of this is in scope for the venue-booking journey and none of it changes
+decisions 0001-0006. It is recorded here because it is a **new consumer of this
+repo's surfaces** arriving from a platform ratification, and because the
+cross-listing is a genuine cross-product funnel channel that will need a
+funnel-map row when it is built.
+
 ## Observed Consequences
 
 None observed yet. The model is design-only in every consumer, and none of
