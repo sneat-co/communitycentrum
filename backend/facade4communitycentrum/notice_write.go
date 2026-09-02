@@ -7,6 +7,7 @@ import (
 	dalrecord "github.com/dal-go/record"
 	"github.com/sneat-co/communitycentrum/backend/dal4communitycentrum"
 	"github.com/sneat-co/communitycentrum/backend/models4communitycentrum"
+	"github.com/sneat-co/sneat-core-modules/invitus/facade4invitus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/strongo/random"
@@ -50,6 +51,35 @@ type noticeMutation struct {
 	status    models4communitycentrum.NoticeStatus
 }
 
+// requireAuthorOrStaff enforces the founder's 2026-09-02 policy: an EXISTING
+// notice may be mutated -- edited, pinned, or archived -- only by its own
+// author or by a caller who holds one of the centre Space's staff roles.
+// "Staff" is not a cc-local concept: it is
+// facade4invitus.AuthorityConferringSpaceMemberRoles
+// (sneat-core-modules/invitus/facade4invitus/grantable_member_role.go:52 --
+// owner/admin/creator/contributor), the same table the fleet already uses
+// wherever a caller must hold authority over a Space (e.g.
+// contactus/backend's canManageMembership), reused here via its own
+// HasSpaceManagementAuthority predicate rather than a second, competing list.
+//
+// Creating a notice stays member-only -- RequireCentreMember (Task 3) alone
+// already enforces that, and updateNotice below never calls this function for
+// mutation.isCreate. This check runs only for a mutation on an ALREADY
+// EXISTING notice, and only after that notice has been read inside the same
+// transaction store.UpdateNotice opens -- so a caller who fails it learns
+// nothing about whether a DIFFERENT notice id exists: the membership guard
+// (RequireCentreMember) still runs, and still refuses a non-member, strictly
+// before any notice is ever read.
+func requireAuthorOrStaff(actorID, authorID string, callerRoles []string) error {
+	if actorID == authorID {
+		return nil
+	}
+	if facade4invitus.HasSpaceManagementAuthority(callerRoles) {
+		return nil
+	}
+	return fmt.Errorf("%w: only the notice's author or centre staff may edit, pin, or archive it", facade.ErrForbidden)
+}
+
 // updateNotice is the ONE unexported single-transaction core every public
 // write method below is a thin wrapper over (spec/plans/notices-v1.md Task
 // 4). It authorizes once (RequireCentreMember -- its own separate,
@@ -68,7 +98,8 @@ type noticeMutation struct {
 // creation included, so an edit or an archive is always attributable to
 // whoever actually made it.
 func (f Facade) updateNotice(ctx facade.ContextWithUser, spaceID coretypes.SpaceID, noticeID string, mutation noticeMutation) (*models4communitycentrum.NoticeDbo, error) {
-	if err := RequireCentreMember(ctx, spaceID); err != nil {
+	callerRoles, err := RequireCentreMember(ctx, spaceID)
+	if err != nil {
 		return nil, err
 	}
 	db, err := facade.GetSneatDB(ctx)
@@ -80,15 +111,19 @@ func (f Facade) updateNotice(ctx facade.ContextWithUser, spaceID coretypes.Space
 	now := timeNow()
 
 	// A mutation that sets no field is a legal no-op -- PUT{}, or an
-	// "unchanged" save from a client -- but it is not a write. Fixed in the
-	// re-review round (R-1): the earlier version always opened a transaction
-	// here and unconditionally re-stamped UpdatedAt/LastEditedBy even for
-	// this case, so an empty PUT cost a Firestore write for nothing and let
-	// any member (v1's any-member-edits policy) silently take the
-	// last-editor slot on someone else's notice with an empty body. A no-op
-	// update is now answered with a plain read: no transaction, no write,
-	// UpdatedAt/LastEditedBy untouched. isCreate is excluded from this
-	// short-circuit defensively -- every current call site that sets
+	// "unchanged" save from a client -- but it is not a write, and it EDITS
+	// nothing, so the founder's 2026-09-02 author-or-staff policy (which
+	// gates EDITING/PINNING/ARCHIVING) does not apply to it either: any
+	// member may still harmlessly no-op this endpoint, exactly as any member
+	// may already read the same notice straight from Firestore
+	// (REQ:client-read-no-endpoint). Fixed in the re-review round (R-1): the
+	// earlier version always opened a transaction here and unconditionally
+	// re-stamped UpdatedAt/LastEditedBy even for this case, so an empty PUT
+	// cost a Firestore write for nothing and let any member silently take
+	// the last-editor slot on someone else's notice with an empty body. A
+	// no-op update is now answered with a plain read: no transaction, no
+	// write, UpdatedAt/LastEditedBy untouched. isCreate is excluded from
+	// this short-circuit defensively -- every current call site that sets
 	// isCreate also sets setTitle/setBody, so this never actually fires for
 	// a create, but a future caller must not have its create silently turn
 	// into a read.
@@ -103,6 +138,15 @@ func (f Facade) updateNotice(ctx facade.ContextWithUser, spaceID coretypes.Space
 			}
 		} else if !exists {
 			return nil, fmt.Errorf("%w: no notice %s in space %s", dalrecord.ErrRecordNotFound, noticeID, spaceID)
+		} else if err := requireAuthorOrStaff(actorID, current.AuthorID, callerRoles); err != nil {
+			// Founder decision 2026-09-02: editing, pinning, and archiving an
+			// EXISTING notice is narrowed to its author or centre staff.
+			// Checked here, inside the transaction, only once existence is
+			// confirmed -- current.AuthorID is unavailable before this point,
+			// and RequireCentreMember above has already refused a non-member
+			// before any notice was ever read, so this branch never leaks
+			// whether noticeID exists to a caller who was never a member.
+			return nil, err
 		}
 
 		updated := *current
@@ -155,8 +199,11 @@ func (f Facade) CreateNotice(ctx facade.ContextWithUser, spaceID coretypes.Space
 // own; that is UpdateNoticeContentAndPin's job, see its own doc comment for
 // why the two are not the same method). AuthorID/CreatedAt are left
 // untouched; UpdatedAt/LastEditedBy are stamped with the editor and the
-// server clock. v1 policy: any member may edit any notice, not only its
-// author (REQ:edit-and-pin-existing-notice).
+// server clock. Policy (founder decision 2026-09-02, narrowing v1's original
+// any-member-edits rule): only the notice's own author or a caller holding
+// centre-staff authority may edit it -- see requireAuthorOrStaff, enforced
+// inside updateNotice (REQ:edit-and-pin-existing-notice,
+// ac:only-author-or-staff-can-edit).
 func (f Facade) UpdateNoticeContent(ctx facade.ContextWithUser, spaceID coretypes.SpaceID, noticeID, title, body string) (*models4communitycentrum.NoticeDbo, error) {
 	return f.updateNotice(ctx, spaceID, noticeID, noticeMutation{
 		setTitle: true,

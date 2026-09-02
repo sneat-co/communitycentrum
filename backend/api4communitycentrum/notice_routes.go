@@ -200,11 +200,14 @@ func handleSetNoticeStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 // returnNoticeError maps a facade error onto the status a caller can act on:
-// 403 means "you are not a member of this centre (or its Modules do not
-// include communitycentrum)", 404 means "no such notice", 400 means "this
-// notice is not storable" (an over-cap Title/Body, an unknown Status, a
-// blank Title). A 500 is everything else, including a bad-RECORD failure
-// (below).
+// 403 means either "you are not a member of this centre (or its Modules do
+// not include communitycentrum)" (facade.ErrUnauthorized) or "you are a
+// member, but not this notice's author or centre staff"
+// (facade.ErrForbidden, founder decision 2026-09-02) -- the two are
+// distinguished by message, not status. 404 means "no such notice", 400
+// means "this notice is not storable" (an over-cap Title/Body, an unknown
+// Status, a blank Title). A 500 is everything else, including a bad-RECORD
+// failure (below).
 //
 // validation.IsBadRequestError, NOT IsValidationError, is the right
 // predicate here -- fixed in the review round (MB-1/SF-4) after both were
@@ -237,6 +240,15 @@ func returnNoticeError(w http.ResponseWriter, r *http.Request, err error) {
 		// (review round, N-2).
 		logus.Infof(r.Context(), "notice request refused: %v", err)
 		writeRouteError(w, r, http.StatusForbidden, "forbidden", "you are not a member of this centre, or notices are not enabled for it")
+	case errors.Is(err, facade.ErrForbidden):
+		// Distinct from facade.ErrUnauthorized above: the caller IS a member
+		// of the centre (RequireCentreMember already passed) but is neither
+		// this notice's author nor centre staff -- founder decision
+		// 2026-09-02, facade4communitycentrum.requireAuthorOrStaff. Same 403
+		// status, a message naming the actual reason instead of the
+		// membership one.
+		logus.Infof(r.Context(), "notice request refused: %v", err)
+		writeRouteError(w, r, http.StatusForbidden, "forbidden", "only the notice's author or centre staff may make this change")
 	case dalrecord.IsNotFound(err):
 		writeRouteError(w, r, http.StatusNotFound, "not_found", "no such notice")
 	case validation.IsBadRequestError(err):
