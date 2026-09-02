@@ -82,9 +82,11 @@ func (s *Store) GetNotice(ctx context.Context, spaceID, noticeID string) (*model
 }
 
 // PutNotice creates or fully overwrites a notice at (spaceID, noticeID) in
-// one transaction. Used only for a brand-new notice (CreateNotice never has
-// an existing document to read first, so it never needs UpdateNotice's
-// hoisted-read shape below).
+// one transaction, with no read first. facade4communitycentrum.CreateNotice
+// goes through UpdateNotice instead (its mutate callback can tell create from
+// edit via the exists flag), so every facade write shares the same single
+// transactional core; PutNotice remains as this store's direct create/replace
+// primitive for any future caller that has no need for that distinction.
 func (s *Store) PutNotice(ctx context.Context, spaceID, noticeID string, dbo *models4communitycentrum.NoticeDbo) error {
 	return s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		rec := record.NewRecordWithData(noticeKey(spaceID, noticeID), dbo)

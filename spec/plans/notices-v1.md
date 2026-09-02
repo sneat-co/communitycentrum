@@ -516,7 +516,7 @@ asserting the space-module document is unchanged after a successful authorizatio
 **Id:** task-4
 **Verifies:** communitycentrum/notices#ac:author-and-created-at-are-server-set, communitycentrum/notices#ac:existing-notice-title-and-body-can-be-corrected, communitycentrum/notices#ac:pin-can-be-set-extended-or-cancelled-after-creation, communitycentrum/notices#ac:archiving-hides-but-does-not-delete
 **Depends-On:** 2, 3
-**Status:** planning
+**Status:** complete
 
 Add `CreateNotice`, `UpdateNoticeContent` (Title/Body), `SetNoticePinnedUntil`
 (set / extend / clear) and `SetNoticeStatus` (publish ↔ archive) to
