@@ -12,11 +12,12 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
+	dalrecord "github.com/dal-go/record"
 	"github.com/sneat-co/communitycentrum/backend/facade4communitycentrum"
 	"github.com/sneat-co/communitycentrum/backend/models4communitycentrum"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
-	"github.com/sneat-co/sneat-core-modules/userus/dbo4userus"
 	"github.com/sneat-co/sneat-ext-contracts/contactus/contactusmodels/briefs4contactus"
+	"github.com/sneat-co/sneat-ext-contracts/contactus/contactusmodels/const4contactus"
 	"github.com/sneat-co/sneat-go-core/apicore"
 	"github.com/sneat-co/sneat-go-core/apicore/verify"
 	"github.com/sneat-co/sneat-go-core/coretypes"
@@ -24,7 +25,6 @@ import (
 	"github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/sneat-co/sneat-go-core/sneatauth"
 	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
-	"github.com/strongo/strongoapp/person"
 )
 
 // These tests exercise the REAL facade4communitycentrum/dal4communitycentrum
@@ -39,6 +39,13 @@ const (
 	memberRouteSpaceID = coretypes.SpaceID("centre_limerick")
 	memberRouteMember  = "user-staff-1"
 	memberRouteOutside = "user-not-a-member"
+
+	// memberRouteStaffCandidate is the id used wherever a test needs to
+	// grant a caller a role via a contactus ContactBrief
+	// (grantMemberRouteStaffRole below). It MUST be alphanumeric/underscore
+	// only: briefs4contactus.ContactBrief.Validate() rejects a hyphenated
+	// UserID, unlike the plain space-membership ids above.
+	memberRouteStaffCandidate = "userStaffCandidate"
 )
 
 // stubVerification replaces apicore's verifiers for the duration of one test
@@ -123,41 +130,49 @@ func memberCtx(ctx context.Context, userID string) facade.ContextWithUser {
 	return facade.NewContextWithUserID(ctx, userID)
 }
 
-// grantMemberRouteStaffRole seeds userID's own UserDbo -- a minimal but
-// VALID one, mirroring facade4communitycentrum's own centre_access_test.go
-// grantSpaceRoles() -- with a recorded space brief carrying roles for
-// memberRouteSpaceID, so a route-level test can drive the founder's
-// 2026-09-02 author-or-staff policy end to end through the real HTTP
-// handlers, not only at the facade layer.
+// contactusSpaceBriefFixture is a route-test-local duplicate of
+// facade4communitycentrum's unexported contactusSpaceBrief (centre_access.go)
+// -- necessarily local, since that type is unexported and this test lives in
+// a different package. Composed ONLY from sneat-ext-contracts' shared
+// contactus contract types (briefs4contactus), never from contactus's own
+// backend packages, exactly like the production type it mirrors. See that
+// type's doc comment for why this is the LIVE record RequireCentreMember
+// reads (MBB-1 fix, re-check round 2026-09-02), not a dbo4userus mirror.
+type contactusSpaceBriefFixture struct {
+	briefs4contactus.WithSingleSpaceContactsWithoutContactIDs[*briefs4contactus.ContactBrief]
+}
+
+// grantMemberRouteStaffRole seeds the centre Space's own contactus module
+// document (spaces/{memberRouteSpaceID}/ext/contactus) with a contact brief
+// for userID carrying roles -- mirroring facade4communitycentrum's own
+// centre_access_test.go grantSpaceRoles() -- so a route-level test can drive
+// the founder's 2026-09-02 author-or-staff policy end to end through the
+// real HTTP handlers, not only at the facade layer.
 func grantMemberRouteStaffRole(t *testing.T, ctx context.Context, userID string, roles ...string) {
 	t.Helper()
 	db, err := facade.GetSneatDB(ctx)
 	if err != nil {
 		t.Fatalf("failed to resolve the test DB from ctx: %v", err)
 	}
-	user := dbo4userus.NewUserEntry(userID)
-	user.Data.CountryID = "--"
-	user.Data.Status = dbmodels.StatusActive
-	user.Data.Gender = dbmodels.GenderMale
-	user.Data.AgeGroup = dbmodels.AgeGroupAdult
-	user.Data.Type = briefs4contactus.ContactTypePerson
-	user.Data.Names = &person.NameFields{FirstName: "Test", LastName: userID}
-	user.Data.Created = dbmodels.CreatedInfo{
-		Client: dbmodels.RemoteClientInfo{HostOrApp: "communitycentrum-test", RemoteAddr: "127.0.0.1"},
+	brief := &briefs4contactus.ContactBrief{
+		Type:  briefs4contactus.ContactTypePerson,
+		Title: "Test " + userID,
 	}
-	user.Data.SetSpaceBrief(memberRouteSpaceID, &dbo4userus.UserSpaceBrief{
-		SpaceBrief: dbo4spaceus.SpaceBrief{
-			Type:   coretypes.SpaceTypeCompany,
-			Title:  "The Village Hall",
-			Status: dbmodels.StatusActive,
-		},
-		UserContactID: "contact-" + userID,
-		Roles:         roles,
-	})
+	brief.UserID = userID
+	brief.Roles = roles
+
+	module := new(contactusSpaceBriefFixture)
+	module.Contacts = map[string]*briefs4contactus.ContactBrief{
+		"contact-" + userID: brief,
+	}
+	rec := dalrecord.NewRecordWithData(
+		coretypes.NewSpaceModuleKey(memberRouteSpaceID, const4contactus.ExtensionID),
+		module,
+	)
 	if err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
-		return tx.Insert(ctx, user.Record)
+		return tx.Insert(ctx, rec)
 	}); err != nil {
-		t.Fatalf("failed to seed space roles for %s: %v", userID, err)
+		t.Fatalf("failed to seed contactus contact brief roles for %s: %v", userID, err)
 	}
 }
 
@@ -286,8 +301,8 @@ func TestHandleUpdateNoticeContentAndPin_NonAuthorPlainMemberIsForbidden(t *test
 // AuthorityConferringSpaceMemberRoles) may edit a notice authored by someone
 // else, through the same real route.
 func TestHandleUpdateNoticeContentAndPin_StaffMayEditAnothersNotice(t *testing.T) {
-	ctx := newMemberRouteSpace(t, memberRouteMember, memberRouteOutside)
-	grantMemberRouteStaffRole(t, ctx, memberRouteOutside, "admin")
+	ctx := newMemberRouteSpace(t, memberRouteMember, memberRouteStaffCandidate)
+	grantMemberRouteStaffRole(t, ctx, memberRouteStaffCandidate, "admin")
 	stubVerification(t, memberCtx(ctx, memberRouteMember))
 
 	createReq := postJSON(t, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: "Original", Body: "Original body."})
@@ -298,7 +313,7 @@ func TestHandleUpdateNoticeContentAndPin_StaffMayEditAnothersNotice(t *testing.T
 		t.Fatalf("failed to decode create response: %v", err)
 	}
 
-	stubVerification(t, memberCtx(ctx, memberRouteOutside))
+	stubVerification(t, memberCtx(ctx, memberRouteStaffCandidate))
 	updateURL := "/v0/communitycentrum/spaces/centre_limerick/notices/" + created.ID
 	updateReq := putJSON(t, updateURL, map[string]any{"title": "Staff edit", "body": "Staff edit body."})
 	updateW := httptest.NewRecorder()

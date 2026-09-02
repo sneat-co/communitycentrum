@@ -113,11 +113,12 @@ func TestCreateNotice_RejectsBlankTitle(t *testing.T) {
 }
 
 func TestUpdateNoticeContent_KeepsAuthorAndCreatedAtButRecordsTheEditor(t *testing.T) {
-	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestOutside)
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
 	// The editor is not the author, so under the founder's 2026-09-02
 	// author-or-staff policy it must hold a staff role to be allowed to edit
-	// at all -- see requireAuthorOrStaff.
-	grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestOutside, "admin")
+	// at all -- see requireAuthorOrStaff. The role comes from the editor's
+	// LIVE contactus contact brief (MBB-1 fix), not a UserDbo mirror.
+	grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "admin")
 	createdAt := time.Date(2026, 9, 2, 9, 0, 0, 0, time.UTC)
 	fixedClock(t, createdAt)
 	f := NewFacade(nil, nil, nil)
@@ -129,7 +130,7 @@ func TestUpdateNoticeContent_KeepsAuthorAndCreatedAtButRecordsTheEditor(t *testi
 
 	editedAt := createdAt.Add(time.Hour)
 	fixedClock(t, editedAt)
-	editor := centreTestOutside // staff may edit any notice, not only its author
+	editor := centreTestStaffCandidate // staff may edit any notice, not only its author
 	updated, err := f.UpdateNoticeContent(centreUserCtx(ctx, editor), centreTestSpaceID, noticeID, "Corrected title", "Corrected body.")
 	if err != nil {
 		t.Fatalf("UpdateNoticeContent() = %v, want nil", err)
@@ -590,8 +591,8 @@ func TestUpdateNoticeContent_NonAuthorPlainMemberIsForbidden(t *testing.T) {
 func TestUpdateNoticeContent_StaffMayEditAnothersNotice(t *testing.T) {
 	for _, role := range facade4invitus.AuthorityConferringSpaceMemberRoles {
 		t.Run(role, func(t *testing.T) {
-			ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestOutside)
-			grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestOutside, role)
+			ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
+			grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, role)
 			f := NewFacade(nil, nil, nil)
 
 			noticeID, _, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Original title", "Original body.")
@@ -599,22 +600,22 @@ func TestUpdateNoticeContent_StaffMayEditAnothersNotice(t *testing.T) {
 				t.Fatalf("CreateNotice() = %v, want nil", err)
 			}
 
-			updated, err := f.UpdateNoticeContent(centreUserCtx(ctx, centreTestOutside), centreTestSpaceID, noticeID, "Staff edit", "Staff edit body.")
+			updated, err := f.UpdateNoticeContent(centreUserCtx(ctx, centreTestStaffCandidate), centreTestSpaceID, noticeID, "Staff edit", "Staff edit body.")
 			if err != nil {
 				t.Fatalf("UpdateNoticeContent() by a %q holder = %v, want nil", role, err)
 			}
 			if updated.Title != "Staff edit" {
 				t.Errorf("Title = %q, want the staff edit to apply", updated.Title)
 			}
-			if updated.LastEditedBy != centreTestOutside {
-				t.Errorf("LastEditedBy = %q, want the staff editor %q recorded", updated.LastEditedBy, centreTestOutside)
+			if updated.LastEditedBy != centreTestStaffCandidate {
+				t.Errorf("LastEditedBy = %q, want the staff editor %q recorded", updated.LastEditedBy, centreTestStaffCandidate)
 			}
 		})
 	}
 
 	t.Run("plain member role is not staff", func(t *testing.T) {
-		ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestOutside)
-		grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestOutside, "member")
+		ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
+		grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "member")
 		f := NewFacade(nil, nil, nil)
 
 		noticeID, _, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Original title", "Original body.")
@@ -622,11 +623,76 @@ func TestUpdateNoticeContent_StaffMayEditAnothersNotice(t *testing.T) {
 			t.Fatalf("CreateNotice() = %v, want nil", err)
 		}
 
-		_, err = f.UpdateNoticeContent(centreUserCtx(ctx, centreTestOutside), centreTestSpaceID, noticeID, "Hijacked", "Hijacked")
+		_, err = f.UpdateNoticeContent(centreUserCtx(ctx, centreTestStaffCandidate), centreTestSpaceID, noticeID, "Hijacked", "Hijacked")
 		if !errors.Is(err, facade.ErrForbidden) {
 			t.Errorf("UpdateNoticeContent() error = %v, want facade.ErrForbidden -- a plain \"member\" role does not confer staff authority", err)
 		}
 	})
+}
+
+// TestUpdateNoticeContent_DemotedContactBriefRoleIsRefused and
+// TestUpdateNoticeContent_PromotedContactBriefRoleIsAccepted are the direct
+// regression proof for the re-check round's MBB-1 (2026-09-02): a caller's
+// LIVE contactus contact brief is the source of truth, and a stale
+// dbo4userus.UserDbo space-brief mirror -- which contactus writes once, on
+// join, and never corrects on promotion or demotion -- is never consulted.
+// Both scenarios were executed against the PRE-fix code by the re-check
+// reviewer and found to behave backwards; these tests pin the corrected
+// behaviour so it cannot regress.
+func TestUpdateNoticeContent_DemotedContactBriefRoleIsRefused(t *testing.T) {
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
+	// Live: the contact brief shows the demotion -- back to plain "member".
+	grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "member")
+	// Stale: the UserDbo mirror was never corrected and still says "admin".
+	// If this were still consulted (the pre-fix bug), the edit below would
+	// wrongly succeed.
+	seedStaleUserSpaceMirror(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "admin")
+	f := NewFacade(nil, nil, nil)
+
+	noticeID, original, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Original title", "Original body.")
+	if err != nil {
+		t.Fatalf("CreateNotice() = %v, want nil", err)
+	}
+
+	_, err = f.UpdateNoticeContent(centreUserCtx(ctx, centreTestStaffCandidate), centreTestSpaceID, noticeID, "Rewritten by a demoted ex-admin", "Rewritten body.")
+	if !errors.Is(err, facade.ErrForbidden) {
+		t.Errorf("UpdateNoticeContent() error = %v, want facade.ErrForbidden -- a demoted caller's stale \"admin\" mirror must not grant staff authority", err)
+	}
+
+	stored, err := dal4communitycentrum.NewStore(db).GetNotice(ctx, string(centreTestSpaceID), noticeID)
+	if err != nil {
+		t.Fatalf("GetNotice() = %v, want nil", err)
+	}
+	if stored.Title != original.Title || stored.Body != original.Body {
+		t.Errorf("stored notice = %+v, want it byte-identical to the original after a refused edit", stored)
+	}
+}
+
+func TestUpdateNoticeContent_PromotedContactBriefRoleIsAccepted(t *testing.T) {
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
+	// Live: the contact brief shows the promotion -- "admin".
+	grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "admin")
+	// Stale: the UserDbo mirror predates the promotion and still says
+	// "member". If this were still consulted (the pre-fix bug), the edit
+	// below would wrongly be refused.
+	seedStaleUserSpaceMirror(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "member")
+	f := NewFacade(nil, nil, nil)
+
+	noticeID, _, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Original title", "Original body.")
+	if err != nil {
+		t.Fatalf("CreateNotice() = %v, want nil", err)
+	}
+
+	updated, err := f.UpdateNoticeContent(centreUserCtx(ctx, centreTestStaffCandidate), centreTestSpaceID, noticeID, "Edited by a freshly promoted admin", "Edited body.")
+	if err != nil {
+		t.Fatalf("UpdateNoticeContent() = %v, want nil -- a promoted caller's live \"admin\" contact brief must grant staff authority even though their UserDbo mirror is stale", err)
+	}
+	if updated.Title != "Edited by a freshly promoted admin" {
+		t.Errorf("Title = %q, want the promoted admin's edit to apply", updated.Title)
+	}
+	if updated.LastEditedBy != centreTestStaffCandidate {
+		t.Errorf("LastEditedBy = %q, want the promoted admin %q recorded", updated.LastEditedBy, centreTestStaffCandidate)
+	}
 }
 
 // TestSetNoticePinnedUntil_NonAuthorPlainMemberIsForbidden and
@@ -661,8 +727,8 @@ func TestSetNoticePinnedUntil_NonAuthorPlainMemberIsForbidden(t *testing.T) {
 }
 
 func TestSetNoticePinnedUntil_StaffMayPinAnothersNotice(t *testing.T) {
-	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestOutside)
-	grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestOutside, "owner")
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
+	grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "owner")
 	f := NewFacade(nil, nil, nil)
 
 	noticeID, _, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Title", "Body")
@@ -671,7 +737,7 @@ func TestSetNoticePinnedUntil_StaffMayPinAnothersNotice(t *testing.T) {
 	}
 
 	pin := time.Date(2026, 9, 3, 12, 0, 0, 0, time.UTC)
-	pinned, err := f.SetNoticePinnedUntil(centreUserCtx(ctx, centreTestOutside), centreTestSpaceID, noticeID, &pin)
+	pinned, err := f.SetNoticePinnedUntil(centreUserCtx(ctx, centreTestStaffCandidate), centreTestSpaceID, noticeID, &pin)
 	if err != nil {
 		t.Fatalf("SetNoticePinnedUntil() by an owner = %v, want nil", err)
 	}
@@ -708,8 +774,8 @@ func TestSetNoticeStatus_NonAuthorPlainMemberIsForbiddenToArchive(t *testing.T) 
 }
 
 func TestSetNoticeStatus_StaffMayArchiveAnothersNotice(t *testing.T) {
-	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestOutside)
-	grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestOutside, "contributor")
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
+	grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "contributor")
 	f := NewFacade(nil, nil, nil)
 
 	noticeID, _, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Title", "Body")
@@ -717,15 +783,15 @@ func TestSetNoticeStatus_StaffMayArchiveAnothersNotice(t *testing.T) {
 		t.Fatalf("CreateNotice() = %v, want nil", err)
 	}
 
-	archived, err := f.SetNoticeStatus(centreUserCtx(ctx, centreTestOutside), centreTestSpaceID, noticeID, models4communitycentrum.NoticeStatusArchived)
+	archived, err := f.SetNoticeStatus(centreUserCtx(ctx, centreTestStaffCandidate), centreTestSpaceID, noticeID, models4communitycentrum.NoticeStatusArchived)
 	if err != nil {
 		t.Fatalf("SetNoticeStatus() by a contributor = %v, want nil", err)
 	}
 	if archived.Status != models4communitycentrum.NoticeStatusArchived {
 		t.Errorf("Status = %q, want archived", archived.Status)
 	}
-	if archived.LastEditedBy != centreTestOutside {
-		t.Errorf("LastEditedBy = %q, want the archiving staff member %q recorded", archived.LastEditedBy, centreTestOutside)
+	if archived.LastEditedBy != centreTestStaffCandidate {
+		t.Errorf("LastEditedBy = %q, want the archiving staff member %q recorded", archived.LastEditedBy, centreTestStaffCandidate)
 	}
 }
 

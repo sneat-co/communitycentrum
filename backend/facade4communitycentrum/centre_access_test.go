@@ -12,6 +12,7 @@ import (
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
 	"github.com/sneat-co/sneat-core-modules/userus/dbo4userus"
 	"github.com/sneat-co/sneat-ext-contracts/contactus/contactusmodels/briefs4contactus"
+	"github.com/sneat-co/sneat-ext-contracts/contactus/contactusmodels/const4contactus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/sneat-co/sneat-go-core/models/dbmodels"
@@ -24,6 +25,15 @@ const (
 	centreTestSpaceID = coretypes.SpaceID("centre_limerick")
 	centreTestMember  = "user-staff-1"
 	centreTestOutside = "user-not-a-member"
+
+	// centreTestStaffCandidate is the id used wherever a test needs to grant
+	// a caller a role via a contactus ContactBrief (grantSpaceRoles below).
+	// It MUST be alphanumeric/underscore only:
+	// briefs4contactus.ContactBrief.Validate() rejects a hyphenated UserID
+	// (core.IsAlphanumericOrUnderscore), unlike the plain space-membership
+	// ids above, which only ever appear in Space.Data.UserIDs and are never
+	// validated against that rule.
+	centreTestStaffCandidate = "userStaffCandidate"
 )
 
 // newCentreTestSpace puts a real `company` Space in an in-memory database
@@ -59,18 +69,54 @@ func newCentreTestSpace(t *testing.T, moduleEnabled bool, memberIDs ...string) (
 	return ctx, db
 }
 
-// grantSpaceRoles seeds userID's own UserDbo -- a minimal but VALID one,
-// following sneat-core-modules/spaceus/facade4spaceus's own
-// register_space_test.go setupRegisterSpace() recipe, since UserDbo.Validate()
-// (via ContactBase.Validate()) requires a contact type, a status, a name, and
-// a Created stamp -- with a recorded space brief carrying roles for spaceID.
-// This is the SAME record RequireCentreMember reads (inside its existing
-// GetRecords/GetMulti call, not a second read) to resolve the callerRoles it
-// returns: dbo4userus.UserDbo.Spaces[spaceID].Roles. Used by tests that need
-// a caller who holds a specific SpaceMemberRole (e.g. "admin", one of
-// facade4invitus.AuthorityConferringSpaceMemberRoles) rather than plain,
-// role-less membership.
+// grantSpaceRoles seeds the centre Space's own contactus module document
+// (spaces/{spaceID}/ext/contactus) with a contact brief for userID carrying
+// roles. This is the LIVE record RequireCentreMember now reads (MBB-1 fix,
+// re-check round 2026-09-02) to resolve the callerRoles it returns -- inside
+// its existing GetRecords/GetMulti call, not a second read. Used by tests
+// that need a caller who currently holds a specific SpaceMemberRole (e.g.
+// "admin", one of facade4invitus.AuthorityConferringSpaceMemberRoles)
+// rather than plain, role-less membership.
 func grantSpaceRoles(t *testing.T, db dal.DB, ctx context.Context, spaceID coretypes.SpaceID, userID string, roles ...string) {
+	t.Helper()
+	brief := &briefs4contactus.ContactBrief{
+		Type:  briefs4contactus.ContactTypePerson,
+		Title: "Test " + userID,
+	}
+	brief.UserID = userID
+	brief.Roles = roles
+
+	module := new(contactusSpaceBrief)
+	module.Contacts = map[string]*briefs4contactus.ContactBrief{
+		"contact-" + userID: brief,
+	}
+	rec := dalrecord.NewRecordWithData(
+		coretypes.NewSpaceModuleKey(spaceID, const4contactus.ExtensionID),
+		module,
+	)
+	if err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
+		return tx.Insert(ctx, rec)
+	}); err != nil {
+		t.Fatalf("failed to seed contactus contact brief roles for %s: %v", userID, err)
+	}
+}
+
+// seedStaleUserSpaceMirror seeds userID's own UserDbo -- a minimal but
+// VALID one, following sneat-core-modules/spaceus/facade4spaceus's own
+// register_space_test.go setupRegisterSpace() recipe -- with a recorded
+// space brief carrying roles for spaceID.
+//
+// Production code no longer reads this record for authorization (that is
+// exactly MBB-1's fix): dbo4userus.UserDbo.Spaces[spaceID].Roles is a
+// join-time mirror contactus writes once, on join or space creation, and
+// never corrects on promotion, demotion, or a direct role edit -- see
+// contactusSpaceBrief's doc comment in centre_access.go. This helper exists
+// ONLY so a regression test can plant a STALE mirror value that
+// DISAGREES with the live contactus contact brief (grantSpaceRoles above)
+// and prove RequireCentreMember's decision follows the live brief, not this
+// mirror -- see TestUpdateNoticeContent_DemotedContactBriefRoleIsRefused and
+// TestUpdateNoticeContent_PromotedContactBriefRoleIsAccepted.
+func seedStaleUserSpaceMirror(t *testing.T, db dal.DB, ctx context.Context, spaceID coretypes.SpaceID, userID string, roles ...string) {
 	t.Helper()
 	user := dbo4userus.NewUserEntry(userID)
 	user.Data.CountryID = "--"
@@ -94,7 +140,7 @@ func grantSpaceRoles(t *testing.T, db dal.DB, ctx context.Context, spaceID coret
 	if err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		return tx.Insert(ctx, user.Record)
 	}); err != nil {
-		t.Fatalf("failed to seed space roles for %s: %v", userID, err)
+		t.Fatalf("failed to seed a stale UserDbo space-brief mirror for %s: %v", userID, err)
 	}
 }
 
@@ -143,16 +189,37 @@ func TestRequireCentreMember_MemberWithNoRoleBriefGetsNilCallerRoles(t *testing.
 // from the same call -- this is the read updateNotice's author-or-staff
 // check (founder decision 2026-09-02) relies on, proven end to end here
 // rather than only at the facade layer.
-func TestRequireCentreMember_ReturnsCallerRolesFromTheirUserSpaceBrief(t *testing.T) {
-	ctx, db := newCentreTestSpace(t, true, centreTestMember)
-	grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestMember, "admin")
+func TestRequireCentreMember_ReturnsCallerRolesFromTheirLiveContactusContactBrief(t *testing.T) {
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
+	grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "admin")
 
-	callerRoles, err := RequireCentreMember(centreUserCtx(ctx, centreTestMember), centreTestSpaceID)
+	callerRoles, err := RequireCentreMember(centreUserCtx(ctx, centreTestStaffCandidate), centreTestSpaceID)
 	if err != nil {
 		t.Fatalf("RequireCentreMember() = %v, want nil", err)
 	}
 	if len(callerRoles) != 1 || callerRoles[0] != "admin" {
 		t.Errorf("callerRoles = %v, want [\"admin\"]", callerRoles)
+	}
+}
+
+// TestRequireCentreMember_IgnoresAStaleUserDboMirror is the direct
+// regression proof for MBB-1: a caller whose long-abandoned
+// dbo4userus.UserDbo space-brief mirror still claims "admin" (planted here
+// via seedStaleUserSpaceMirror, never written by any production code path
+// exercised by this test) must NOT be treated as staff when their LIVE
+// contactus contact brief carries no roles at all -- proving
+// RequireCentreMember reads the live brief, never the mirror.
+func TestRequireCentreMember_IgnoresAStaleUserDboMirror(t *testing.T) {
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
+	seedStaleUserSpaceMirror(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "admin")
+	// No contactus contact brief is seeded for centreTestStaffCandidate at all.
+
+	callerRoles, err := RequireCentreMember(centreUserCtx(ctx, centreTestStaffCandidate), centreTestSpaceID)
+	if err != nil {
+		t.Fatalf("RequireCentreMember() = %v, want nil", err)
+	}
+	if len(callerRoles) != 0 {
+		t.Errorf("callerRoles = %v, want none -- a stale UserDbo mirror claiming \"admin\" must never be consulted", callerRoles)
 	}
 }
 
