@@ -216,6 +216,26 @@ of them do anything.
   [`RESERVATION-MODEL.md`](https://github.com/sneat-co/backstage/blob/main/RESERVATION-MODEL.md)
   §12.
 
+## Decision 0001 is ratified, not merely promoted
+
+Founder ratification FD5 (2026-09-02) settles the one contradiction this repo's
+capacity model carried into the platform: **capacity lives at both levels, and
+the lower one wins.** The asset/room carries its physical capacity (Main Hall:
+30), any activity in it may set a **lower** cap (yoga: 20), the effective limit
+is `min(asset, happening)`, and an activity can never exceed its room.
+
+That is decision 0001's `min()` rule, ratified in NoticeBoard's favour against
+`assetus`' own doc comment (`asset_dbo.go:175-180`), which states that capacity
+does not live on the asset. `assetus` gains the field; correcting the comment is
+a code-side task the platform owns, not a NoticeBoard workaround. **Rejected:**
+activity-only (nothing stops a 50-person event in a 30-person hall) and
+room-only (no instructor preferences — every activity in the Main Hall forced to
+30).
+
+Nothing in decision 0001 or the `room-capacity` Feature changes. This is
+recorded because 0001 was `Draft` and rested on a contradiction that is now
+resolved the way it assumed.
+
 ## A consequence NoticeBoard did not ask for: hosting other spaces' assets
 
 Founder ratification FD6 (2026-09-02) settles how a *school* lets its rooms: on
