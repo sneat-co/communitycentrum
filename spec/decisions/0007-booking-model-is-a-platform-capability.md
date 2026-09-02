@@ -86,6 +86,17 @@ NoticeBoard nicety.** Its four-valued set (`nothing` / `approval` / `deposit` /
 both) is a strict superset of all four existing `ConfirmationMode` types and of
 the founder's `instant | needs confirmation` for schools. Those converge on it.
 
+**2a. `REQ:requirements` also splits into two orthogonal axes.** Founder
+ratification 2026-09-02 adds a payment axis independent of confirmation:
+`paymentRequirement ∈ {none, deposit(amount), full-advance}` alongside
+`confirmationMode ∈ {instant, approval}`. NoticeBoard's four-valued set is the
+2×2 sub-grid; `full-advance` is the value it did not have. Policy is configured
+per **asset / happening / slot** — decision 0005's inheritance gains a third
+level — and every field is tri-state: absent inherits, **explicitly empty
+overrides**, set overrides. `AC:happening-overrides-asset-policy` is the
+acceptance test for that middle state, and without it a happening in an
+approval-only hall could not be marked instant at all.
+
 **2. `REQ:eligibility` becomes two entries in an extensible constraint list.**
 "Named contact types or groups" becomes the `contact-type` and `contact-group`
 kinds, alongside the new `age-min`, `age-max` and `gender` kinds the founder
@@ -95,7 +106,8 @@ recorded as `unknown`) refuses but is surfaced as an actionable gap rather than
 a bare no. NoticeBoard's existing acceptance criteria are unaffected — a
 residents-only hall is still a residents-only hall.
 
-**3. Task 12 must use a contention document, not a query.** `bookius`
+**3. Task 12 must use a contention document, not a query — and it serializes
+the venue.** `bookius`
 `backend/v0.8.1` fixed a phantom-write bug whose cause is dalgo's Firestore
 adapter, not bookius: a query issued inside a dalgo transaction is a
 non-transactional read and joins no read set, and the in-memory test double
@@ -104,7 +116,12 @@ that bug with passing tests. The platform rule is: read a per-asset contention
 document into the transaction's read set before the check, mutate it last on the
 success path only, never on a refusal — and expand the set up and down the
 `ParentAssetID` chain so "hire the whole centre" and "hire the Studio" cannot
-commit concurrently.
+commit concurrently, and reading the asset documents themselves during that walk
+so a concurrently-added sub-asset conflicts correctly. **The price is named
+upstream:** every room booking in a building then contends on the building's
+contention document, which Firestore sustains at roughly one write per second.
+That is the cost of decision 0005's guarantee, and changing it changes the
+guarantee — platform FD11.
 
 ## Rationale
 
