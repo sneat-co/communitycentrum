@@ -61,10 +61,18 @@ import { NoticeStatus } from './notice';
  *     refresh for this — it is a live Firestore `onSnapshot` watch
  *     (`notices.service.ts`), so a since-archived/gone notice already
  *     disappears from it on its own.
- *   - `'network-error'` — `status === 0` or `>= 500` — the caller's own
- *     connection, or an unclassified server fault. Retryable, cause-free,
- *     and does NOT blame the centre — distinct copy key
+ *   - `'network-error'` — `status === 0` ONLY: the request never reached a
+ *     server at all (offline, DNS, a dropped connection). Retryable,
+ *     cause-free, and does NOT blame the centre — distinct copy key
  *     (`writeNetworkError`) from `'unavailable'`'s.
+ *
+ * A **5xx is deliberately NOT `'network-error'`** (review round 2, N-1): the
+ * server WAS reached — it answered — so "Couldn't reach the server" would be
+ * false, the same species of wrong-cause statement MB-2 was about, just
+ * milder. A 5xx falls through to `'error'`, which shows the server's own
+ * message when it sent one (`returnNoticeError` supplies the already-generic
+ * "the notice request could not be completed") and the cause-free fallback
+ * "The request could not be completed." when it did not.
  */
 export type NoticeWriteResult =
   | { readonly kind: 'ok'; readonly id: string }
@@ -143,7 +151,7 @@ function toResult(err: unknown, treatForbiddenAsAuthorOrStaffOnly = false): Noti
   if (err.status === 404) {
     return hasStructuredErrorBody(err) ? { kind: 'not-found' } : { kind: 'unavailable' };
   }
-  if (err.status === 0 || err.status >= 500) {
+  if (err.status === 0) {
     return { kind: 'network-error' };
   }
   if (treatForbiddenAsAuthorOrStaffOnly && err.status === 403) {

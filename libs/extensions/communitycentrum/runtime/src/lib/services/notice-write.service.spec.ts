@@ -76,13 +76,34 @@ describe('NoticeWriteService', () => {
       expect(result).toEqual({ kind: 'network-error' });
     });
 
-    it('reports "network-error" for a 500', async () => {
+    // N-1 (review round 2): a 5xx must NOT be 'network-error'. The server was
+    // reached — it answered — so "Couldn't reach the server. Please try again."
+    // would be a false statement about a cause, which is exactly what MB-2 was
+    // about. It falls through to 'error' and its cause-free fallback copy.
+    it('reports "error" (NOT "network-error") for a 500 — the server answered, so "couldn\'t reach the server" would be false', async () => {
       const post = vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
       const service = configure({ post });
 
       const result = await firstValueFrom(service.createNotice('space-1', 'Title', 'Body'));
 
-      expect(result).toEqual({ kind: 'network-error' });
+      expect(result).toEqual({ kind: 'error', message: 'The request could not be completed.' });
+    });
+
+    it('surfaces the server\'s own safe message for a 500 that carries one — returnNoticeError\'s generic text', async () => {
+      const post = vi.fn().mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 500,
+              error: { error: { code: 'internal', message: 'the notice request could not be completed' } },
+            }),
+        ),
+      );
+      const service = configure({ post });
+
+      const result = await firstValueFrom(service.createNotice('space-1', 'Title', 'Body'));
+
+      expect(result).toEqual({ kind: 'error', message: 'the notice request could not be completed' });
     });
 
     it('reports a real "error" with the server message for a 400 (e.g. an over-cap Title reaching the server)', async () => {

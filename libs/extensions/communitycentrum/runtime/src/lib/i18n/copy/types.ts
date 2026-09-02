@@ -214,10 +214,12 @@ export interface Copy {
         notFound: string;
         /**
          * Shown for notice-write.service.ts's `'network-error'` result —
-         * `status === 0` (the VISITOR's own connection) or a 5xx. Retryable,
-         * cause-free, and does not blame the centre — distinct from
-         * `writeUnavailable`, which is specifically about the route not being
-         * mounted yet.
+         * `status === 0` ONLY: the request never reached a server (the
+         * VISITOR's own connection). Retryable, cause-free, and does not blame
+         * the centre — distinct from `writeUnavailable`, which is specifically
+         * about the route not being mounted. A 5xx deliberately does NOT use
+         * this key: the server WAS reached, so "couldn't reach the server"
+         * would be false (review round 2, N-1).
          */
         writeNetworkError: string;
       };

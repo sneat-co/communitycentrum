@@ -189,9 +189,10 @@ export class NoticeComposerComponent implements OnInit {
    * gone. No manual list refresh needed — the board's list is a live
    * Firestore watch. */
   protected readonly notFound = signal(false);
-  /** notice-write.service.ts's `'network-error'` result: `status === 0` (the
-   * VISITOR's own connection) or a 5xx — retryable, and not the centre's
-   * fault, distinct from `unavailable`'s "route not mounted yet". */
+  /** notice-write.service.ts's `'network-error'` result: `status === 0` only
+   * — the request never reached a server (the VISITOR's own connection).
+   * Retryable, and not the centre's fault, distinct from `unavailable`'s
+   * "route not mounted". A 5xx is an `'error'`, not this. */
   protected readonly networkError = signal(false);
   protected readonly serverErrorMessage = signal<string | undefined>(undefined);
 
