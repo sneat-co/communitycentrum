@@ -146,7 +146,95 @@ export interface Copy {
       /** Shown when the Contactus read fails. */
       error: string;
     };
-    activities: ScaffoldPageCopy;
+    /**
+     * Activities hosts BOTH the still-scaffold ToGethered timetable
+     * (`ScaffoldPageCopy`'s own title/cardTitle/lead/note) AND the real
+     * notice board (Task 9 folds it in here rather than an eighth nav item —
+     * see spec/plans/notices-v1.md's Open Questions on nav placement).
+     * `notices.heading` is a STATIC label rendered unconditionally, before
+     * any Firestore read completes — the prod-smoke content assertion for
+     * this route needs exactly that (Task 11), matching the calendar page's
+     * own `cardTitle` precedent.
+     */
+    activities: ScaffoldPageCopy & {
+      notices: {
+        /** Static heading above the notice list — renders before any data. */
+        heading: string;
+        /** Empty-state text when the centre has no published notices yet. */
+        empty: string;
+        /** Shown when the Firestore read fails. */
+        error: string;
+        /** Badge label on a currently-pinned notice. */
+        pinnedBadge: string;
+        /** Status label for a published notice. */
+        statusPublished: string;
+        /** Status label for an archived notice. */
+        statusArchived: string;
+        /** "Post a notice" button — opens the composer in create mode. */
+        postAction: string;
+        /**
+         * Shown to a SIGNED-OUT visitor in place of `postAction` — the space
+         * route carries no auth guard, so anyone can reach the board, and
+         * their Save could only be refused by the server's
+         * `verify.AuthenticationRequired(true)`. It is a link into the app's
+         * own `/login` page (via `@sneat/auth-core`'s `loginRedirectPath`,
+         * which brings them back here afterwards): the ecosystem-funnel
+         * default — every mini-app invites the visitor into a Sneat sign-in
+         * rather than leaving them a dead end (review round 2, N-2).
+         */
+        signInToPost: string;
+        editAction: string;
+        archiveAction: string;
+        restoreAction: string;
+        cancelAction: string;
+        saveAction: string;
+        titleLabel: string;
+        bodyLabel: string;
+        pinToggleLabel: string;
+        pinUntilLabel: string;
+        /** Client-side cap message; `{limit}` is replaced with the rune limit. */
+        titleTooLong: string;
+        /** Client-side cap message; `{limit}` is replaced with the rune limit. */
+        bodyTooLong: string;
+        titleRequired: string;
+        /**
+         * Shown for a failed post/edit/archive/restore while the write route
+         * is not mounted at all — the rollback/regression path now that
+         * backend/v0.5.0 is deployed. States the consequence,
+         * names no cause — gametable/web/src/views/floor-plan-editor.ts's
+         * `unavailable()` precedent (REQ:honest-unavailable-until-mounted).
+         */
+        writeUnavailable: string;
+        /**
+         * Shown for a 403 on edit/pin/archive/restore — the founder's
+         * author-or-staff gate (notice-permissions.ts, notice-write.service.ts's
+         * `'forbidden'` result). A plain, client-owned denial message; never the
+         * server's own text (server enforcement is communitycentrum#45,
+         * merged `b24e3b3` — see notice-write.service.ts's `toResult` doc
+         * comment for why this stays decoupled from that route's wording).
+         */
+        forbidden: string;
+        /**
+         * Shown for notice-write.service.ts's `'not-found'` result — a MOUNTED
+         * route's own "no such notice" 404 (e.g. an edit/archive racing another
+         * staff member's action), distinct from `writeUnavailable`'s unmounted-
+         * route case. Named and safe: the notice really is gone from that
+         * action's point of view; the board's own list needs no extra refresh
+         * (it is a live Firestore watch).
+         */
+        notFound: string;
+        /**
+         * Shown for notice-write.service.ts's `'network-error'` result —
+         * `status === 0` ONLY: the request never reached a server (the
+         * VISITOR's own connection). Retryable, cause-free, and does not blame
+         * the centre — distinct from `writeUnavailable`, which is specifically
+         * about the route not being mounted. A 5xx deliberately does NOT use
+         * this key: the server WAS reached, so "couldn't reach the server"
+         * would be false (review round 2, N-1).
+         */
+        writeNetworkError: string;
+      };
+    };
     competitions: ScaffoldPageCopy;
   };
 }
