@@ -72,16 +72,18 @@ const ANGULAR_ERROR = /NG0\d{3,4}/;
 const CONTENT_ASSERTIONS: Record<string, string> = {
   '/space/company/probe-centre-id/calendar': 'Centre calendar',
   '/space/company/probe-centre-id/dashboard': 'Your community centre',
-  // The Activities card SUBTITLE, NOT any notice content: the probe centre
-  // doesn't exist, so the notices Firestore read 404s/denies and never
-  // resolves — an assertion on rendered notices could never pass here (Task
-  // 11's own explicit constraint). "Planned: ToGethered" is a static label
-  // rendered unconditionally, before the board's read settles either way.
-  // (The card TITLE is deliberately not used here: it renders inline with a
-  // "Coming soon" ion-badge in the same element, so its own combined text is
-  // never exactly "Community activities" — an exact match would never
-  // resolve. The subtitle has no such nested element.)
-  '/space/company/probe-centre-id/activities': 'Planned: ToGethered',
+  // The notice board's OWN static heading ("Notice board",
+  // i18n/copy/en.ts's pages.activities.notices.heading), NOT the pre-existing
+  // ToGethered placeholder card's subtitle. FIXED (adversarial review round 1
+  // on communitycentrum#44, SF-2): the first version asserted
+  // 'Planned: ToGethered' — a label that rendered fine before this PR and
+  // would still render if NoticesBoardComponent were deleted entirely, so it
+  // proved nothing about the board. `notices.heading` is the very first line
+  // of notices-board.component.ts's template, outside every `@if`, so it is
+  // still just as unconditional (rendered before the probe centre's
+  // Firestore read 404s/denies/resolves either way — Task 11's own explicit
+  // constraint) while actually covering the new component.
+  '/space/company/probe-centre-id/activities': 'Notice board',
 };
 
 for (const route of ROUTES) {

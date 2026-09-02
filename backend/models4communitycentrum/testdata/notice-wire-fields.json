@@ -1,0 +1,10 @@
+{
+  "AuthorID": "authorID",
+  "Body": "body",
+  "CreatedAt": "createdAt",
+  "LastEditedBy": "lastEditedBy",
+  "PinnedUntil": "pinnedUntil",
+  "Status": "status",
+  "Title": "title",
+  "UpdatedAt": "updatedAt"
+}
