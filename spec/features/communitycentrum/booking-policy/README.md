@@ -197,6 +197,17 @@ request is held — rather than surfacing it as a refusal at submit.
 
 ## Architecture & Dependencies
 
+- **This Feature is now a platform capability, and NoticeBoard is its first
+  consumer** —
+  [Decision 0007](../../../decisions/0007-booking-model-is-a-platform-capability.md)
+  and, upstream,
+  [`backstage/RESERVATION-MODEL.md`](https://github.com/sneat-co/backstage/blob/main/RESERVATION-MODEL.md)
+  (ADR 0023). `REQ:requirements` is the shared confirmation primitive that four
+  existing `ConfirmationMode` types converge on; `REQ:eligibility` becomes the
+  `contact-type` and `contact-group` entries of an extensible constraint list
+  that also carries `age-min`, `age-max` and `gender` for schools, clubs and
+  gaming venues. Nothing below changes; ownership does. Enforcement is
+  server-side in Calendarius, inside the transaction that writes the booking.
 - **Decision** —
   [0003 A booking is a basket of assets](../../../decisions/0003-basket-of-assets.md);
   the strictest-wins rule exists because a basket commits whole or not at all.
