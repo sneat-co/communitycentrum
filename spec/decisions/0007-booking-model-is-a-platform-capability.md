@@ -43,8 +43,9 @@ untyped `Capacity int`).
 
 Meanwhile the same ideas are being invented elsewhere. Confirmation mode exists
 four times in the fleet — `calendarius`, `assetus`, `bookius` and `eventius` —
-with three different value vocabularies and, as of 2026-09-02, no effect on any
-production booking. A fifth was about to be specified for `schoolus`.
+with **two value vocabularies** (three of the four reinvented `auto | manual`
+verbatim, without ever importing each other) and, as of 2026-09-02, no effect on
+any production booking. A fifth was about to be specified for `schoolus`.
 
 The founder additionally asked for eligibility limits NoticeBoard's model does
 not have: participant age (over 10) and single-gender classes.
@@ -90,7 +91,15 @@ the founder's `instant | needs confirmation` for schools. Those converge on it.
 ratification 2026-09-02 adds a payment axis independent of confirmation:
 `paymentRequirement ∈ {none, deposit(amount), full-advance}` alongside
 `confirmationMode ∈ {instant, approval}`. NoticeBoard's four-valued set is the
-2×2 sub-grid; `full-advance` is the value it did not have. Policy is configured
+2×2 sub-grid; `full-advance` is the value it did not have. A third axis,
+**`ordering ∈ {approve-then-charge, charge-then-approve}`** (founder ratification
+2026-09-02), decides which gate runs first where both are engaged — configurable
+at the same three levels, defaulting to `approve-then-charge`. A centre that
+chooses `charge-then-approve` takes on a **refund obligation it cannot opt out
+of**: every declined request, and every request whose approval hold expires with
+money held, must be refunded automatically. That is a real operational
+consideration for a volunteer-run trust, and NoticeBoard's admin surface should
+say so where the choice is offered. Policy is configured
 per **asset / happening / slot** — decision 0005's inheritance gains a third
 level — and every field is tri-state: absent inherits, **explicitly empty
 overrides**, set overrides. `AC:happening-overrides-asset-policy` is the
