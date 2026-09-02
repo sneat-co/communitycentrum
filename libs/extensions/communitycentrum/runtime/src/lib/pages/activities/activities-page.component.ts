@@ -21,12 +21,19 @@ import { CommunitycentrumLanguageService } from '../../services/communitycentrum
 import { NoticesBoardComponent } from './notices-board.component';
 
 // Activities section: the still-scaffold ToGethered timetable card (roadmap
-// placeholder — the ToGethered UI has no routes yet) PLUS, below it, the
-// real notice board (Task 9 of spec/plans/notices-v1.md). Notices are folded
-// in HERE rather than an eighth nav item: REQ:seven-item-scaffold fixes the
-// nav at seven sections and copy.spec.ts asserts exactly that count — see
-// the plan's Open Questions on nav placement for the (cheap, reopenable)
-// alternative.
+// placeholder — the ToGethered UI has no routes yet) PLUS, below it in its
+// OWN card, the real notice board (Task 9 of spec/plans/notices-v1.md).
+// Notices are folded in HERE rather than an eighth nav item:
+// REQ:seven-item-scaffold fixes the nav at seven sections and copy.spec.ts
+// asserts exactly that count — see the plan's Open Questions on nav
+// placement for the (cheap, reopenable) alternative.
+//
+// FIXED (adversarial review round 1 on communitycentrum#44, SF-5): the board
+// used to be nested INSIDE the ToGethered card, whose title carries a
+// "Coming soon" badge and whose note calls the whole section "a roadmap
+// placeholder" — so a real, working notice board rendered under a label
+// telling the viewer it doesn't exist yet. It is now a sibling `<ion-card>`,
+// unconditional on the ToGethered placeholder's own "not built" status.
 //
 // Extends SpaceBaseComponent (unlike its earlier placeholder-only version)
 // purely to get `$spaceID()` for the notice board child — this page itself
@@ -76,11 +83,13 @@ import { NoticesBoardComponent } from './notices-board.component';
             <ion-note>{{ page().note }}</ion-note>
           </p>
         </ion-card-content>
-
-        @if ($spaceID(); as spaceID) {
-          <communitycentrum-notices-board [spaceID]="spaceID" />
-        }
       </ion-card>
+
+      @if ($spaceID(); as spaceID) {
+        <ion-card>
+          <communitycentrum-notices-board [spaceID]="spaceID" />
+        </ion-card>
+      }
     </ion-content>
   `,
 })
