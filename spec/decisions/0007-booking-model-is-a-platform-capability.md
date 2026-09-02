@@ -94,7 +94,12 @@ ratification 2026-09-02 adds a payment axis independent of confirmation:
 2×2 sub-grid; `full-advance` is the value it did not have. A third axis,
 **`ordering ∈ {approve-then-charge, charge-then-approve}`** (founder ratification
 2026-09-02), decides which gate runs first where both are engaged — configurable
-at the same three levels, defaulting to `approve-then-charge`. A centre that
+at the same three levels, defaulting to `approve-then-charge`. The **hold
+duration joins the same hierarchy** (FD12): `REQ:hold-duration`'s 48 hours
+becomes the *default* rather than the number, configurable per asset, happening
+and slot, and auto-shortened so a hold never outlives the start of the slot it
+holds — which answers what a Saturday-morning hall booked on Saturday morning
+should do. A centre that
 chooses `charge-then-approve` takes on a **refund obligation it cannot opt out
 of**: every declined request, and every request whose approval hold expires with
 money held, must be refunded automatically. That is a real operational
