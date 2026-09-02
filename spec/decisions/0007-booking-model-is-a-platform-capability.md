@@ -76,9 +76,20 @@ problem it is:
 
 What stays NoticeBoard's: which eligibility constraint kinds a centre admin is
 offered; the wording of every refusal; the approval queue a volunteer trustee
-actually works; deposits and hall-hire invoicing; the public URL shape
-([0006](0006-public-url-shape.md)); and every read surface. NoticeBoard remains
-a thin composition product.
+actually works; the deposit and hall-hire **invoicing surface**; the public URL
+shape ([0006](0006-public-url-shape.md)); and every read surface. NoticeBoard
+remains a thin composition product.
+
+One boundary inside that line moved on 2026-09-02 and is worth stating exactly.
+Backstage **FD8** ("ledger later, designed for now") makes the *record* of a
+deposit platform-owned even though the invoicing surface is not: every money fact
+about a booking — deposit taken, refund issued, and **a trustee marking a cash
+deposit received** — is an append-only entry on the reservation itself, carrying
+`{amount, currency, kind, payrail reference, timestamp, actor}` and never a
+mutable balance. NoticeBoard therefore does not keep its own record of what has
+been paid; it renders the platform's. For a volunteer-run trust that is the
+useful direction: the cash-in-an-envelope case is auditable by construction
+rather than by whoever remembered to write it down.
 
 Three specific consequences for work already planned:
 
@@ -215,6 +226,57 @@ of them do anything.
   NoticeBoard's entire public booking journey). See
   [`RESERVATION-MODEL.md`](https://github.com/sneat-co/backstage/blob/main/RESERVATION-MODEL.md)
   §12.
+
+## Decision 0001 is ratified, not merely promoted
+
+Founder ratification FD5 (2026-09-02) settles the one contradiction this repo's
+capacity model carried into the platform: **capacity lives at both levels, and
+the lower one wins.** The asset/room carries its physical capacity (Main Hall:
+30), any activity in it may set a **lower** cap (yoga: 20), the effective limit
+is `min(asset, happening)`, and an activity can never exceed its room.
+
+That is decision 0001's `min()` rule, ratified in NoticeBoard's favour against
+`assetus`' own doc comment (`asset_dbo.go:175-180`), which states that capacity
+does not live on the asset. `assetus` gains the field; correcting the comment is
+a code-side task the platform owns, not a NoticeBoard workaround. **Rejected:**
+activity-only (nothing stops a 50-person event in a 30-person hall) and
+room-only (no instructor preferences — every activity in the Main Hall forced to
+30).
+
+Nothing in decision 0001 or the `room-capacity` Feature changes. This is
+recorded because 0001 was `Draft` and rested on a contradiction that is now
+resolved the way it assumed.
+
+## A consequence NoticeBoard did not ask for: hosting other spaces' assets
+
+Founder ratification FD6 (2026-09-02) settles how a *school* lets its rooms: on
+the school's own branded "rooms for hire" page first, with an **optional
+per-school cross-listing to NoticeBoard.cc for local discovery**, over one shared
+booking engine. Portal-only was rejected (discovery limited to people who already
+know the school) and NoticeBoard-only was rejected (a school's rental traffic
+feeding another brand's surface).
+
+That gives NoticeBoard.cc a role this repo has not specified: **an optional local
+discovery surface for bookable assets belonging to other spaces.** It is the
+first case where a NoticeBoard surface would show an asset it does not own, and
+the platform rule that governs it is short — *a reservation belongs to the Space
+that owns the asset and is governed by that Space's policy, whatever surface it
+was initiated from*. So:
+
+- a cross-listed school hall resolves **the school's** confirmation, payment,
+  ordering, hold and eligibility — never a centre's defaults;
+- NoticeBoard must disclose the owner's resolved policy honestly, not its own
+  conventions, or a visitor reads "confirmed straight away" and meets a school's
+  approval requirement;
+- and NoticeBoard should decline to list what nobody in its audience could book —
+  a room restricted to `contact-group: [school-parents]` produces only refusals,
+  or under FD1 an escalation the school then has to decline.
+
+None of this is in scope for the venue-booking journey and none of it changes
+decisions 0001-0006. It is recorded here because it is a **new consumer of this
+repo's surfaces** arriving from a platform ratification, and because the
+cross-listing is a genuine cross-product funnel channel that will need a
+funnel-map row when it is built.
 
 ## Observed Consequences
 
