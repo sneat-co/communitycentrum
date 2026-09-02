@@ -18,6 +18,25 @@ import { CommunitycentrumLanguageService } from '../../services/communitycentrum
 import { NoticeWriteService } from '../../services/notice-write.service';
 import { INoticeListItem, NOTICE_BODY_MAX_RUNES, NOTICE_TITLE_MAX_RUNES, runeLength } from '../../services/notice';
 
+/**
+ * A `Date` rendered as the LOCAL, offset-less `YYYY-MM-DDTHH:mm:ss` string
+ * `ion-datetime` both displays literally and emits — the one convention
+ * `pinnedUntilValue` uses (SF-7). Deliberately NOT `toISOString()`, which is
+ * UTC: Ionic does not convert time zones, so a `Z` string would be shown to
+ * the viewer as UTC wall-clock time and re-saved as a different instant.
+ *
+ * Sub-second precision is dropped (`ion-datetime`'s own `date-time`
+ * presentation has no milliseconds field, so it could never be edited
+ * anyway). A pin deadline is a wall-clock moment measured in minutes, so
+ * losing <1s on an untouched re-save is immaterial — losing an HOUR to a UTC
+ * offset, which is what the previous version did, is not.
+ */
+function toLocalDatetimeValue(date: Date): string {
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  const ymd = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return `${ymd}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
 // The notice composer: create (no `notice` input) or edit (`notice` set) —
 // title, body and an optional pin, all through ONE PUT on save
 // (NoticeWriteService.updateNoticeContentAndPin — Task 4/5's single
@@ -96,6 +115,12 @@ import { INoticeListItem, NOTICE_BODY_MAX_RUNES, NOTICE_TITLE_MAX_RUNES, runeLen
         @if (forbidden()) {
           <ion-note color="danger" class="ion-padding-start">{{ page().forbidden }}</ion-note>
         }
+        @if (notFound()) {
+          <ion-note color="danger" class="ion-padding-start">{{ page().notFound }}</ion-note>
+        }
+        @if (networkError()) {
+          <ion-note color="medium" class="ion-padding-start">{{ page().writeNetworkError }}</ion-note>
+        }
         @if (serverErrorMessage(); as msg) {
           <ion-note color="danger" class="ion-padding-start">{{ msg }}</ion-note>
         }
@@ -127,8 +152,26 @@ export class NoticeComposerComponent implements OnInit {
   protected title = '';
   protected body = '';
   protected pinEnabled = false;
-  /** Bound to ion-datetime — a local (no-offset) ISO-ish string; parsed with
-   * `new Date(...)`, which treats an offset-less date-time as local time. */
+  /** Bound to ion-datetime — ALWAYS a local (no-offset) ISO-ish string
+   * `YYYY-MM-DDTHH:mm:ss`, in BOTH directions:
+   *
+   * - written here by `toLocalDatetimeValue()` when an existing notice is
+   *   loaded for editing, and
+   * - emitted in exactly that shape by `ion-datetime` when the user picks a
+   *   moment (Ionic renders and emits the literal wall-clock components of
+   *   whatever string it holds; it never converts time zones),
+   *
+   * so `new Date(this.pinnedUntilValue)` — which treats an offset-LESS
+   * date-time as LOCAL time — reads back the instant the viewer actually saw.
+   *
+   * FIXED (adversarial review round 1 on communitycentrum#44, SF-7): this
+   * doc comment said "local (no-offset)" while `ngOnInit` assigned
+   * `pinnedUntil.toDate().toISOString()` — a UTC, `Z`-suffixed string. Both
+   * could not be true of the same field: ion-datetime showed a pin set for
+   * 23:00 local as its UTC wall clock, and an untouched re-save could shift
+   * the stored instant by the viewer's UTC offset. This repo has shipped
+   * that exact bug class once already (`785249e "fix(calendar): recurring
+   * slot times were shown in the viewer's local TZ"`). */
   protected pinnedUntilValue = '';
 
   protected readonly submitting = signal(false);
@@ -139,6 +182,16 @@ export class NoticeComposerComponent implements OnInit {
    * `serverErrorMessage`: this is a fixed, client-owned message, never the
    * server's own text (see notice-write.service.ts's `toResult` doc comment). */
   protected readonly forbidden = signal(false);
+  /** notice-write.service.ts's `'not-found'` result: a MOUNTED route's own
+   * "no such notice" 404 — e.g. editing a notice another staff member just
+   * archived. Distinct from `unavailable`: the ROUTE works, THIS notice is
+   * gone. No manual list refresh needed — the board's list is a live
+   * Firestore watch. */
+  protected readonly notFound = signal(false);
+  /** notice-write.service.ts's `'network-error'` result: `status === 0` (the
+   * VISITOR's own connection) or a 5xx — retryable, and not the centre's
+   * fault, distinct from `unavailable`'s "route not mounted yet". */
+  protected readonly networkError = signal(false);
   protected readonly serverErrorMessage = signal<string | undefined>(undefined);
 
   ngOnInit(): void {
@@ -150,7 +203,7 @@ export class NoticeComposerComponent implements OnInit {
     this.body = existing.body;
     if (existing.pinnedUntil) {
       this.pinEnabled = true;
-      this.pinnedUntilValue = existing.pinnedUntil.toDate().toISOString();
+      this.pinnedUntilValue = toLocalDatetimeValue(existing.pinnedUntil.toDate());
     }
   }
 
@@ -163,6 +216,8 @@ export class NoticeComposerComponent implements OnInit {
     this.capsMessage.set(undefined);
     this.unavailable.set(false);
     this.forbidden.set(false);
+    this.notFound.set(false);
+    this.networkError.set(false);
     this.serverErrorMessage.set(undefined);
     this.submitting.set(true);
 
@@ -184,6 +239,12 @@ export class NoticeComposerComponent implements OnInit {
           break;
         case 'forbidden':
           this.forbidden.set(true);
+          break;
+        case 'not-found':
+          this.notFound.set(true);
+          break;
+        case 'network-error':
+          this.networkError.set(true);
           break;
         case 'error':
           this.serverErrorMessage.set(result.message);
