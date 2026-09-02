@@ -95,7 +95,19 @@ export interface Copy {
       lead: string;
     };
 
-    calendar: ScaffoldPageCopy;
+    /** Calendar adds section headings/empties: unlike a scaffold it renders a real schedule. */
+    calendar: ScaffoldPageCopy & {
+      /** Heading above the upcoming-singles list. */
+      upcomingHeading: string;
+      /** Empty-state text when there are no upcoming singles. */
+      upcomingEmpty: string;
+      /** Heading above the weekly recurring schedule. */
+      recurringHeading: string;
+      /** Empty-state text when there is no recurring schedule yet. */
+      recurringEmpty: string;
+      /** Shown when the Calendarius read fails. */
+      error: string;
+    };
 
     rooms: {
       title: string;

@@ -52,7 +52,12 @@ export const en: Copy = {
       cardTitle: 'Centre calendar',
       subtitle: 'Backed by Calendarius',
       lead: 'The community-centre schedule — classes, events and recurring happenings — using the Calendarius recurrence engine.',
-      note: 'Composition of the Calendarius happening list and editor is pending its contract service being wired into NoticeBoard.cc. Dates and times will be shown in your chosen language.',
+      note: 'Creating and editing happenings is not available here yet — there is no happening form in NoticeBoard.cc. Dates and times are shown in your chosen language.',
+      upcomingHeading: 'Upcoming',
+      upcomingEmpty: 'No upcoming happenings.',
+      recurringHeading: 'Weekly schedule',
+      recurringEmpty: 'No recurring schedule yet.',
+      error: 'Failed to load the calendar.',
     },
 
     rooms: {
