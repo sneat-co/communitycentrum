@@ -428,7 +428,7 @@ asserts the read-modify-write ordering directly.
 **Id:** task-3
 **Verifies:** communitycentrum/notices#ac:only-a-member-can-post
 **Depends-On:** —
-**Status:** planning
+**Status:** complete
 
 New `backend/facade4communitycentrum/centre_access.go`, structurally a copy of
 `gametable/backend/facade4gametable/venue_access.go`: `requireSignedInUser` (because
