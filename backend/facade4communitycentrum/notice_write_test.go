@@ -9,6 +9,7 @@ import (
 	dalrecord "github.com/dal-go/record"
 	"github.com/sneat-co/communitycentrum/backend/dal4communitycentrum"
 	"github.com/sneat-co/communitycentrum/backend/models4communitycentrum"
+	"github.com/sneat-co/sneat-core-modules/invitus/facade4invitus"
 	"github.com/sneat-co/sneat-go-core/facade"
 )
 
@@ -112,7 +113,12 @@ func TestCreateNotice_RejectsBlankTitle(t *testing.T) {
 }
 
 func TestUpdateNoticeContent_KeepsAuthorAndCreatedAtButRecordsTheEditor(t *testing.T) {
-	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestOutside)
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
+	// The editor is not the author, so under the founder's 2026-09-02
+	// author-or-staff policy it must hold a staff role to be allowed to edit
+	// at all -- see requireAuthorOrStaff. The role comes from the editor's
+	// LIVE contactus contact brief (MBB-1 fix), not a UserDbo mirror.
+	grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "admin")
 	createdAt := time.Date(2026, 9, 2, 9, 0, 0, 0, time.UTC)
 	fixedClock(t, createdAt)
 	f := NewFacade(nil, nil, nil)
@@ -124,7 +130,7 @@ func TestUpdateNoticeContent_KeepsAuthorAndCreatedAtButRecordsTheEditor(t *testi
 
 	editedAt := createdAt.Add(time.Hour)
 	fixedClock(t, editedAt)
-	editor := centreTestOutside // any member may edit any notice (v1 policy)
+	editor := centreTestStaffCandidate // staff may edit any notice, not only its author
 	updated, err := f.UpdateNoticeContent(centreUserCtx(ctx, editor), centreTestSpaceID, noticeID, "Corrected title", "Corrected body.")
 	if err != nil {
 		t.Fatalf("UpdateNoticeContent() = %v, want nil", err)
@@ -506,5 +512,341 @@ func TestUpdateNoticeContentAndPin_SettingTitleBlankIsRefused(t *testing.T) {
 	}
 	if stored.Title != "Original title" {
 		t.Errorf("stored Title = %q, want it unchanged after a refused blank-title write", stored.Title)
+	}
+}
+
+// --- Founder decision 2026-09-02: only a notice's author or centre staff may
+// edit, pin, or archive it (requireAuthorOrStaff). Create stays member-only
+// (untouched above); the tests below cover the narrowed EDIT/PIN/ARCHIVE
+// policy specifically, one per public method that funnels through the same
+// updateNotice core, plus the "no existence leak to a non-member" property.
+
+// TestUpdateNoticeContent_AuthorMayEditOwnNotice pins
+// ac:only-author-or-staff-can-edit's first case directly: the author of a
+// notice may always edit it, with no staff role required.
+func TestUpdateNoticeContent_AuthorMayEditOwnNotice(t *testing.T) {
+	ctx, _ := newCentreTestSpace(t, true, centreTestMember)
+	f := NewFacade(nil, nil, nil)
+	member := centreUserCtx(ctx, centreTestMember)
+
+	noticeID, _, err := f.CreateNotice(member, centreTestSpaceID, "Original title", "Original body.")
+	if err != nil {
+		t.Fatalf("CreateNotice() = %v, want nil", err)
+	}
+
+	updated, err := f.UpdateNoticeContent(member, centreTestSpaceID, noticeID, "Corrected title", "Corrected body.")
+	if err != nil {
+		t.Fatalf("UpdateNoticeContent() by the author = %v, want nil", err)
+	}
+	if updated.Title != "Corrected title" {
+		t.Errorf("Title = %q, want the corrected value", updated.Title)
+	}
+}
+
+// TestUpdateNoticeContent_NonAuthorPlainMemberIsForbidden is
+// ac:only-author-or-staff-can-edit's core case: a signed-in, module-enabled
+// centre MEMBER who is neither the notice's author nor a staff role holder
+// must be refused with facade.ErrForbidden (403-shaped, not 401), and the
+// stored notice must be byte-identical afterwards -- a refused write changes
+// nothing.
+func TestUpdateNoticeContent_NonAuthorPlainMemberIsForbidden(t *testing.T) {
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestOutside)
+	f := NewFacade(nil, nil, nil)
+	store := dal4communitycentrum.NewStore(db)
+
+	noticeID, original, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Original title", "Original body.")
+	if err != nil {
+		t.Fatalf("CreateNotice() = %v, want nil", err)
+	}
+
+	// centreTestOutside is a plain member here (no staff role granted) and is
+	// not the author.
+	_, err = f.UpdateNoticeContent(centreUserCtx(ctx, centreTestOutside), centreTestSpaceID, noticeID, "Hijacked title", "Hijacked body.")
+	if err == nil {
+		t.Fatal("UpdateNoticeContent() = nil, want an error for a non-author, non-staff member")
+	}
+	if !errors.Is(err, facade.ErrForbidden) {
+		t.Errorf("UpdateNoticeContent() error = %v, want it to wrap facade.ErrForbidden", err)
+	}
+	if errors.Is(err, facade.ErrUnauthorized) {
+		t.Errorf("UpdateNoticeContent() error = %v, must NOT wrap facade.ErrUnauthorized -- the caller IS a member, this is a different refusal", err)
+	}
+
+	stored, err := store.GetNotice(ctx, string(centreTestSpaceID), noticeID)
+	if err != nil {
+		t.Fatalf("GetNotice() = %v, want nil", err)
+	}
+	if stored.Title != original.Title || stored.Body != original.Body {
+		t.Errorf("stored notice = %+v, want it byte-identical to the original after a refused edit", stored)
+	}
+}
+
+// TestUpdateNoticeContent_StaffMayEditAnothersNotice covers every role in
+// facade4invitus.AuthorityConferringSpaceMemberRoles
+// (sneat-core-modules/invitus/facade4invitus/grantable_member_role.go:52 --
+// owner/admin/creator/contributor): a caller holding ANY one of them may edit
+// a notice authored by someone else. A plain "member" role (not in that
+// table) must still be refused, proving the check is role-specific, not
+// "any recorded brief passes".
+func TestUpdateNoticeContent_StaffMayEditAnothersNotice(t *testing.T) {
+	for _, role := range facade4invitus.AuthorityConferringSpaceMemberRoles {
+		t.Run(role, func(t *testing.T) {
+			ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
+			grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, role)
+			f := NewFacade(nil, nil, nil)
+
+			noticeID, _, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Original title", "Original body.")
+			if err != nil {
+				t.Fatalf("CreateNotice() = %v, want nil", err)
+			}
+
+			updated, err := f.UpdateNoticeContent(centreUserCtx(ctx, centreTestStaffCandidate), centreTestSpaceID, noticeID, "Staff edit", "Staff edit body.")
+			if err != nil {
+				t.Fatalf("UpdateNoticeContent() by a %q holder = %v, want nil", role, err)
+			}
+			if updated.Title != "Staff edit" {
+				t.Errorf("Title = %q, want the staff edit to apply", updated.Title)
+			}
+			if updated.LastEditedBy != centreTestStaffCandidate {
+				t.Errorf("LastEditedBy = %q, want the staff editor %q recorded", updated.LastEditedBy, centreTestStaffCandidate)
+			}
+		})
+	}
+
+	t.Run("plain member role is not staff", func(t *testing.T) {
+		ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
+		grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "member")
+		f := NewFacade(nil, nil, nil)
+
+		noticeID, _, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Original title", "Original body.")
+		if err != nil {
+			t.Fatalf("CreateNotice() = %v, want nil", err)
+		}
+
+		_, err = f.UpdateNoticeContent(centreUserCtx(ctx, centreTestStaffCandidate), centreTestSpaceID, noticeID, "Hijacked", "Hijacked")
+		if !errors.Is(err, facade.ErrForbidden) {
+			t.Errorf("UpdateNoticeContent() error = %v, want facade.ErrForbidden -- a plain \"member\" role does not confer staff authority", err)
+		}
+	})
+}
+
+// TestUpdateNoticeContent_DemotedContactBriefRoleIsRefused and
+// TestUpdateNoticeContent_PromotedContactBriefRoleIsAccepted are the direct
+// regression proof for the re-check round's MBB-1 (2026-09-02): a caller's
+// LIVE contactus contact brief is the source of truth, and a stale
+// dbo4userus.UserDbo space-brief mirror -- which contactus writes once, on
+// join, and never corrects on promotion or demotion -- is never consulted.
+// Both scenarios were executed against the PRE-fix code by the re-check
+// reviewer and found to behave backwards; these tests pin the corrected
+// behaviour so it cannot regress.
+func TestUpdateNoticeContent_DemotedContactBriefRoleIsRefused(t *testing.T) {
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
+	// Live: the contact brief shows the demotion -- back to plain "member".
+	grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "member")
+	// Stale: the UserDbo mirror was never corrected and still says "admin".
+	// If this were still consulted (the pre-fix bug), the edit below would
+	// wrongly succeed.
+	seedStaleUserSpaceMirror(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "admin")
+	f := NewFacade(nil, nil, nil)
+
+	noticeID, original, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Original title", "Original body.")
+	if err != nil {
+		t.Fatalf("CreateNotice() = %v, want nil", err)
+	}
+
+	_, err = f.UpdateNoticeContent(centreUserCtx(ctx, centreTestStaffCandidate), centreTestSpaceID, noticeID, "Rewritten by a demoted ex-admin", "Rewritten body.")
+	if !errors.Is(err, facade.ErrForbidden) {
+		t.Errorf("UpdateNoticeContent() error = %v, want facade.ErrForbidden -- a demoted caller's stale \"admin\" mirror must not grant staff authority", err)
+	}
+
+	stored, err := dal4communitycentrum.NewStore(db).GetNotice(ctx, string(centreTestSpaceID), noticeID)
+	if err != nil {
+		t.Fatalf("GetNotice() = %v, want nil", err)
+	}
+	if stored.Title != original.Title || stored.Body != original.Body {
+		t.Errorf("stored notice = %+v, want it byte-identical to the original after a refused edit", stored)
+	}
+}
+
+func TestUpdateNoticeContent_PromotedContactBriefRoleIsAccepted(t *testing.T) {
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
+	// Live: the contact brief shows the promotion -- "admin".
+	grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "admin")
+	// Stale: the UserDbo mirror predates the promotion and still says
+	// "member". If this were still consulted (the pre-fix bug), the edit
+	// below would wrongly be refused.
+	seedStaleUserSpaceMirror(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "member")
+	f := NewFacade(nil, nil, nil)
+
+	noticeID, _, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Original title", "Original body.")
+	if err != nil {
+		t.Fatalf("CreateNotice() = %v, want nil", err)
+	}
+
+	updated, err := f.UpdateNoticeContent(centreUserCtx(ctx, centreTestStaffCandidate), centreTestSpaceID, noticeID, "Edited by a freshly promoted admin", "Edited body.")
+	if err != nil {
+		t.Fatalf("UpdateNoticeContent() = %v, want nil -- a promoted caller's live \"admin\" contact brief must grant staff authority even though their UserDbo mirror is stale", err)
+	}
+	if updated.Title != "Edited by a freshly promoted admin" {
+		t.Errorf("Title = %q, want the promoted admin's edit to apply", updated.Title)
+	}
+	if updated.LastEditedBy != centreTestStaffCandidate {
+		t.Errorf("LastEditedBy = %q, want the promoted admin %q recorded", updated.LastEditedBy, centreTestStaffCandidate)
+	}
+}
+
+// TestSetNoticePinnedUntil_NonAuthorPlainMemberIsForbidden and
+// TestSetNoticePinnedUntil_StaffMayPinAnothersNotice prove pinning follows
+// the SAME author-or-staff rule as editing content -- both funnel through
+// the same updateNotice core (requireAuthorOrStaff), so there is exactly one
+// place this policy could silently diverge per action, and these tests pin
+// pinning specifically.
+func TestSetNoticePinnedUntil_NonAuthorPlainMemberIsForbidden(t *testing.T) {
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestOutside)
+	f := NewFacade(nil, nil, nil)
+	store := dal4communitycentrum.NewStore(db)
+
+	noticeID, original, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Title", "Body")
+	if err != nil {
+		t.Fatalf("CreateNotice() = %v, want nil", err)
+	}
+
+	pin := time.Date(2026, 9, 3, 12, 0, 0, 0, time.UTC)
+	_, err = f.SetNoticePinnedUntil(centreUserCtx(ctx, centreTestOutside), centreTestSpaceID, noticeID, &pin)
+	if !errors.Is(err, facade.ErrForbidden) {
+		t.Errorf("SetNoticePinnedUntil() error = %v, want facade.ErrForbidden for a non-author, non-staff member", err)
+	}
+
+	stored, err := store.GetNotice(ctx, string(centreTestSpaceID), noticeID)
+	if err != nil {
+		t.Fatalf("GetNotice() = %v, want nil", err)
+	}
+	if (stored.PinnedUntil == nil) != (original.PinnedUntil == nil) {
+		t.Errorf("stored PinnedUntil = %v, want it byte-identical to the original (nil) after a refused pin", stored.PinnedUntil)
+	}
+}
+
+func TestSetNoticePinnedUntil_StaffMayPinAnothersNotice(t *testing.T) {
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
+	grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "owner")
+	f := NewFacade(nil, nil, nil)
+
+	noticeID, _, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Title", "Body")
+	if err != nil {
+		t.Fatalf("CreateNotice() = %v, want nil", err)
+	}
+
+	pin := time.Date(2026, 9, 3, 12, 0, 0, 0, time.UTC)
+	pinned, err := f.SetNoticePinnedUntil(centreUserCtx(ctx, centreTestStaffCandidate), centreTestSpaceID, noticeID, &pin)
+	if err != nil {
+		t.Fatalf("SetNoticePinnedUntil() by an owner = %v, want nil", err)
+	}
+	if pinned.PinnedUntil == nil || !pinned.PinnedUntil.Equal(pin) {
+		t.Errorf("PinnedUntil = %v, want %v", pinned.PinnedUntil, pin)
+	}
+}
+
+// TestSetNoticeStatus_NonAuthorPlainMemberIsForbiddenToArchive and
+// TestSetNoticeStatus_StaffMayArchiveAnothersNotice are archiving's half of
+// "pin and archive follow the same rule".
+func TestSetNoticeStatus_NonAuthorPlainMemberIsForbiddenToArchive(t *testing.T) {
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestOutside)
+	f := NewFacade(nil, nil, nil)
+	store := dal4communitycentrum.NewStore(db)
+
+	noticeID, _, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Title", "Body")
+	if err != nil {
+		t.Fatalf("CreateNotice() = %v, want nil", err)
+	}
+
+	_, err = f.SetNoticeStatus(centreUserCtx(ctx, centreTestOutside), centreTestSpaceID, noticeID, models4communitycentrum.NoticeStatusArchived)
+	if !errors.Is(err, facade.ErrForbidden) {
+		t.Errorf("SetNoticeStatus() error = %v, want facade.ErrForbidden for a non-author, non-staff member", err)
+	}
+
+	stored, err := store.GetNotice(ctx, string(centreTestSpaceID), noticeID)
+	if err != nil {
+		t.Fatalf("GetNotice() = %v, want nil", err)
+	}
+	if stored.Status != models4communitycentrum.NoticeStatusPublished {
+		t.Errorf("stored Status = %q, want it unchanged at published after a refused archive", stored.Status)
+	}
+}
+
+func TestSetNoticeStatus_StaffMayArchiveAnothersNotice(t *testing.T) {
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestStaffCandidate)
+	grantSpaceRoles(t, db, ctx, centreTestSpaceID, centreTestStaffCandidate, "contributor")
+	f := NewFacade(nil, nil, nil)
+
+	noticeID, _, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Title", "Body")
+	if err != nil {
+		t.Fatalf("CreateNotice() = %v, want nil", err)
+	}
+
+	archived, err := f.SetNoticeStatus(centreUserCtx(ctx, centreTestStaffCandidate), centreTestSpaceID, noticeID, models4communitycentrum.NoticeStatusArchived)
+	if err != nil {
+		t.Fatalf("SetNoticeStatus() by a contributor = %v, want nil", err)
+	}
+	if archived.Status != models4communitycentrum.NoticeStatusArchived {
+		t.Errorf("Status = %q, want archived", archived.Status)
+	}
+	if archived.LastEditedBy != centreTestStaffCandidate {
+		t.Errorf("LastEditedBy = %q, want the archiving staff member %q recorded", archived.LastEditedBy, centreTestStaffCandidate)
+	}
+}
+
+// TestUpdateNoticeContentAndPin_NonAuthorPlainMemberIsForbidden covers the
+// SAME rule at the entry point the PUT .../notices/:noticeId route actually
+// calls (Task 5), so the policy is proven at the exact call site production
+// traffic uses, not only at the two narrower wrapper methods above.
+func TestUpdateNoticeContentAndPin_NonAuthorPlainMemberIsForbidden(t *testing.T) {
+	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestOutside)
+	f := NewFacade(nil, nil, nil)
+	store := dal4communitycentrum.NewStore(db)
+
+	noticeID, original, err := f.CreateNotice(centreUserCtx(ctx, centreTestMember), centreTestSpaceID, "Original title", "Original body.")
+	if err != nil {
+		t.Fatalf("CreateNotice() = %v, want nil", err)
+	}
+
+	pin := time.Date(2026, 9, 5, 10, 0, 0, 0, time.UTC)
+	_, err = f.UpdateNoticeContentAndPin(centreUserCtx(ctx, centreTestOutside), centreTestSpaceID, noticeID, "Hijacked", true, "Hijacked", true, &pin, true)
+	if !errors.Is(err, facade.ErrForbidden) {
+		t.Errorf("UpdateNoticeContentAndPin() error = %v, want facade.ErrForbidden for a non-author, non-staff member", err)
+	}
+
+	stored, err := store.GetNotice(ctx, string(centreTestSpaceID), noticeID)
+	if err != nil {
+		t.Fatalf("GetNotice() = %v, want nil", err)
+	}
+	if stored.Title != original.Title || stored.Body != original.Body || stored.PinnedUntil != nil {
+		t.Errorf("stored notice = %+v, want it byte-identical to the original after a refused combined write", stored)
+	}
+}
+
+// TestUpdateNoticeContent_NonMemberIsRefusedBeforeAnyNoticeRead proves the
+// guard order the founder decision requires stays unchanged: a caller who is
+// not a member of the centre at all is refused by RequireCentreMember
+// (facade.ErrUnauthorized) BEFORE the notice is ever read, regardless of
+// whether noticeID exists. A non-member gets the exact same error either
+// way, so nothing about a specific notice's existence leaks to someone who
+// was never a member -- distinguishing this from
+// TestUpdateNoticeContent_NonAuthorPlainMemberIsForbidden's
+// facade.ErrForbidden, which is only ever reachable AFTER membership already
+// passed.
+func TestUpdateNoticeContent_NonMemberIsRefusedBeforeAnyNoticeRead(t *testing.T) {
+	ctx, _ := newCentreTestSpace(t, true, centreTestMember)
+	f := NewFacade(nil, nil, nil)
+	nonMember := centreUserCtx(ctx, centreTestOutside)
+
+	_, err := f.UpdateNoticeContent(nonMember, centreTestSpaceID, "does-not-exist-at-all", "Title", "Body")
+	if err == nil {
+		t.Fatal("UpdateNoticeContent() = nil, want an error for a non-member")
+	}
+	if !errors.Is(err, facade.ErrUnauthorized) {
+		t.Errorf("UpdateNoticeContent() error = %v, want facade.ErrUnauthorized (membership refusal), regardless of the unknown notice id", err)
+	}
+	if dalrecord.IsNotFound(err) {
+		t.Error("UpdateNoticeContent() must not surface a not-found error to a non-member -- that would leak whether a notice exists to a caller who is not even a centre member")
 	}
 }

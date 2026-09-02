@@ -514,7 +514,7 @@ asserting the space-module document is unchanged after a successful authorizatio
 ### Task 4: Four facade write methods with server-authoritative provenance
 
 **Id:** task-4
-**Verifies:** communitycentrum/notices#ac:author-and-created-at-are-server-set, communitycentrum/notices#ac:existing-notice-title-and-body-can-be-corrected, communitycentrum/notices#ac:pin-can-be-set-extended-or-cancelled-after-creation, communitycentrum/notices#ac:archiving-hides-but-does-not-delete
+**Verifies:** communitycentrum/notices#ac:author-and-created-at-are-server-set, communitycentrum/notices#ac:existing-notice-title-and-body-can-be-corrected, communitycentrum/notices#ac:pin-can-be-set-extended-or-cancelled-after-creation, communitycentrum/notices#ac:archiving-hides-but-does-not-delete, communitycentrum/notices#ac:only-author-or-staff-can-edit
 **Depends-On:** 2, 3
 **Status:** complete
 
@@ -550,30 +550,84 @@ stamps `UpdatedAt`/`LastEditedBy` **once**, and commits. `UpdateNoticeContent` a
 only its own fields), and the `PUT` handler passes a mutation carrying both. One request
 is one transaction either way; there is no window in which a notice is half-updated.
 
+**Amendment 2026-09-02 (founder decision): only the author or centre staff may
+edit, pin, or archive an EXISTING notice.** v1 originally shipped any-member
+edit; the founder has since narrowed `REQ:edit-and-pin-existing-notice` to
+`ac:only-author-or-staff-can-edit`. Create is unaffected (still member-only,
+via `RequireCentreMember` alone). "Staff" is **not** a cc-local concept: it
+reuses `facade4invitus.AuthorityConferringSpaceMemberRoles`
+(`sneat-core-modules/invitus/facade4invitus/grantable_member_role.go:52` —
+owner/admin/creator/contributor) via that package's own
+`HasSpaceManagementAuthority(roles []string) bool` predicate, the same table
+and predicate the fleet already uses wherever a caller must hold authority
+over a Space (e.g. `contactus/backend`'s `canManageMembership`) — no second,
+competing role list.
+
+The caller's roles are resolved by extending Task 3's `RequireCentreMember`
+guard: it now returns `(callerRoles []string, err error)` instead of just
+`error`, reading them from the caller's OWN `dbo4userus.UserDbo.Spaces[spaceID].Roles`
+(`UserSpaceBrief`) INSIDE the same `GetRecords`/`GetMulti` call it already
+makes for the `ext/communitycentrum` module document — one more key in the
+same batched read, not a second database round trip. A new unexported
+`requireAuthorOrStaff(actorID, authorID string, callerRoles []string) error`
+in `notice_write.go` enforces `actorID == authorID || HasSpaceManagementAuthority(callerRoles)`,
+returning `facade.ErrForbidden` (403-shaped, distinct from
+`RequireCentreMember`'s `facade.ErrUnauthorized`) on failure. `updateNotice`
+calls it inside `store.UpdateNotice`'s mutate callback, AFTER `exists` is
+confirmed and BEFORE any field is mutated, for every non-create mutation —
+so a non-member is still refused by `RequireCentreMember`, before any notice
+is ever read (guard order unchanged: membership, then existence, then
+author-or-staff — no existence leak to a non-member), while a member who
+fails only the author-or-staff check learns nothing was written, not
+whether the notice exists (it already knows that; it is a member).
+
+Consequence for the this task's dependency chain: `sneat-core-modules` is
+bumped from `v0.65.13` to `v0.67.0` (the earliest release carrying
+`AuthorityConferringSpaceMemberRoles`), pulling `sneat-go-core` to `v0.67.4`
+and `sneat-ext-contracts/contactus` to `v0.12.4` along with it (Go's minimal
+version selection); this rides the same first `sneat-go` pin-bump checkpoint
+Task 6 already holds open, since `backend/v0.4.0` was not yet consumed there.
+
 **Acceptance (mapping):** a `PUT` carrying a changed Title and a changed `PinnedUntil`
 results in exactly **one** `UpdatedAt` value, not two, and if the write fails **neither**
 field has changed — the notice is byte-identical to before the request.
 
 **Acceptance:** a create carrying a spoofed `AuthorID`, `CreatedAt`, `UpdatedAt` and
 `LastEditedBy` stores the caller's own id and the server's clock for all four; an edit
-changes Title/Body while leaving `AuthorID`/`CreatedAt` byte-identical **and** advancing
-`UpdatedAt`/`LastEditedBy` to the editor; a pin can be set, extended and cleared back to
-`nil` on an already-published notice; archiving leaves the document present with
-`Status: archived` plus the archiving member and time recorded, and republishing
-restores it.
+by the notice's own author OR by a caller holding centre-staff authority changes
+Title/Body while leaving `AuthorID`/`CreatedAt` byte-identical **and** advancing
+`UpdatedAt`/`LastEditedBy` to the editor; a centre member who is neither the author
+nor staff is refused with `facade.ErrForbidden` and the stored notice is unchanged; a
+pin can be set, extended and cleared back to `nil` on an already-published notice by
+the author or staff, and refused the same way otherwise; archiving leaves the document
+present with `Status: archived` plus the archiving member and time recorded, and
+republishing restores it, again gated by the same author-or-staff rule.
 **Tests:** `backend/facade4communitycentrum/notice_write_test.go` over
 `sneatcoretesting.SetupMemoryDB(t)` — one test per AC above, including
 `TestCreateNotice_IgnoresClientSuppliedProvenance` (all four fields),
-`TestUpdateNoticeContent_KeepsAuthorAndCreatedAtButRecordsTheEditor`,
+`TestUpdateNoticeContent_KeepsAuthorAndCreatedAtButRecordsTheEditor` (editor now holds
+a staff role, per the 2026-09-02 amendment),
 `TestSetNoticeStatus_ArchiveIsReversibleAndNeverDeletes` (asserts the document still
 exists after archiving, with the archive actor recorded), and
 `TestUpdateNotice_ContentAndPinInOneRequestIsOneAtomicWrite` — one `UpdatedAt` for a
 combined change, and a forced mid-write failure leaves the stored notice byte-identical.
+The 2026-09-02 amendment adds
+`TestUpdateNoticeContent_AuthorMayEditOwnNotice`,
+`TestUpdateNoticeContent_NonAuthorPlainMemberIsForbidden`,
+`TestUpdateNoticeContent_StaffMayEditAnothersNotice` (table-driven over every role in
+`AuthorityConferringSpaceMemberRoles`, plus a plain `"member"` role proven insufficient),
+`TestSetNoticePinnedUntil_NonAuthorPlainMemberIsForbidden`/`_StaffMayPinAnothersNotice`,
+`TestSetNoticeStatus_NonAuthorPlainMemberIsForbiddenToArchive`/`_StaffMayArchiveAnothersNotice`,
+`TestUpdateNoticeContentAndPin_NonAuthorPlainMemberIsForbidden` (the actual `PUT` entry
+point), and `TestUpdateNoticeContent_NonMemberIsRefusedBeforeAnyNoticeRead` (proves the
+no-existence-leak guard order); `centre_access_test.go` adds
+`TestRequireCentreMember_ReturnsCallerRolesFromTheirUserSpaceBrief` and
+`TestRequireCentreMember_MemberWithNoRoleBriefGetsNilCallerRoles`.
 
 ### Task 5: `api4communitycentrum` routes, and `Extension()` registers them
 
 **Id:** task-5
-**Verifies:** communitycentrum/notices#ac:anonymous-write-is-refused-before-membership-is-checked
+**Verifies:** communitycentrum/notices#ac:anonymous-write-is-refused-before-membership-is-checked, communitycentrum/notices#ac:only-author-or-staff-can-edit
 **Depends-On:** 4
 **Status:** complete
 
@@ -615,35 +669,81 @@ constant's comment.
 `const4communitycentrum.Extension()` gains `extension.RegisterRoutes(registerRoutes)`.
 Route errors go in a sibling `route_errors.go`, per the gametable layout.
 
+**Amendment 2026-09-02 (founder decision): `returnNoticeError` distinguishes
+two different 403s.** Task 4's `requireAuthorOrStaff` raises `facade.ErrForbidden`,
+a sentinel distinct from `RequireCentreMember`'s `facade.ErrUnauthorized` --
+both map to HTTP 403, but `returnNoticeError` (`notice_routes.go`) now carries
+a SEPARATE `case errors.Is(err, facade.ErrForbidden)` branch with its own
+client-facing message ("only the notice's author or centre staff may make
+this change"), rather than falling into the not-a-member message. No route
+path or method changed; this is a response-body/error-mapping change only.
+
 **Acceptance:** an unauthenticated request is refused **by the verifier**, before the
 handler body runs and before `dal4spaceus` is consulted at all; `Extension()`'s
 registered route table contains exactly the three routes above — one `POST`, two `PUT`,
 no `PATCH`, no read route; a maximal legitimate payload (4,000 CJK runes + a 140-rune
-Title) passes the verifier and is then judged by `Validate()`, not by content length.
+Title) passes the verifier and is then judged by `Validate()`, not by content length; a
+centre member who is neither a notice's author nor centre staff gets a 403 whose body
+names that reason specifically, distinct from the not-a-member 403.
 **Tests:** `backend/api4communitycentrum/notice_routes_test.go` (anonymous request →
 refused with no facade call, asserted via a spy; plus
 `TestNoticeRoutes_MaximalMultibyteBodyIsNotRefusedByContentLength`) and
 `backend/const4communitycentrum/module_test.go` extended with
 `TestExtension_RegistersNoticeRoutesAndNoReadRoute` — the mirror of gametable's own
 `TestRegisterRoutes_HasNoVenueSummaryRoute` — asserting the methods as well as the paths.
+The 2026-09-02 amendment adds, in `notice_routes_member_test.go`:
+`TestHandleUpdateNoticeContentAndPin_NonAuthorPlainMemberIsForbidden` (real route,
+asserts the 403 body's `error.code`/`error.message` distinguish this from the
+not-a-member case) and `TestHandleUpdateNoticeContentAndPin_StaffMayEditAnothersNotice`
+(the success half, staff role seeded via a new `grantMemberRouteStaffRole` test helper).
 
-### Task 6: Backend release → HELD pin-bump checkpoint
+### Task 6: Backend release → automated pin-bump (checkpoint dropped by founder decision)
 
 **Id:** task-6
 **Depends-On:** 5
-**Status:** planning
+**Status:** in_progress
 
 No AC: this is release mechanics, and saying so is more honest than attaching one.
-Merging Tasks 1–5 to `main` makes `backend-ci.yml` auto-tag `backend/vX.Y.Z`. That tag
-then **stops**. Bumping `sneat-go/go.mod`'s `github.com/sneat-co/communitycentrum/backend`
-pin off `v0.2.0` and deploying `sneat-go` is a **user-gated batched checkpoint** — a
-`sneat-go` merge auto-deploys production, so it is batched with the other pins waiting
-at that checkpoint (see `docs/defects/sneat-go-notfound-cors.md`, where sneat-go PR
-\#1037 is held for the same reason). No `sneat-go` code change is needed: the extension
-is already registered at `sneat_main.go:433` and `extension.RegisterRoutes` is generic.
 
-**Acceptance:** the tag exists and its version is recorded in this plan's board note;
-the pin bump is *raised* at the checkpoint and not merged by this stream. The frontend
+Merging PR #42 (Tasks 1–5, squash-merged `b5772dc351b44b60d544a4534b3c7bc116f1737f`) to
+`main` made `backend-ci.yml` auto-tag **`backend/v0.4.0`** (2026-09-02, `feat` →
+minor bump, `tag_prefix: backend/v`; prior tag was `v0.3.1`, not the `v0.2.0` this
+section originally named — that baseline was already six tags stale at review time,
+see the PR #42 re-review's SF-8/MB-2).
+
+This section previously said the tag then **stops** at a **user-gated batched
+checkpoint** before `sneat-go/go.mod`'s `github.com/sneat-co/communitycentrum/backend`
+pin is bumped. That premise was found **false** during PR #42's adversarial review
+(MB-2): `sneat-go`'s Renovate config (`.github/renovate.json` extending
+`sneat-renovate-go` + `strongo/cicd`) groups every `github.com/sneat-co/**`-sourced
+minor/patch bump into a `sneat-co dependencies` PR with `automerge: true`, and
+`sneat-go/deploy-cloudrun.yml` auto-deploys Cloud Run on every green Go CI on `main` —
+no human gate anywhere in that chain. The founder's resolution (2026-09-02): **the
+Renovate automerge stays; the manual gate is dropped.** So the pin bump and the
+Cloud Run deploy are expected to happen unattended, not to be raised at a batched
+checkpoint. No `sneat-go` code change is needed either way: the extension is already
+registered at `sneat_main.go:433` and `extension.RegisterRoutes` is generic.
+
+**How the pin actually lands — and why it hasn't yet.** Polled
+`gh pr list --repo sneat-co/sneat-go --search "author:app/renovate" --state all` every
+2 minutes for 30 minutes after the tag landed; no `renovate/sneat-co-dependencies` PR
+bumping `communitycentrum/backend` to `v0.4.0` appeared. This is not (only) the
+`strongo/cicd` schedule (`minimumReleaseAge: "1 day"`, `schedule: ["* 0-3 * * 1"]`,
+Monday 00:00–03:59 Europe/Dublin): `sneat-go`'s Renovate is currently **deadlocked** —
+the `sneat-co dependencies` group runs in branch-automerge mode, which waits on status
+checks that never run on a branch with no open PR, so it has not automerged anything
+since 2026-08-18 (tracked on the Renovate dashboard, item #273). A separate lane is
+fixing the preset (converting that group to raise a real PR instead of a bare
+automerge branch) and forcing a re-run; the orchestrator has already ticked the
+dashboard checkbox to convert the stuck `sneat-co dependencies` branch to a PR. No
+manual pin bump was opened here, per the founder's instruction not to work around the
+automated path while that fix lands.
+
+**Acceptance:** the tag exists (`backend/v0.4.0` @ `b5772dc351b44b60d544a4534b3c7bc116f1737f`)
+and its version is recorded above. Still pending: the Renovate deadlock fix (#273)
+landing, the resulting `sneat-co dependencies` PR in `sneat-go` bumping the pin to
+`v0.4.0`, its merge, and the resulting Go CI + Cloud Run deploy on `sneat-go` `main` —
+not gated on further action from this stream once the Renovate fix is in. The frontend
 tasks below must be correct both before and after this lands.
 
 ### Task 7: Firestore preflight — no composite index, no rule change, declared == live
@@ -1154,9 +1254,15 @@ task above.
   `draft`/`pending-moderation` value is ever wanted, it changes Q1's filter value set
   but not its *shape*, so it would not reopen the index decision. Inherited from the
   Feature's own Open Questions; blocks nothing.
-- **Should editing be narrowed to author-only?** v1 ships any-member edit (the Feature's
-  explicit policy). A later narrowing is a Task 4 change plus a UI affordance change in
-  Task 10, not a schema change. Blocks nothing.
+- **RESOLVED 2026-09-02.** Editing is narrowed, but not to author-only: the founder
+  ruled that editing, pinning, and archiving an EXISTING notice requires the caller to
+  be either the notice's author OR a holder of centre-staff authority
+  (`facade4invitus.AuthorityConferringSpaceMemberRoles`) — see Task 4's 2026-09-02
+  amendment above and the Feature's `ac:only-author-or-staff-can-edit`. This landed as
+  a Task 4 change (`requireAuthorOrStaff`) plus a Task 3 signature extension
+  (`RequireCentreMember` now also returns `callerRoles`); Task 10's UI affordance
+  change (hide edit/pin/archive actions for a plain member on someone else's notice)
+  remains open, tracked there rather than reopened here.
 - **A Feature/plan edit is owed: the "four facade methods" are now three-plus-two-unused
   in the shipped v1 HTTP surface (review round, SF-5 on PR #42).** The Feature's
   Architecture section and this plan's Task 4 name exactly four `facade4communitycentrum`
