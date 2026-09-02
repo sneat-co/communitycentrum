@@ -131,6 +131,18 @@ func (r *UpdateNoticeRequest) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
 	}
+	// A top-level JSON `null` unmarshals into a nil map with NO error --
+	// encoding/json's documented behaviour for "null" against any pointer- or
+	// map-typed destination -- so without this check it was silently treated
+	// the same as `{}` (every *Set flag stays false): a PUT with a literal
+	// `null` body returned 200 with a no-op update, rather than the 400 an
+	// obviously-malformed request body should get (review round, R-2). `[]`
+	// and `"a string"` already 400 here because they fail the map-typed
+	// Unmarshal above with a type error; `null` is the one JSON value that
+	// unmarshals cleanly into a nil map, so it needs its own check.
+	if raw == nil {
+		return fmt.Errorf("request body must be a JSON object, got null")
+	}
 
 	if titleRaw, ok := raw["title"]; ok && !isJSONNull(titleRaw) {
 		var title string

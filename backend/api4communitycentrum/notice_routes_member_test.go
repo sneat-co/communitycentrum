@@ -254,6 +254,28 @@ func TestHandleSetNoticeStatus_UnknownStatusIsBadRequest_RealDecodePath(t *testi
 	}
 }
 
+// TestHandleUpdateNoticeContentAndPin_TopLevelNullBodyIsBadRequest_RealDecodePath
+// is R-2 (re-review round, post 160452c): a literal top-level JSON `null`
+// body used to unmarshal into UpdateNoticeRequest's presence-detecting map as
+// a nil map with NO error, so every *Set flag stayed false -- indistinguishable
+// from `{}` -- and the route returned 200 for a no-op update instead of
+// refusing an obviously-malformed body with 400. Driven through the real
+// decode path (asMember, not stubVerification) so it would have failed
+// against the original UnmarshalJSON, the same structural requirement MB-1
+// established.
+func TestHandleUpdateNoticeContentAndPin_TopLevelNullBodyIsBadRequest_RealDecodePath(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	asMember(t, memberRouteMember)
+
+	req := realRequest(t, ctx, http.MethodPut, updateNoticeURL, nil)
+	w := httptest.NewRecorder()
+	handleUpdateNoticeContentAndPin(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("status = %d, want 400 for a top-level JSON null body, body: %s", w.Code, w.Body.String())
+	}
+}
+
 // TestHandleCreateNotice_MemberSucceeds_RealDecodePath is the sanity check
 // alongside the three cases above: the real pipeline must still accept a
 // VALID request and reach the facade, not merely reject invalid ones.

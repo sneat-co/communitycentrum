@@ -392,15 +392,30 @@ func TestUpdateNoticeContentAndPin_PartialUpdateLeavesUnsetFieldsUntouched(t *te
 	store := dal4communitycentrum.NewStore(db)
 
 	pin := time.Date(2026, 9, 5, 10, 0, 0, 0, time.UTC)
+	editedAt := time.Date(2026, 9, 2, 12, 0, 0, 0, time.UTC)
+	fixedClock(t, editedAt)
 	noticeID, original, err := f.CreateNotice(member, centreTestSpaceID, "Original title", "Original body.")
 	if err != nil {
 		t.Fatalf("CreateNotice() = %v, want nil", err)
 	}
-	if _, err := f.SetNoticePinnedUntil(member, centreTestSpaceID, noticeID, &pin); err != nil {
+	pinnedAt := editedAt.Add(time.Hour)
+	fixedClock(t, pinnedAt)
+	beforeNoOp, err := f.SetNoticePinnedUntil(member, centreTestSpaceID, noticeID, &pin)
+	if err != nil {
 		t.Fatalf("SetNoticePinnedUntil() = %v, want nil", err)
 	}
 
-	t.Run("setting nothing (the PUT{} case) changes nothing", func(t *testing.T) {
+	// R-1 (re-review round): a mutation that sets no field must not be a
+	// write at all -- not just "the caller-visible fields happen to come
+	// back unchanged". The earlier version still opened a transaction and
+	// unconditionally re-stamped UpdatedAt/LastEditedBy even for PUT{},
+	// which cost a Firestore write for nothing and let any member (v1's
+	// any-member-edits policy) silently take the last-editor slot on
+	// someone else's notice with an empty body. fixedClock advances the
+	// clock again here specifically so a write-that-shouldn't-happen would
+	// be observable as a changed UpdatedAt.
+	fixedClock(t, pinnedAt.Add(time.Hour))
+	t.Run("setting nothing (the PUT{} case) changes nothing, including UpdatedAt/LastEditedBy", func(t *testing.T) {
 		updated, err := f.UpdateNoticeContentAndPin(member, centreTestSpaceID, noticeID, "", false, "", false, nil, false)
 		if err != nil {
 			t.Fatalf("UpdateNoticeContentAndPin() = %v, want nil for a no-op partial update", err)
@@ -413,6 +428,12 @@ func TestUpdateNoticeContentAndPin_PartialUpdateLeavesUnsetFieldsUntouched(t *te
 		}
 		if updated.PinnedUntil == nil || !updated.PinnedUntil.Equal(pin) {
 			t.Errorf("PinnedUntil = %v, want it unchanged at %v -- a PUT{} must not clear an existing pin", updated.PinnedUntil, pin)
+		}
+		if updated.UpdatedAt == nil || !updated.UpdatedAt.Equal(*beforeNoOp.UpdatedAt) {
+			t.Errorf("UpdatedAt = %v, want it unchanged at %v -- a no-op update must not be a write (R-1)", updated.UpdatedAt, beforeNoOp.UpdatedAt)
+		}
+		if updated.LastEditedBy != beforeNoOp.LastEditedBy {
+			t.Errorf("LastEditedBy = %q, want it unchanged at %q -- a no-op update must not let a caller take the last-editor slot (R-1)", updated.LastEditedBy, beforeNoOp.LastEditedBy)
 		}
 	})
 

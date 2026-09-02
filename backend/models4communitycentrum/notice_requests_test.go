@@ -172,6 +172,22 @@ func TestUpdateNoticeRequest_UnmarshalJSON_RejectsMalformedTopLevelJSON(t *testi
 	}
 }
 
+// TestUpdateNoticeRequest_UnmarshalJSON_RejectsTopLevelNull is R-2
+// (re-review round, post 160452c): unlike `[]` above, a top-level `null`
+// unmarshals CLEANLY into the intermediate map[string]json.RawMessage --
+// encoding/json's documented behaviour, no error -- leaving raw nil. Before
+// this check, that nil map was indistinguishable from `{}`'s empty-but-non-nil
+// map: every *Set flag stayed false and the request was silently accepted as
+// a no-op update. `raw == nil` after a successful top-level unmarshal is the
+// one signal that separates "the body was literally null" from "the body was
+// an object with nothing in it".
+func TestUpdateNoticeRequest_UnmarshalJSON_RejectsTopLevelNull(t *testing.T) {
+	var r UpdateNoticeRequest
+	if err := json.Unmarshal([]byte(`null`), &r); err == nil {
+		t.Error("Unmarshal(null) = nil, want a decode error -- a top-level null must not be silently treated as {}")
+	}
+}
+
 func TestUpdateNoticeRequest_Validate(t *testing.T) {
 	t.Run("{} is valid -- an update that touches nothing is not itself an error", func(t *testing.T) {
 		r := unmarshalUpdateNoticeRequest(t, `{}`)

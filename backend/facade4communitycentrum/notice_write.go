@@ -79,6 +79,23 @@ func (f Facade) updateNotice(ctx facade.ContextWithUser, spaceID coretypes.Space
 	actorID := ctx.User().GetUserID()
 	now := timeNow()
 
+	// A mutation that sets no field is a legal no-op -- PUT{}, or an
+	// "unchanged" save from a client -- but it is not a write. Fixed in the
+	// re-review round (R-1): the earlier version always opened a transaction
+	// here and unconditionally re-stamped UpdatedAt/LastEditedBy even for
+	// this case, so an empty PUT cost a Firestore write for nothing and let
+	// any member (v1's any-member-edits policy) silently take the
+	// last-editor slot on someone else's notice with an empty body. A no-op
+	// update is now answered with a plain read: no transaction, no write,
+	// UpdatedAt/LastEditedBy untouched. isCreate is excluded from this
+	// short-circuit defensively -- every current call site that sets
+	// isCreate also sets setTitle/setBody, so this never actually fires for
+	// a create, but a future caller must not have its create silently turn
+	// into a read.
+	if !mutation.isCreate && !mutation.setTitle && !mutation.setBody && !mutation.setPinnedUntil && !mutation.setStatus {
+		return store.GetNotice(ctx, string(spaceID), noticeID)
+	}
+
 	return store.UpdateNotice(ctx, string(spaceID), noticeID, func(current *models4communitycentrum.NoticeDbo, exists bool) (*models4communitycentrum.NoticeDbo, error) {
 		if mutation.isCreate {
 			if exists {
