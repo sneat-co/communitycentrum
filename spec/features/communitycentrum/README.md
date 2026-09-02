@@ -41,6 +41,7 @@ against real rooms, and let a stranger find and book the hall — is sequenced i
 | [public-venue-calendar](public-venue-calendar/README.md) | A visitor sees what is on at the centre and in each room, without an account; each room has its own page. |
 | [public-happening-page](public-happening-page/README.md) | A visitor sees one happening: what it is, when, which room, and whether it can be booked. |
 | [slot-booking](slot-booking/README.md) | A visitor picks a slot and books it, capacity-checked, confirmed straight away or sent for approval per the room's setting. |
+| [notices](notices/README.md) | NoticeBoard.cc's own community notice board — a cc-owned `NoticeDbo{Title,Body,AuthorID,CreatedAt,PinnedUntil?,Status}` model, member-posted and member-read, distinct from ToGethered's `regularNotices` receipts. |
 | [centre-subscription](centre-subscription/README.md) | Registering a centre includes taking its subscription: $15/mo or $99/yr per centre, via Stripe Billing through paymentus. |
 | [room-availability](room-availability/README.md) | A centre publishes when each asset can be booked; bookable time is stated, never inferred from the absence of bookings. |
 | [booking-policy](booking-policy/README.md) | Per asset and per happening: who may book, how long a pending hold lasts, and what a booking requires — approval, a deposit, or nothing. |
