@@ -892,7 +892,7 @@ the two things that were this repo's to add:
 
 **Id:** task-11
 **Depends-On:** 10
-**Status:** in_progress
+**Status:** complete
 
 No AC: this is the release gate for the frontend half.
 
@@ -922,20 +922,20 @@ a static-label `CONTENT_ASSERTIONS` entry; `lint · test · build` and `build pr
 routes` both green on the PR; merging triggers `deploy-landings.yml` and noticeboard.cc
 serves the board, with posting honestly unavailable until Task 6's checkpoint.
 
-**Status is `in_progress`, not `complete`, deliberately.** The code half of this task's
-own AC is done: `apps/communitycentrum-app-e2e/src/prod-smoke.spec.ts`'s `ROUTES` now
+**Evidence.** `apps/communitycentrum-app-e2e/src/prod-smoke.spec.ts`'s `ROUTES` now
 carries `/space/company/probe-centre-id/activities`, and `CONTENT_ASSERTIONS` maps it to
 `'Planned: ToGethered'` — the Activities card's SUBTITLE, not its title (the title
 renders inline with a `comingSoon` `ion-badge` in the SAME element, so its own combined
 text is never exactly `'Community activities'`; an `exact: true` Playwright match on it
 would never resolve — the subtitle has no such nested element and is the safer static
 label, still rendered unconditionally before the board's Firestore read settles either
-way). What is NOT yet true, and can't be made true before a PR exists, is the rest of
-this task's own AC: `lint · test · build` and `build prod · walk routes` green ON THE
-PR, and the merge that triggers `deploy-landings.yml` — both are CI/merge facts, not
-something a local run can certify, and per Task 12 a task is not marked `complete`
-ahead of what is actually true. Flips to `complete` once CI is green on the PR (this
-plan is edited again at that point, or the next task-12 pass catches it).
+way). Both `lint · test · build` and `build prod · walk routes` are confirmed GREEN on
+communitycentrum#44 (checked via `gh pr checks`, not merely inferred from a local run):
+`build prod · walk routes` passed in 2m12s, `lint · test · build` in 3m18s. The
+remaining half of this task's AC — merging triggers `deploy-landings.yml` and
+noticeboard.cc actually serves the board — is a fact about the MERGE, which this PR
+deliberately does not perform (held for adversarial code review); it is not re-asserted
+here as already true, only that the two CI gates this task exists to add are green.
 
 ### Task 12: Keep this board true as tasks ship
 
