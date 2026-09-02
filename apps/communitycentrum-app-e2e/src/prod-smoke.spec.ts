@@ -44,6 +44,16 @@ const ROUTES = [
   // rooms/contacts above, so they need the same guard.
   '/space/company/probe-centre-id/calendar',
   '/space/company/probe-centre-id/dashboard',
+  // Notices v1 (spec/plans/notices-v1.md, Task 11): no dedicated notices
+  // route exists — the board is folded into the existing Activities section
+  // (Task 9's decision) — so THIS is the route the walk needs, and it is new
+  // here: Activities previously had nothing behind it worth prod-smoking.
+  // NoticesBoardComponent newly injects NoticesService (a Firestore
+  // ModuleSpaceItemService) and SneatUserService, exactly the class of
+  // platform-service injection that has produced NG0201 duplicate-peer
+  // failures in the production bundle before (see rooms/contacts/calendar/
+  // dashboard above) while staying green in unit tests.
+  '/space/company/probe-centre-id/activities',
   '/my',
 ];
 
@@ -62,6 +72,16 @@ const ANGULAR_ERROR = /NG0\d{3,4}/;
 const CONTENT_ASSERTIONS: Record<string, string> = {
   '/space/company/probe-centre-id/calendar': 'Centre calendar',
   '/space/company/probe-centre-id/dashboard': 'Your community centre',
+  // The Activities card SUBTITLE, NOT any notice content: the probe centre
+  // doesn't exist, so the notices Firestore read 404s/denies and never
+  // resolves — an assertion on rendered notices could never pass here (Task
+  // 11's own explicit constraint). "Planned: ToGethered" is a static label
+  // rendered unconditionally, before the board's read settles either way.
+  // (The card TITLE is deliberately not used here: it renders inline with a
+  // "Coming soon" ion-badge in the same element, so its own combined text is
+  // never exactly "Community activities" — an exact match would never
+  // resolve. The subtitle has no such nested element.)
+  '/space/company/probe-centre-id/activities': 'Planned: ToGethered',
 };
 
 for (const route of ROUTES) {

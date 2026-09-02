@@ -146,7 +146,63 @@ export interface Copy {
       /** Shown when the Contactus read fails. */
       error: string;
     };
-    activities: ScaffoldPageCopy;
+    /**
+     * Activities hosts BOTH the still-scaffold ToGethered timetable
+     * (`ScaffoldPageCopy`'s own title/cardTitle/lead/note) AND the real
+     * notice board (Task 9 folds it in here rather than an eighth nav item —
+     * see spec/plans/notices-v1.md's Open Questions on nav placement).
+     * `notices.heading` is a STATIC label rendered unconditionally, before
+     * any Firestore read completes — the prod-smoke content assertion for
+     * this route needs exactly that (Task 11), matching the calendar page's
+     * own `cardTitle` precedent.
+     */
+    activities: ScaffoldPageCopy & {
+      notices: {
+        /** Static heading above the notice list — renders before any data. */
+        heading: string;
+        /** Empty-state text when the centre has no published notices yet. */
+        empty: string;
+        /** Shown when the Firestore read fails. */
+        error: string;
+        /** Badge label on a currently-pinned notice. */
+        pinnedBadge: string;
+        /** Status label for a published notice. */
+        statusPublished: string;
+        /** Status label for an archived notice. */
+        statusArchived: string;
+        /** "Post a notice" button — opens the composer in create mode. */
+        postAction: string;
+        editAction: string;
+        archiveAction: string;
+        restoreAction: string;
+        cancelAction: string;
+        saveAction: string;
+        titleLabel: string;
+        bodyLabel: string;
+        pinToggleLabel: string;
+        pinUntilLabel: string;
+        /** Client-side cap message; `{limit}` is replaced with the rune limit. */
+        titleTooLong: string;
+        /** Client-side cap message; `{limit}` is replaced with the rune limit. */
+        bodyTooLong: string;
+        titleRequired: string;
+        /**
+         * Shown for a failed post/edit/archive/restore while the write route
+         * is not mounted yet (Task 6's checkpoint). States the consequence,
+         * names no cause — gametable/web/src/views/floor-plan-editor.ts's
+         * `unavailable()` precedent (REQ:honest-unavailable-until-mounted).
+         */
+        writeUnavailable: string;
+        /**
+         * Shown for a 403 on edit/pin/archive/restore — the founder's
+         * author-or-staff gate (notice-permissions.ts, notice-write.service.ts's
+         * `'forbidden'` result). A plain, client-owned denial message; never the
+         * server's own text (that server enforcement lives on a companion
+         * backend branch not yet merged at the time this ships).
+         */
+        forbidden: string;
+      };
+    };
     competitions: ScaffoldPageCopy;
   };
 }
