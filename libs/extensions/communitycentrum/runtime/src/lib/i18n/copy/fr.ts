@@ -114,6 +114,7 @@ export const fr: Copy = {
         statusPublished: 'Publiée',
         statusArchived: 'Archivée',
         postAction: 'Publier une annonce',
+        signInToPost: 'Connectez-vous pour publier une annonce',
         editAction: 'Modifier',
         archiveAction: 'Archiver',
         restoreAction: 'Restaurer',

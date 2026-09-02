@@ -115,6 +115,7 @@ export const en: Copy = {
         statusPublished: 'Published',
         statusArchived: 'Archived',
         postAction: 'Post a notice',
+        signInToPost: 'Sign in to post a notice',
         editAction: 'Edit',
         archiveAction: 'Archive',
         restoreAction: 'Restore',

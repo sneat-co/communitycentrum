@@ -12,8 +12,9 @@ import {
   IonSkeletonText,
   IonText,
 } from '@ionic/angular';
+import { Router } from '@angular/router';
 import { ErrorLogger, IIdAndBrief } from '@sneat/core';
-import { SneatUserService } from '@sneat/auth-core';
+import { loginRedirectPath, SneatUserService } from '@sneat/auth-core';
 import { CONTACTUS_SPACE_SERVICE, IContactBrief } from '@sneat/extension-contactus-contract';
 import { catchError, distinctUntilChanged, filter, of, switchMap, take } from 'rxjs';
 import { CommunitycentrumLanguageService } from '../../services/communitycentrum-language.service';
@@ -59,7 +60,10 @@ import { NoticeComposerComponent } from './notice-composer.component';
  *   including every signed-out one — `/space/:spaceType/:spaceID` carries no
  *   auth guard.
  * - **SF-6**: "Post a notice" is hidden for a signed-out visitor — the
- *   server's `verify.AuthenticationRequired(true)` can only refuse it.
+ *   server's `verify.AuthenticationRequired(true)` can only refuse it — and
+ *   (round 2, N-2) replaced by a "Sign in to post a notice" link into the
+ *   app's own `/login`, so the one page anonymous visitors can reach is a way
+ *   into the product rather than a dead end.
  */
 @Component({
   selector: 'communitycentrum-notices-board',
@@ -90,6 +94,10 @@ import { NoticeComposerComponent } from './notice-composer.component';
     } @else if ($currentUserID()) {
       <ion-item lines="none">
         <ion-button (click)="openCreate()">{{ page().postAction }}</ion-button>
+      </ion-item>
+    } @else {
+      <ion-item lines="none">
+        <ion-button fill="clear" (click)="signInToPost()">{{ page().signInToPost }}</ion-button>
       </ion-item>
     }
 
@@ -177,6 +185,7 @@ export class NoticesBoardComponent {
   private readonly writeService = inject(NoticeWriteService);
   private readonly userService = inject(SneatUserService);
   private readonly contactusSpaceService = inject(CONTACTUS_SPACE_SERVICE);
+  private readonly router = inject(Router);
   private readonly errorLogger = inject(ErrorLogger);
 
   readonly spaceID = input.required<string>();
@@ -320,6 +329,23 @@ export class NoticesBoardComponent {
   protected openCreate(): void {
     this.$editingNotice.set(undefined);
     this.$composerOpen.set(true);
+  }
+
+  /**
+   * N-2 (review round 2): a signed-out visitor gets a way IN rather than a
+   * blank where the Post button was. Sends them to the app's own `/login`
+   * page through `@sneat/auth-core`'s `loginRedirectPath` — the SAME helper
+   * `sneatAuthGuard` uses for every guarded route in the fleet, so the
+   * `/login#<path>` return-here convention is reused rather than re-derived
+   * (the login page reads `location.hash` and navigates back after sign-in).
+   * `router.url` is the board's current URL, i.e. the centre's Activities
+   * page, so they land back on the notice they wanted to answer.
+   */
+  protected signInToPost(): void {
+    const target = loginRedirectPath(this.router.url);
+    this.router
+      .navigateByUrl(target)
+      .catch(this.errorLogger.logErrorHandler(`Failed to navigate to ${target}`));
   }
 
   protected openEdit(notice: INoticeListItem): void {

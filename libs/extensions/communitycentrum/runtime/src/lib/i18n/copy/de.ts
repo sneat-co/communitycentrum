@@ -114,6 +114,7 @@ export const de: Copy = {
         statusPublished: 'Veröffentlicht',
         statusArchived: 'Archiviert',
         postAction: 'Ankündigung veröffentlichen',
+        signInToPost: 'Anmelden, um eine Ankündigung zu veröffentlichen',
         editAction: 'Bearbeiten',
         archiveAction: 'Archivieren',
         restoreAction: 'Wiederherstellen',

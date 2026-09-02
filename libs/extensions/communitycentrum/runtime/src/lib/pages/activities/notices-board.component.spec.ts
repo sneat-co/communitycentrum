@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 import { ErrorLogger } from '@sneat/core';
 import { SneatUserService } from '@sneat/auth-core';
@@ -59,6 +60,10 @@ describe('NoticesBoardComponent', () => {
       imports: [NoticesBoardComponent],
       providers: [
         provideIonicAngular(),
+        // N-2: the signed-out sign-in link navigates through the Router. The
+        // componentless route mirrors where this board actually lives, so the
+        // return-path assertion below is about a real URL.
+        provideRouter([{ path: 'space/:spaceType/:spaceID/activities', children: [] }]),
         {
           provide: NoticesService,
           useValue: {
@@ -81,7 +86,7 @@ describe('NoticesBoardComponent', () => {
             watchContactBriefs: vi.fn().mockReturnValue(options.contactBriefs ?? fakeContactBriefs(options.userUid, options.userRoles)),
           },
         },
-        { provide: ErrorLogger, useValue: { logError: vi.fn() } },
+        { provide: ErrorLogger, useValue: { logError: vi.fn(), logErrorHandler: vi.fn().mockReturnValue(vi.fn()) } },
       ],
     });
     const fixture = TestBed.createComponent(NoticesBoardComponent);
@@ -241,6 +246,37 @@ describe('NoticesBoardComponent', () => {
     it('hides "Post a notice" from a SIGNED-OUT visitor, whose Save could only fail', () => {
       const fixture = configure({ published: of([]) });
       expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Post a notice');
+    });
+
+    // N-2 (review round 2): hiding the button is honest but leaves a visitor
+    // arriving from search with nothing to do and no way in. The board is on
+    // the one route anonymous visitors can reach, so it carries the funnel.
+    it('offers a SIGNED-OUT visitor "Sign in to post a notice" instead of the Post button', () => {
+      const fixture = configure({ published: of([]) });
+      const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+      expect(text).toContain('Sign in to post a notice');
+      expect(text).not.toContain('Post a notice');
+    });
+
+    it('does NOT show the sign-in hint to a signed-in visitor, who gets the Post button', () => {
+      const fixture = configure({ published: of([]), userUid: 'me' });
+      const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+      expect(text).toContain('Post a notice');
+      expect(text).not.toContain('Sign in to post a notice');
+    });
+
+    it('sends the signed-out visitor to /login#<the page they were on> — @sneat/auth-core\'s own loginRedirectPath convention, so they come back to this board', async () => {
+      const fixture = configure({ published: of([]) });
+      const router = TestBed.inject(Router);
+      // Put the router on the board's real route first, so the assertion is
+      // about the RETURN path, not just about landing on /login.
+      await router.navigateByUrl('/space/company/space-1/activities');
+      const navigateByUrl = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+
+      (fixture.componentInstance as unknown as { signInToPost(): void }).signInToPost();
+
+      expect(navigateByUrl).toHaveBeenCalledTimes(1);
+      expect(navigateByUrl.mock.calls[0][0]).toBe('/login#/space/company/space-1/activities');
     });
 
     it('opens the composer on "Post a notice" and the board list still renders underneath it', () => {

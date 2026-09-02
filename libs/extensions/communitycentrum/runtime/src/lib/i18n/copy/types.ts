@@ -172,6 +172,17 @@ export interface Copy {
         statusArchived: string;
         /** "Post a notice" button — opens the composer in create mode. */
         postAction: string;
+        /**
+         * Shown to a SIGNED-OUT visitor in place of `postAction` — the space
+         * route carries no auth guard, so anyone can reach the board, and
+         * their Save could only be refused by the server's
+         * `verify.AuthenticationRequired(true)`. It is a link into the app's
+         * own `/login` page (via `@sneat/auth-core`'s `loginRedirectPath`,
+         * which brings them back here afterwards): the ecosystem-funnel
+         * default — every mini-app invites the visitor into a Sneat sign-in
+         * rather than leaving them a dead end (review round 2, N-2).
+         */
+        signInToPost: string;
         editAction: string;
         archiveAction: string;
         restoreAction: string;
