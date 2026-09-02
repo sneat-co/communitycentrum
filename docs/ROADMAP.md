@@ -246,8 +246,12 @@ There is no free trial; the published money-back guarantee (30 days monthly,
 
 ## Also later
 
-- **Community activities** — ToGethered already models `regularActivities`,
-  `regularOccurrences` and `regularNotices`. Extend it; do not design a schema.
+- **Community activities** — ToGethered already models `regularActivities` and
+  `regularOccurrences`. Extend it for the weekly timetable; do not design a
+  schema for that part. `regularNotices` is a per-member notification-sent
+  idempotency receipt, not notice content, so a community notice board still
+  needs its own NoticeBoard-owned model — that is a separate, unstarted piece
+  of work, not something ToGethered already covers.
 - **Local competitions** — Competios' public read API is live, but its UI is a
   standalone SSR app rather than a composable extension. See
   [`competios-ui-extraction-proposal.md`](competios-ui-extraction-proposal.md).

@@ -103,8 +103,8 @@ export const de: Copy = {
       title: 'Aktivitäten',
       cardTitle: 'Gemeinschaftsaktivitäten',
       subtitle: 'Geplant: ToGethered',
-      lead: 'Wochenplan, feste Gruppen und das Schwarze Brett der Gemeinschaft.',
-      note: 'Nutzt das Modell regularActivities, regularOccurrences und regularNotices von ToGethered. Die ToGethered-Oberfläche ist ein früher Entwurf, daher ist dieser Bereich ein Platzhalter im Fahrplan. Als bekannte Lücke erfasst.',
+      lead: 'Wochenplan und feste Gruppen.',
+      note: 'Basiert auf dem Modell regularActivities und regularOccurrences von ToGethered für den Wochenplan. Das regularNotices von ToGethered ist lediglich ein Marker dafür, dass einem Mitglied eine Benachrichtigung gesendet wurde, kein Ankündigungsinhalt — ein echtes Schwarzes Brett braucht ein eigenes, von NoticeBoard verwaltetes Modell, das separat geplant ist. Die ToGethered-Oberfläche ist ein früher Entwurf, daher ist dieser Bereich ein Platzhalter im Fahrplan. Als bekannte Lücke erfasst.',
       comingSoon: 'Demnächst',
     },
 

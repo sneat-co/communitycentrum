@@ -28,13 +28,6 @@ type RoomAssetWriter interface {
 	WriteRoomAsset(ctx context.Context, spaceID coretypes.SpaceID, room models4communitycentrum.RoomAssetSpec) error
 }
 
-// RegularNoticeReader reads a centre's ToGethered regular notices as thin
-// NoticeViews. The adapter reads models4togd.regularNotices; this port keeps
-// NoticeBoard free of any dependency on togethered/backend's DAL.
-type RegularNoticeReader interface {
-	ListNotices(ctx context.Context, spaceID coretypes.SpaceID) ([]models4communitycentrum.NoticeView, error)
-}
-
 // RegularActivityReader reads a centre's ToGethered regular activities as thin
 // ActivityViews (the weekly timetable). The adapter reads
 // models4togd.regularActivities; NoticeBoard never imports ToGethered's DAL.

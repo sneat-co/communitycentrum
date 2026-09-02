@@ -21,12 +21,10 @@ import (
 type fakeRig struct {
 	Happenings map[string]dto4calendarius.CreateHappeningRequest
 	Rooms      map[string]models4communitycentrum.RoomAssetSpec
-	notices    []models4communitycentrum.NoticeView
 	activities []models4communitycentrum.ActivityView
 
 	CreateHappenErr   error
 	WriteRoomErr      error
-	ListNoticesErr    error
 	ListActivitiesErr error
 
 	happeningSeq int
@@ -57,13 +55,6 @@ func (r *fakeRig) WriteRoomAsset(_ context.Context, _ coretypes.SpaceID, room mo
 	return nil
 }
 
-func (r *fakeRig) ListNotices(_ context.Context, _ coretypes.SpaceID) ([]models4communitycentrum.NoticeView, error) {
-	if r.ListNoticesErr != nil {
-		return nil, r.ListNoticesErr
-	}
-	return r.notices, nil
-}
-
 func (r *fakeRig) ListActivities(_ context.Context, _ coretypes.SpaceID) ([]models4communitycentrum.ActivityView, error) {
 	if r.ListActivitiesErr != nil {
 		return nil, r.ListActivitiesErr
@@ -73,7 +64,7 @@ func (r *fakeRig) ListActivities(_ context.Context, _ coretypes.SpaceID) ([]mode
 
 // newFacadeWith builds a Facade wired to rig for every port.
 func newFacadeWith(rig *fakeRig) Facade {
-	return NewFacade(rig, rig, rig, rig)
+	return NewFacade(rig, rig, rig)
 }
 
 func TestProvisionRooms(t *testing.T) {
@@ -84,7 +75,7 @@ func TestProvisionRooms(t *testing.T) {
 	}
 
 	t.Run("nil port is a no-op", func(t *testing.T) {
-		f := NewFacade(nil, nil, nil, nil)
+		f := NewFacade(nil, nil, nil)
 		assert.NoError(t, f.ProvisionRooms(ctx, "space-1", rooms))
 	})
 
@@ -118,7 +109,7 @@ func TestScheduleHappening(t *testing.T) {
 	}
 
 	t.Run("fails when port not wired", func(t *testing.T) {
-		f := NewFacade(nil, nil, nil, nil)
+		f := NewFacade(nil, nil, nil)
 		_, err := f.ScheduleHappening(ctx, "usr_1", req)
 		assert.Error(t, err)
 	})
@@ -142,39 +133,11 @@ func TestScheduleHappening(t *testing.T) {
 	})
 }
 
-func TestListNotices(t *testing.T) {
-	ctx := context.Background()
-
-	t.Run("fails when port not wired", func(t *testing.T) {
-		f := NewFacade(nil, nil, nil, nil)
-		_, err := f.ListNotices(ctx, "space-1")
-		assert.Error(t, err)
-	})
-
-	t.Run("propagates reader error", func(t *testing.T) {
-		rig := newFakeRig()
-		rig.ListNoticesErr = errors.New("read failed")
-		f := newFacadeWith(rig)
-		_, err := f.ListNotices(ctx, "space-1")
-		assert.Error(t, err)
-	})
-
-	t.Run("returns notices", func(t *testing.T) {
-		rig := newFakeRig()
-		rig.notices = []models4communitycentrum.NoticeView{{HappeningID: "h1", Date: "2026-09-01", Title: "Hall closed"}}
-		f := newFacadeWith(rig)
-		got, err := f.ListNotices(ctx, "space-1")
-		require.NoError(t, err)
-		require.Len(t, got, 1)
-		assert.Equal(t, "Hall closed", got[0].Title)
-	})
-}
-
 func TestListActivities(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("fails when port not wired", func(t *testing.T) {
-		f := NewFacade(nil, nil, nil, nil)
+		f := NewFacade(nil, nil, nil)
 		_, err := f.ListActivities(ctx, "space-1")
 		assert.Error(t, err)
 	})

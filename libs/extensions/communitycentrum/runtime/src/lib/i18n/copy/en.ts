@@ -104,8 +104,8 @@ export const en: Copy = {
       title: 'Activities',
       cardTitle: 'Community activities',
       subtitle: 'Planned: ToGethered',
-      lead: 'Weekly timetable, regular groups and the community notice board.',
-      note: "This reuses ToGethered's regularActivities, regularOccurrences and regularNotices model. The ToGethered UI is an early scaffold, so this section is a roadmap placeholder. Tracked as a known gap.",
+      lead: 'Weekly timetable and regular groups.',
+      note: "Backed by ToGethered's regularActivities and regularOccurrences model for the weekly timetable. ToGethered's regularNotices is a per-member notification-sent marker, not notice content — a real community notice board needs its own NoticeBoard-owned model, which is planned separately. The ToGethered UI is an early scaffold, so this section is a roadmap placeholder. Tracked as a known gap.",
       comingSoon: 'Coming soon',
     },
 

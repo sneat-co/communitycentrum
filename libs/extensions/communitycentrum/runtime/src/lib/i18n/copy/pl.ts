@@ -104,8 +104,8 @@ export const pl: Copy = {
       title: 'Zajęcia',
       cardTitle: 'Zajęcia społecznościowe',
       subtitle: 'Planowane: ToGethered',
-      lead: 'Tygodniowy harmonogram, stałe grupy i społecznościowa tablica ogłoszeń.',
-      note: 'Wykorzystuje model regularActivities, regularOccurrences i regularNotices z ToGethered. Interfejs ToGethered to wczesny szkielet, więc ta sekcja to element planu rozwoju. Odnotowane jako znana luka.',
+      lead: 'Tygodniowy harmonogram i stałe grupy.',
+      note: 'Oparte na modelu regularActivities i regularOccurrences z ToGethered na potrzeby tygodniowego harmonogramu. regularNotices z ToGethered to znacznik wysłania powiadomienia dla danego członka, a nie treść ogłoszenia — prawdziwa społecznościowa tablica ogłoszeń wymaga własnego modelu należącego do NoticeBoard, planowanego osobno. Interfejs ToGethered to wczesny szkielet, więc ta sekcja to element planu rozwoju. Odnotowane jako znana luka.',
       comingSoon: 'Wkrótce',
     },
 

@@ -19,7 +19,6 @@ import (
 type Facade struct {
 	happenings ports4communitycentrum.HappeningCreator
 	rooms      ports4communitycentrum.RoomAssetWriter
-	notices    ports4communitycentrum.RegularNoticeReader
 	activities ports4communitycentrum.RegularActivityReader
 }
 
@@ -29,13 +28,11 @@ type Facade struct {
 func NewFacade(
 	happenings ports4communitycentrum.HappeningCreator,
 	rooms ports4communitycentrum.RoomAssetWriter,
-	notices ports4communitycentrum.RegularNoticeReader,
 	activities ports4communitycentrum.RegularActivityReader,
 ) Facade {
 	return Facade{
 		happenings: happenings,
 		rooms:      rooms,
-		notices:    notices,
 		activities: activities,
 	}
 }
@@ -79,21 +76,6 @@ func (f Facade) ScheduleHappening(
 		return "", fmt.Errorf("failed to create happening via facade4calendarius: %w", err)
 	}
 	return happeningID, nil
-}
-
-// ListNotices returns a centre's ToGethered regular notices as thin NoticeViews.
-func (f Facade) ListNotices(
-	ctx context.Context,
-	spaceID coretypes.SpaceID,
-) ([]models4communitycentrum.NoticeView, error) {
-	if f.notices == nil {
-		return nil, fmt.Errorf("RegularNoticeReader port is not wired")
-	}
-	notices, err := f.notices.ListNotices(ctx, spaceID)
-	if err != nil {
-		return nil, fmt.Errorf("failed to list notices: %w", err)
-	}
-	return notices, nil
 }
 
 // ListActivities returns a centre's ToGethered regular activities (the weekly
