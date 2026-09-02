@@ -830,9 +830,12 @@ same checkpoint as Task 6 rather than run unilaterally.
    dispatches it"** — i.e. `sneat-firebase` `main` is, right now, in a disclosed
    declared-vs-live drift, independent of and predating this PR. One of this task's
    four defining checks therefore is not current, and a task with a defining check
-   admittedly not current is not complete — the same reason Task 6 (correctly) reads
-   `planning`. (Corrected in review round 1 on communitycentrum#44, SF-3: this evidence
-   note was accurate and this task's Status contradicted it.)
+   admittedly not current is not complete — which is why this task, alone among the
+   frontend tasks, is not. (Corrected in review round 1 on communitycentrum#44, SF-3:
+   this evidence note was accurate and this task's Status contradicted it. The line
+   originally pointed at Task 6 as the precedent for reading `planning`; Task 6 has
+   since landed and reads `complete`, so that cross-reference was stale from the very
+   commit that fixed plan truth — review round 2, N-3.)
 
    This is **not a notices-specific problem**, and the conclusion — safe to ship the
    read path against the live rules — still holds; the earlier *reasoning* for it was
@@ -969,7 +972,12 @@ Ionic oddity of an `<ion-list>` sitting directly inside `<ion-card>` rather than
 `<ion-card-content>`.) Also from that round, **SF-6**: the "Post a notice" entry point
 is hidden for a signed-out visitor — `/space/:spaceType/:spaceID` has no auth guard, so
 anyone can reach this page, and the server's `verify.AuthenticationRequired(true)` can
-only refuse their Save; and **SF-4**: the archived-notices watch (and the contact-briefs
+only refuse their Save — and, from round 2 (N-2), replaced by a "Sign in to post a
+notice" link into the app's own `/login` via `@sneat/auth-core`'s `loginRedirectPath`
+(the same helper `sneatAuthGuard` uses, so the `/login#<path>` return-here convention is
+reused, not re-derived). Hiding the button was honest but left a visitor arriving from
+search with no way in, on the one page anonymous visitors can reach; this is the
+ecosystem-funnel default, and the founder can overrule it; and **SF-4**: the archived-notices watch (and the contact-briefs
 watch MB-1 adds) start only when actually needed, instead of doubling live Firestore
 listeners and permission-denied `logError` (Sentry feedback-dialog) calls on every
 visit, signed-out ones included. `notices-board.component.ts`'s template binds title/body
@@ -1043,9 +1051,16 @@ unmounted-route handler (`pkg/sneatgaeapp/http_routing.go`'s `notFoundHandler`) 
 every `writeRouteError` body is JSON `{"error":{"code","message"}}`, so `.error` is an
 object. Hence: 404 + no structured body → `'unavailable'` (cause-free copy, unchanged);
 404 + structured body → `'not-found'` ("This notice no longer exists.", four locales);
-`status === 0` or 5xx → `'network-error'` ("Couldn't reach the server. Please try
-again.", four locales) — retryable, still naming no cause, and no longer blaming the
-centre for the visitor's own connection.
+`status === 0` → `'network-error'` ("Couldn't reach the server. Please try again.", four
+locales) — retryable, still naming no cause, and no longer blaming the centre for the
+visitor's own connection.
+
+**Round 2, N-1:** a 5xx was briefly folded into `'network-error'` too. It is not: the
+server WAS reached — it answered — so "couldn't reach the server" is a false statement
+about a cause, the same species MB-2 was about, just milder. A 5xx falls through to
+`'error'`, which shows the server's own safe message when it sent one
+(`returnNoticeError`'s already-generic text) and the cause-free "The request could not be
+completed." when it did not.
 
 Tests: `notice-write.service.spec.ts` (19 cases: ok/unavailable/not-found/network-error/
 forbidden/error across the three write calls, the three 404-vs-status-0 shapes built as
