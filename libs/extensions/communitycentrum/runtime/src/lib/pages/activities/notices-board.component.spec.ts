@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
 import { ErrorLogger } from '@sneat/core';
 import { SneatUserService } from '@sneat/auth-core';
+import { CONTACTUS_SPACE_SERVICE } from '@sneat/extension-contactus-contract';
 import { Timestamp } from 'firebase/firestore';
 import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 import { INoticeListItem } from '../../services/notice';
@@ -21,12 +22,25 @@ function notice(id: string, overrides: Partial<INoticeListItem> = {}): INoticeLi
   };
 }
 
-function fakeUserState(uid: string | undefined, roles?: readonly string[]) {
+function fakeUserState(uid: string | undefined) {
   return new BehaviorSubject({
     status: 'authenticated',
     user: uid ? { uid, isAnonymous: false, emailVerified: true, providerData: [] } : undefined,
-    record: uid ? { title: 'Test User', spaces: { 'space-1': { title: 'x', type: 'company', roles: roles ?? [], userContactID: '' } } } : undefined,
   });
+}
+
+// MB-1 fix: roles for the author/staff gate now come from
+// CONTACTUS_SPACE_SERVICE.watchContactBriefs (this user's own
+// IContactBrief.roles), not the SneatUserService user-record mirror.
+function briefsOf(uid: string, roles: readonly string[]) {
+  return [{ id: 'contact-1', brief: { userID: uid, roles } }];
+}
+
+function fakeContactBriefs(uid: string | undefined, roles: readonly string[] | undefined) {
+  if (!uid || !roles) {
+    return of([]);
+  }
+  return of(briefsOf(uid, roles));
 }
 
 describe('NoticesBoardComponent', () => {
@@ -35,6 +49,10 @@ describe('NoticesBoardComponent', () => {
     archived?: Observable<INoticeListItem[]>;
     userUid?: string;
     userRoles?: readonly string[];
+    // MB-1: the LIVE briefs stream, for asserting that a role change
+    // arriving on it re-renders the affordance with no reload.
+    contactBriefs?: Observable<unknown>;
+    watchArchivedNotices?: ReturnType<typeof vi.fn>;
     setNoticeStatus?: ReturnType<typeof vi.fn>;
   }) {
     TestBed.configureTestingModule({
@@ -45,7 +63,7 @@ describe('NoticesBoardComponent', () => {
           provide: NoticesService,
           useValue: {
             watchPublishedNotices: vi.fn().mockReturnValue(options.published ?? of([])),
-            watchArchivedNotices: vi.fn().mockReturnValue(options.archived ?? of([])),
+            watchArchivedNotices: options.watchArchivedNotices ?? vi.fn().mockReturnValue(options.archived ?? of([])),
           },
         },
         {
@@ -56,7 +74,13 @@ describe('NoticesBoardComponent', () => {
             setNoticeStatus: options.setNoticeStatus ?? vi.fn(),
           },
         },
-        { provide: SneatUserService, useValue: { userState: fakeUserState(options.userUid, options.userRoles) } },
+        { provide: SneatUserService, useValue: { userState: fakeUserState(options.userUid) } },
+        {
+          provide: CONTACTUS_SPACE_SERVICE,
+          useValue: {
+            watchContactBriefs: vi.fn().mockReturnValue(options.contactBriefs ?? fakeContactBriefs(options.userUid, options.userRoles)),
+          },
+        },
         { provide: ErrorLogger, useValue: { logError: vi.fn() } },
       ],
     });
@@ -129,16 +153,62 @@ describe('NoticesBoardComponent', () => {
       expect(text).toContain('Archive');
     });
 
-    it('shows edit/archive to centre STAFF for a notice authored by someone else', () => {
+    // MB-1 (adversarial review round 1): the four roles that confer centre
+    // authority are the SERVER's own table — cc#45's
+    // facade4invitus.AuthorityConferringSpaceMemberRoles
+    // (grantable_member_role.go:52-57) — and they reach the client from the
+    // caller's LIVE contact brief, not the user-record roles mirror.
+    // Before the fix an owner, an admin and a contributor all saw NO Edit
+    // button on someone else's notice even though the server would allow the
+    // write, and a `staff`-TYPED member saw one and got a 403.
+    it.each([['owner'], ['admin'], ['creator'], ['contributor']])(
+      'shows edit/archive to a %s for a notice authored by someone else',
+      (role) => {
+        const fixture = configure({
+          published: of([notice('n1', { authorID: 'someone-else' })]),
+          userUid: 'me',
+          userRoles: [role],
+        });
+        fixture.detectChanges();
+        const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+        expect(text).toContain('Edit');
+        expect(text).toContain('Archive');
+      },
+    );
+
+    it('hides edit/archive from a "staff"-TYPED member without one of the four authority roles — "staff" is a member TYPE (@sneat/auth-models SpaceMemberTypeEnum), not a contactus role the server honours', () => {
       const fixture = configure({
         published: of([notice('n1', { authorID: 'someone-else' })]),
         userUid: 'me',
         userRoles: ['staff'],
       });
       fixture.detectChanges();
-      const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-      expect(text).toContain('Edit');
-      expect(text).toContain('Archive');
+      const host = fixture.nativeElement as HTMLElement;
+      expect(host.textContent).not.toContain('Edit');
+      expect(Array.from(host.querySelectorAll('ion-item ion-buttons ion-button')).length).toBe(0);
+    });
+
+    it('drops the Edit affordance WITHOUT A RELOAD when a demotion arrives on the live contact-briefs stream', () => {
+      const briefs$ = new BehaviorSubject<unknown>(briefsOf('me', ['admin']));
+      const fixture = configure({
+        published: of([notice('n1', { authorID: 'someone-else' })]),
+        userUid: 'me',
+        contactBriefs: briefs$,
+      });
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Edit');
+
+      // The same page, the same component instance, no re-navigation: the
+      // space's contact briefs are a live watch, so a demotion the centre
+      // makes elsewhere reaches this board on its own. (The user-record
+      // roles mirror this used to read is union-only and never corrected on
+      // demotion, so this transition was unobservable before MB-1's fix.)
+      briefs$.next(briefsOf('me', ['member']));
+      fixture.detectChanges();
+
+      const host = fixture.nativeElement as HTMLElement;
+      expect(host.textContent).not.toContain('Edit');
+      expect(Array.from(host.querySelectorAll('ion-item ion-buttons ion-button')).length).toBe(0);
     });
 
     it('hides edit/archive from an ORDINARY member who is neither author nor staff', () => {
@@ -159,6 +229,20 @@ describe('NoticesBoardComponent', () => {
   });
 
   describe('the "Post a notice" composer', () => {
+    // SF-6 (adversarial review round 1): /space/:spaceType/:spaceID carries
+    // no auth guard, so a signed-out visitor reaches this board. Offering
+    // them a composer whose Save can only be refused by the server's
+    // verify.AuthenticationRequired(true) is a dead end, not an affordance.
+    it('offers "Post a notice" to a SIGNED-IN visitor', () => {
+      const fixture = configure({ published: of([]), userUid: 'me' });
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Post a notice');
+    });
+
+    it('hides "Post a notice" from a SIGNED-OUT visitor, whose Save could only fail', () => {
+      const fixture = configure({ published: of([]) });
+      expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Post a notice');
+    });
+
     it('opens the composer on "Post a notice" and the board list still renders underneath it', () => {
       const fixture = configure({ published: of([notice('n1')]) });
       fixture.detectChanges();
@@ -186,6 +270,30 @@ describe('NoticesBoardComponent', () => {
       const host = fixture.nativeElement as HTMLElement;
       expect(host.querySelector('communitycentrum-notice-composer')).toBeNull();
       expect(host.textContent).toContain('Notice n1');
+    });
+  });
+
+  // SF-4 (adversarial review round 1): the archived watch used to be
+  // subscribed unconditionally in the constructor, even though the archived
+  // list starts hidden — two live Firestore listeners (and, for a
+  // non-member, two permission-denied logError/Sentry-feedback calls) on
+  // every single visit to the Activities page, signed out included.
+  describe('the archived-notices watch (SF-4: not started until asked for)', () => {
+    it('does NOT subscribe watchArchivedNotices on a plain page load', () => {
+      const watchArchivedNotices = vi.fn().mockReturnValue(of([]));
+      configure({ published: of([]), watchArchivedNotices });
+      expect(watchArchivedNotices).not.toHaveBeenCalled();
+    });
+
+    it('subscribes it the first time the visitor actually opens the archived list', () => {
+      const watchArchivedNotices = vi.fn().mockReturnValue(of([notice('old', { status: 'archived' })]));
+      const fixture = configure({ published: of([]), watchArchivedNotices });
+
+      (fixture.componentInstance as unknown as { toggleArchived(): void }).toggleArchived();
+      fixture.detectChanges();
+
+      expect(watchArchivedNotices).toHaveBeenCalledWith('space-1');
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Notice old');
     });
   });
 

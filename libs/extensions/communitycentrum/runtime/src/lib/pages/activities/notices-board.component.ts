@@ -12,9 +12,10 @@ import {
   IonSkeletonText,
   IonText,
 } from '@ionic/angular';
-import { ErrorLogger } from '@sneat/core';
+import { ErrorLogger, IIdAndBrief } from '@sneat/core';
 import { SneatUserService } from '@sneat/auth-core';
-import { catchError, of, switchMap } from 'rxjs';
+import { CONTACTUS_SPACE_SERVICE, IContactBrief } from '@sneat/extension-contactus-contract';
+import { catchError, distinctUntilChanged, filter, of, switchMap, take } from 'rxjs';
 import { CommunitycentrumLanguageService } from '../../services/communitycentrum-language.service';
 import { NoticesService } from '../../services/notices.service';
 import { NoticeWriteService } from '../../services/notice-write.service';
@@ -41,6 +42,24 @@ import { NoticeComposerComponent } from './notice-composer.component';
  * convenience only; the server is the real gate (a 403 from an unauthorized
  * attempt is handled honestly regardless of what this gate decided, via
  * NoticeWriteService's `'forbidden'` result).
+ *
+ * FIXED (adversarial review round 1 on communitycentrum#44):
+ * - **MB-1**: roles for the author/staff gate now come from
+ *   `CONTACTUS_SPACE_SERVICE.watchContactBriefs` (this user's own
+ *   `IContactBrief.roles`), not the stale `SneatUserService` user-record
+ *   mirror — see notice-permissions.ts's header comment.
+ * - **SF-4**: the archived-notices watch (and now the contact-briefs watch)
+ *   is started ONLY when actually needed — `$showArchived` for the former
+ *   (an anonymous or uninterested visitor never triggers it), signed-in
+ *   status for the latter (a signed-out visitor can never manage a notice
+ *   regardless of roles — `canManageNotice` short-circuits on that — so no
+ *   read is issued for them at all). Both used to subscribe unconditionally
+ *   in the constructor, doubling live Firestore listeners and
+ *   `errorLogger.logError` (Sentry feedback-dialog) calls on every visit,
+ *   including every signed-out one — `/space/:spaceType/:spaceID` carries no
+ *   auth guard.
+ * - **SF-6**: "Post a notice" is hidden for a signed-out visitor — the
+ *   server's `verify.AuthenticationRequired(true)` can only refuse it.
  */
 @Component({
   selector: 'communitycentrum-notices-board',
@@ -68,7 +87,7 @@ import { NoticeComposerComponent } from './notice-composer.component';
         (saved)="onComposerSaved()"
         (cancelled)="closeComposer()"
       />
-    } @else {
+    } @else if ($currentUserID()) {
       <ion-item lines="none">
         <ion-button (click)="openCreate()">{{ page().postAction }}</ion-button>
       </ion-item>
@@ -157,6 +176,7 @@ export class NoticesBoardComponent {
   private readonly noticesService = inject(NoticesService);
   private readonly writeService = inject(NoticeWriteService);
   private readonly userService = inject(SneatUserService);
+  private readonly contactusSpaceService = inject(CONTACTUS_SPACE_SERVICE);
   private readonly errorLogger = inject(ErrorLogger);
 
   readonly spaceID = input.required<string>();
@@ -179,18 +199,26 @@ export class NoticesBoardComponent {
 
   protected readonly $actionMessage = signal<string | undefined>(undefined);
 
-  private readonly $currentUserID = signal<string | undefined>(undefined);
-  private readonly $spaceRoles = signal<Record<string, { readonly roles: readonly string[] }> | undefined>(undefined);
-  // Deliberately a `computed`, not set directly from the userState
-  // subscription below: that subscription fires SYNCHRONOUSLY (userState is
-  // a BehaviorSubject) during the constructor, before Angular has bound the
-  // `spaceID` input yet — reading `this.spaceID()` there throws NG0950. A
-  // computed() is lazy: it is not evaluated until `canManage()` reads it
-  // during change detection, by which point the input is bound.
-  private readonly $roles = computed(() => this.$spaceRoles()?.[this.spaceID()]?.roles);
+  protected readonly $currentUserID = signal<string | undefined>(undefined);
+  private readonly $contactBriefs = signal<readonly IIdAndBrief<IContactBrief>[] | undefined>(undefined);
+  // The signed-in caller's OWN roles in this space, read from their contact
+  // brief — MB-1's fix: NOT the SneatUserService user-record mirror (stale on
+  // promotion/demotion), and the SAME vocabulary cc#45's backend guard checks
+  // (notice-permissions.ts's AUTHORITY_CONFERRING_ROLES).
+  private readonly $roles = computed(() => {
+    const uid = this.$currentUserID();
+    return uid ? this.$contactBriefs()?.find((b) => b.brief.userID === uid)?.brief.roles : undefined;
+  });
 
   constructor() {
     const spaceID$ = toObservable(this.spaceID);
+
+    // Sign-in state first and synchronously (userState is a BehaviorSubject),
+    // so the contact-briefs watch set up below already sees the correct
+    // initial value the first time it reads $currentUserID().
+    this.userService.userState.pipe(takeUntilDestroyed()).subscribe((state) => {
+      this.$currentUserID.set(state.user?.uid);
+    });
 
     spaceID$
       .pipe(
@@ -213,19 +241,33 @@ export class NoticesBoardComponent {
         }
       });
 
-    spaceID$
+    // SF-4: the archived-notices watch used to subscribe unconditionally
+    // here, doubling live Firestore listeners (and permission-denied
+    // Sentry-feedback dialogs) on EVERY visit, including every signed-out
+    // one, even though $showArchived starts false and nothing renders it
+    // until a click. Now: only the first time $showArchived() becomes true
+    // (take(1) on that trigger) does the space-keyed watch actually start;
+    // toggling the section closed again just hides the @if block, it does
+    // not tear down or restart the watch.
+    toObservable(this.$showArchived)
       .pipe(
-        switchMap((spaceID) => {
-          this.$archived.set(undefined);
-          this.$archivedError.set(undefined);
-          return this.noticesService.watchArchivedNotices(spaceID).pipe(
-            catchError((err: unknown) => {
-              this.errorLogger.logError(err, 'Failed to load archived notices');
-              this.$archivedError.set(this.page().error);
-              return of(undefined);
+        filter((shown) => shown),
+        take(1),
+        switchMap(() =>
+          spaceID$.pipe(
+            switchMap((spaceID) => {
+              this.$archived.set(undefined);
+              this.$archivedError.set(undefined);
+              return this.noticesService.watchArchivedNotices(spaceID).pipe(
+                catchError((err: unknown) => {
+                  this.errorLogger.logError(err, 'Failed to load archived notices');
+                  this.$archivedError.set(this.page().error);
+                  return of(undefined);
+                }),
+              );
             }),
-          );
-        }),
+          ),
+        ),
         takeUntilDestroyed(),
       )
       .subscribe((notices) => {
@@ -234,10 +276,37 @@ export class NoticesBoardComponent {
         }
       });
 
-    this.userService.userState.pipe(takeUntilDestroyed()).subscribe((state) => {
-      this.$currentUserID.set(state.user?.uid);
-      this.$spaceRoles.set(state.record?.spaces);
-    });
+    // SF-4 (same fix, applied to the NEW contact-briefs watch this round
+    // adds for MB-1): a signed-out visitor can never manage a notice —
+    // canManageNotice() short-circuits on a missing currentUserID — so no
+    // contact-briefs read is issued for them at all, avoiding the same
+    // doubled-listener/doubled-Sentry-dialog class SF-4 flagged.
+    toObservable(this.$currentUserID)
+      .pipe(
+        distinctUntilChanged(),
+        switchMap((uid) => {
+          this.$contactBriefs.set(undefined);
+          if (!uid) {
+            return of(undefined);
+          }
+          return spaceID$.pipe(
+            switchMap((spaceID) =>
+              this.contactusSpaceService.watchContactBriefs(spaceID).pipe(
+                catchError((err: unknown) => {
+                  this.errorLogger.logError(err, 'Failed to load contact roles for the notice board author/staff gate');
+                  return of(undefined);
+                }),
+              ),
+            ),
+          );
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe((briefs) => {
+        if (briefs) {
+          this.$contactBriefs.set(briefs);
+        }
+      });
   }
 
   protected isPinned(notice: INoticeListItem): boolean {
@@ -291,6 +360,15 @@ export class NoticesBoardComponent {
           break;
         case 'forbidden':
           this.$actionMessage.set(this.page().forbidden);
+          break;
+        case 'not-found':
+          // No manual refresh needed: $notices/$archived are live Firestore
+          // watches, so a notice gone/changed elsewhere already reflects
+          // here on its own — this note just explains why the action failed.
+          this.$actionMessage.set(this.page().notFound);
+          break;
+        case 'network-error':
+          this.$actionMessage.set(this.page().writeNetworkError);
           break;
         case 'error':
           this.$actionMessage.set(result.message);

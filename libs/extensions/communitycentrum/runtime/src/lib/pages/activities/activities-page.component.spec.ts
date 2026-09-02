@@ -3,6 +3,7 @@ import { ActivatedRoute, provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 import { ErrorLogger } from '@sneat/core';
 import { SneatUserService } from '@sneat/auth-core';
+import { CONTACTUS_SPACE_SERVICE } from '@sneat/extension-contactus-contract';
 import { of } from 'rxjs';
 import { NoticeWriteService } from '../../services/notice-write.service';
 import { NoticesService } from '../../services/notices.service';
@@ -33,6 +34,7 @@ describe('ActivitiesPageComponent', () => {
           useValue: { createNotice: () => of(undefined), updateNoticeContentAndPin: () => of(undefined), setNoticeStatus: () => of(undefined) },
         },
         { provide: SneatUserService, useValue: { userState: of({ status: 'authenticated' }) } },
+        { provide: CONTACTUS_SPACE_SERVICE, useValue: { watchContactBriefs: () => of([]) } },
         { provide: ErrorLogger, useValue: { logError: () => undefined } },
       ],
     });
