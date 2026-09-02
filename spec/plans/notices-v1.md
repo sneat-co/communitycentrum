@@ -923,6 +923,27 @@ task above.
 - **Should editing be narrowed to author-only?** v1 ships any-member edit (the Feature's
   explicit policy). A later narrowing is a Task 4 change plus a UI affordance change in
   Task 10, not a schema change. Blocks nothing.
+- **A Feature/plan edit is owed: the "four facade methods" are now three-plus-two-unused
+  in the shipped v1 HTTP surface (review round, SF-5 on PR #42).** The Feature's
+  Architecture section and this plan's Task 4 name exactly four `facade4communitycentrum`
+  methods (`CreateNotice`, `UpdateNoticeContent`, `SetNoticePinnedUntil`,
+  `SetNoticeStatus`). Task 5's combined `PUT .../notices/:noticeId` route needs ONE atomic
+  transaction for content **and** pin together, and `noticeMutation`/`updateNotice` are
+  unexported, so a route in a different package (`api4communitycentrum`) cannot reach them
+  directly — the plan's own words ("the `PUT` handler passes a mutation carrying both") are
+  not implementable as literally written. The shipped fix is a fifth, disclosed thin
+  wrapper, `UpdateNoticeContentAndPin`, which is the **only** entry point the PUT route
+  calls. `UpdateNoticeContent` and `SetNoticePinnedUntil` are consequently reachable only
+  from tests today — they remain because they are what Task 4's own Tests section names
+  directly (`TestUpdateNoticeContent_KeepsAuthorAndCreatedAtButRecordsTheEditor`, the pin
+  set/extend/clear tests) to verify `ac:existing-notice-title-and-body-can-be-corrected`
+  and `ac:pin-can-be-set-extended-or-cancelled-after-creation` at the facade layer directly,
+  independent of which route(s) happen to call them, and because they are the natural
+  future entry points if a dedicated content-only or pin-only route is ever added. This is
+  recorded here rather than left implicit so a later reader does not delete two
+  exported-but-uncalled methods as dead code, and so the Feature's Architecture section can
+  be amended to say "three routes, five facade methods" the next time it is touched. Blocks
+  nothing; the field set and the route table are both already correct and tested.
 
 ---
 *This document follows the https://specscore.md/plan-specification*

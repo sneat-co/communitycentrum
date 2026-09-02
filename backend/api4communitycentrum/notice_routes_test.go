@@ -94,13 +94,16 @@ func TestHandleUpdateNoticeContentAndPin_AnonymousRequestIsRefusedWithNoFacadeCa
 
 	var called bool
 	original := updateNoticeContentAndPin
-	updateNoticeContentAndPin = func(_ facade.ContextWithUser, _ coretypes.SpaceID, _, _, _ string, _ *time.Time) (*models4communitycentrum.NoticeDbo, error) {
+	updateNoticeContentAndPin = func(_ facade.ContextWithUser, _ coretypes.SpaceID, _ string, _ string, _ bool, _ string, _ bool, _ *time.Time, _ bool) (*models4communitycentrum.NoticeDbo, error) {
 		called = true
 		return nil, nil
 	}
 	t.Cleanup(func() { updateNoticeContentAndPin = original })
 
-	req := putJSON(t, updateNoticeURL, models4communitycentrum.UpdateNoticeRequest{Title: "Title", Body: "Body"})
+	// UpdateNoticeRequest has no MarshalJSON (production never sends one,
+	// only receives), so the body is built as the wire shape directly rather
+	// than marshaling a struct literal of Title/TitleSet/Body/BodySet/....
+	req := putJSON(t, updateNoticeURL, map[string]any{"title": "Title", "body": "Body"})
 	w := httptest.NewRecorder()
 	handleUpdateNoticeContentAndPin(w, req)
 
@@ -154,26 +157,94 @@ func TestMaxNoticeRequestBytes_IsAtLeast32KB(t *testing.T) {
 	}
 }
 
-// TestNoticeRoutes_MaximalMultibyteBodyIsNotRefusedByContentLength is the
-// direct proof of the byte math in maxNoticeRequestBytes's doc comment: a
-// maximal legitimate payload -- 4,000 CJK runes of Body plus a 140-rune Title
-// -- must fit under the cap, so the VERIFIER never rejects it on content
-// length; only Validate()'s rune-counted caps may ever refuse it, and they do
-// not at exactly the limit.
-func TestNoticeRoutes_MaximalMultibyteBodyIsNotRefusedByContentLength(t *testing.T) {
-	request := models4communitycentrum.CreateNoticeRequest{
-		Title: strings.Repeat("界", models4communitycentrum.MaxNoticeTitleRunes),
-		Body:  strings.Repeat("界", models4communitycentrum.MaxNoticeBodyRunes),
+// TestNoticeRoutes_RuneBoundariesAreJudgedByValidateNotContentLength is the
+// review round's fix for SF-3: the FIRST version of this test (PR #42)
+// marshaled a maximal payload, compared its byte length against the
+// constant by arithmetic, and called request.Validate() -- it never touched
+// apicore.VerifyRequest, so it never actually proved "passes the verifier".
+// This version drives the REAL verifier (asMember + apicore.VerifyRequest,
+// the same function noticeWriteOptions gates every route with) at the exact
+// rune boundaries -- 140/141 Title runes, 4000/4001 Body runes, real CJK
+// content -- and separately asserts what only Validate() should be doing:
+// judging the 141st/4001st rune, never the verifier.
+func TestNoticeRoutes_RuneBoundariesAreJudgedByValidateNotContentLength(t *testing.T) {
+	asMember(t, memberRouteMember)
+
+	cases := []struct {
+		name        string
+		title, body string
+		wantValid   bool
+	}{
+		{
+			name:      "140 title / 4000 body runes -- exactly at both caps",
+			title:     strings.Repeat("界", models4communitycentrum.MaxNoticeTitleRunes),
+			body:      strings.Repeat("界", models4communitycentrum.MaxNoticeBodyRunes),
+			wantValid: true,
+		},
+		{
+			name:      "141 title runes -- one over the Title cap",
+			title:     strings.Repeat("界", models4communitycentrum.MaxNoticeTitleRunes+1),
+			body:      strings.Repeat("界", models4communitycentrum.MaxNoticeBodyRunes),
+			wantValid: false,
+		},
+		{
+			name:      "4001 body runes -- one over the Body cap",
+			title:     strings.Repeat("界", models4communitycentrum.MaxNoticeTitleRunes),
+			body:      strings.Repeat("界", models4communitycentrum.MaxNoticeBodyRunes+1),
+			wantValid: false,
+		},
 	}
-	encoded, err := json.Marshal(request)
-	if err != nil {
-		t.Fatalf("failed to marshal maximal request: %v", err)
+
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			request := models4communitycentrum.CreateNoticeRequest{Title: c.title, Body: c.body}
+			raw, err := json.Marshal(request)
+			if err != nil {
+				t.Fatalf("failed to marshal request: %v", err)
+			}
+
+			r := httptest.NewRequest(http.MethodPost, createNoticeURL, bytes.NewReader(raw))
+			r.ContentLength = int64(len(raw))
+			w := httptest.NewRecorder()
+			if _, verifyErr := apicore.VerifyRequest(w, r, noticeWriteOptions); verifyErr != nil {
+				t.Errorf("apicore.VerifyRequest() = %v, want nil -- the verifier must accept this content length regardless of rune count (%d bytes, cap %d)", verifyErr, len(raw), maxNoticeRequestBytes)
+			}
+
+			validErr := request.Validate()
+			if valid := validErr == nil; valid != c.wantValid {
+				t.Errorf("Validate() = %v, want accepted=%v", validErr, c.wantValid)
+			}
+		})
 	}
-	if int64(len(encoded)) > maxNoticeRequestBytes {
-		t.Fatalf("encoded maximal request is %d bytes, exceeds maxNoticeRequestBytes (%d) -- the verifier would wrongly reject it on content length", len(encoded), maxNoticeRequestBytes)
+}
+
+// TestNoticeRoutes_ContentLengthBoundary pins maxNoticeRequestBytes, the
+// verifier and the constant together by driving apicore.VerifyRequest at the
+// exact byte boundary (review round, SF-3), rather than leaving the
+// relationship to be inferred by arithmetic. The 400 (not 413) is fleet
+// behaviour (apicore's own content-length check), not this package's choice.
+func TestNoticeRoutes_ContentLengthBoundary(t *testing.T) {
+	asMember(t, memberRouteMember)
+
+	cases := []struct {
+		name          string
+		contentLength int64
+		wantAccepted  bool
+	}{
+		{"exactly maxNoticeRequestBytes passes", maxNoticeRequestBytes, true},
+		{"one byte over maxNoticeRequestBytes is refused", maxNoticeRequestBytes + 1, false},
 	}
-	if err := request.Validate(); err != nil {
-		t.Errorf("Validate() = %v, want nil for a maximal-but-in-cap request", err)
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			body := bytes.Repeat([]byte("x"), int(c.contentLength))
+			r := httptest.NewRequest(http.MethodPost, createNoticeURL, bytes.NewReader(body))
+			r.ContentLength = c.contentLength
+			w := httptest.NewRecorder()
+			_, err := apicore.VerifyRequest(w, r, noticeWriteOptions)
+			if accepted := err == nil; accepted != c.wantAccepted {
+				t.Errorf("VerifyRequest() err = %v, want accepted=%v (contentLength=%d)", err, c.wantAccepted, c.contentLength)
+			}
+		})
 	}
 }
 

@@ -25,12 +25,23 @@ var timeNow = time.Now
 // noticeMutation describes ONE write to a notice: which of its caller-mutable
 // fields (Title/Body/PinnedUntil/Status) it touches, and whether it is
 // creating a brand-new document. The zero value touches nothing.
+//
+// Title and Body are tracked by SEPARATE flags (setTitle/setBody), not one
+// combined setContent -- fixed in the review round (SF-1) alongside the
+// route-level partial-update semantics: a PUT that mentions only "body" must
+// leave the stored Title untouched, which a single setContent bool covering
+// both fields together cannot express. CreateNotice and UpdateNoticeContent
+// still set both together (their whole contract is "here is the new
+// content"); UpdateNoticeContentAndPin sets whichever of the two the caller's
+// request actually carried.
 type noticeMutation struct {
 	isCreate bool
 
-	setContent bool
-	title      string
-	body       string
+	setTitle bool
+	title    string
+
+	setBody bool
+	body    string
 
 	setPinnedUntil bool
 	pinnedUntil    *time.Time
@@ -83,8 +94,10 @@ func (f Facade) updateNotice(ctx facade.ContextWithUser, spaceID coretypes.Space
 			updated.CreatedAt = now
 			updated.Status = models4communitycentrum.NoticeStatusPublished
 		}
-		if mutation.setContent {
+		if mutation.setTitle {
 			updated.Title = mutation.title
+		}
+		if mutation.setBody {
 			updated.Body = mutation.body
 		}
 		if mutation.setPinnedUntil {
@@ -108,10 +121,11 @@ func (f Facade) updateNotice(ctx facade.ContextWithUser, spaceID coretypes.Space
 func (f Facade) CreateNotice(ctx facade.ContextWithUser, spaceID coretypes.SpaceID, title, body string) (noticeID string, notice *models4communitycentrum.NoticeDbo, err error) {
 	noticeID = random.ID(noticeIDLength)
 	notice, err = f.updateNotice(ctx, spaceID, noticeID, noticeMutation{
-		isCreate:   true,
-		setContent: true,
-		title:      title,
-		body:       body,
+		isCreate: true,
+		setTitle: true,
+		title:    title,
+		setBody:  true,
+		body:     body,
 	})
 	if err != nil {
 		return "", nil, err
@@ -119,15 +133,19 @@ func (f Facade) CreateNotice(ctx facade.ContextWithUser, spaceID coretypes.Space
 	return noticeID, notice, nil
 }
 
-// UpdateNoticeContent corrects an existing notice's Title/Body.
-// AuthorID/CreatedAt are left untouched; UpdatedAt/LastEditedBy are stamped
-// with the editor and the server clock. v1 policy: any member may edit any
-// notice, not only its author (REQ:edit-and-pin-existing-notice).
+// UpdateNoticeContent corrects an existing notice's Title AND Body together
+// -- both are always set by this call (it has no partial-update mode of its
+// own; that is UpdateNoticeContentAndPin's job, see its own doc comment for
+// why the two are not the same method). AuthorID/CreatedAt are left
+// untouched; UpdatedAt/LastEditedBy are stamped with the editor and the
+// server clock. v1 policy: any member may edit any notice, not only its
+// author (REQ:edit-and-pin-existing-notice).
 func (f Facade) UpdateNoticeContent(ctx facade.ContextWithUser, spaceID coretypes.SpaceID, noticeID, title, body string) (*models4communitycentrum.NoticeDbo, error) {
 	return f.updateNotice(ctx, spaceID, noticeID, noticeMutation{
-		setContent: true,
-		title:      title,
-		body:       body,
+		setTitle: true,
+		title:    title,
+		setBody:  true,
+		body:     body,
 	})
 }
 
@@ -153,20 +171,36 @@ func (f Facade) SetNoticeStatus(ctx facade.ContextWithUser, spaceID coretypes.Sp
 // UpdateNoticeContentAndPin is the fifth thin wrapper over the same
 // updateNotice core, and the ONLY facade entry point
 // api4communitycentrum's combined PUT .../notices/:noticeId route (Task 5)
-// calls. That route's body is a full replacement of Title/Body/PinnedUntil in
-// ONE request; calling UpdateNoticeContent then SetNoticePinnedUntil in
-// sequence from the route handler would mean two authorizations, two
-// transactions, UpdatedAt stamped twice, and a partial-failure window in
-// which content saved and the pin did not -- unacceptable for a PUT, whose
-// whole contract is that the body is a full replacement. This method is what
-// keeps that one PUT one atomic write: one authorization, one transaction,
-// one UpdatedAt (see TestUpdateNotice_ContentAndPinInOneRequestIsOneAtomicWrite).
-func (f Facade) UpdateNoticeContentAndPin(ctx facade.ContextWithUser, spaceID coretypes.SpaceID, noticeID, title, body string, pinnedUntil *time.Time) (*models4communitycentrum.NoticeDbo, error) {
+// calls. Calling UpdateNoticeContent then SetNoticePinnedUntil in sequence
+// from the route handler would mean two authorizations, two transactions,
+// UpdatedAt stamped twice, and a partial-failure window in which content
+// saved and the pin did not. This method is what keeps that one PUT one
+// atomic write: one authorization, one transaction, one UpdatedAt (see
+// TestUpdateNotice_ContentAndPinInOneRequestIsOneAtomicWrite).
+//
+// setTitle/setBody/setPinnedUntil select which of the three fields THIS
+// request actually touches -- fixed in the review round (SF-1) from an
+// earlier, unconditional "always set all three" signature. A PUT is not
+// necessarily a full replacement of the whole mutable field set: a caller
+// that PUTs only a pin change must not blank the Title and Body it never
+// mentioned, and a PUT{} (SF-1's regression case) must change nothing at
+// all. False for a flag means "leave that field exactly as stored" -- the
+// same "unset means unchanged" contract models4communitycentrum.
+// UpdateNoticeRequest's TitleSet/BodySet/PinnedUntilSet track at the HTTP
+// boundary; this parameter list is what carries that decision through to the
+// one transaction that matters.
+func (f Facade) UpdateNoticeContentAndPin(
+	ctx facade.ContextWithUser, spaceID coretypes.SpaceID, noticeID string,
+	title string, setTitle bool,
+	body string, setBody bool,
+	pinnedUntil *time.Time, setPinnedUntil bool,
+) (*models4communitycentrum.NoticeDbo, error) {
 	return f.updateNotice(ctx, spaceID, noticeID, noticeMutation{
-		setContent:     true,
+		setTitle:       setTitle,
 		title:          title,
+		setBody:        setBody,
 		body:           body,
-		setPinnedUntil: true,
+		setPinnedUntil: setPinnedUntil,
 		pinnedUntil:    pinnedUntil,
 	})
 }

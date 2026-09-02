@@ -70,12 +70,24 @@ var noticeWriteOptions = verify.Request(
 // patch() method (sneat-libs/libs/api-public/src/lib/sneat-api.service.ts),
 // and PUT is the fleet's existing precedent for a mutating extension route
 // (floor_plan_routes.go registers PUT on /v0/gametable/spaces/:spaceId/floor_plan).
-// Both PUT bodies here are full replacements of their mutable field set.
+// The content+pin PUT's body is a PARTIAL update, not a full replacement,
+// despite the method name: see
+// models4communitycentrum.UpdateNoticeRequest's doc comment for the
+// per-field absent/null/value semantics (fixed in the review round, SF-1,
+// after a `{}` body was found to blank an existing notice's content and
+// clear its pin with a 200).
 func RegisterRoutes(handle func(method, path string, handler http.HandlerFunc)) {
 	handle(http.MethodPost, "/v0/communitycentrum/spaces/:spaceId/notices", handleCreateNotice)
 	handle(http.MethodPut, "/v0/communitycentrum/spaces/:spaceId/notices/:noticeId", handleUpdateNoticeContentAndPin)
 	handle(http.MethodPut, "/v0/communitycentrum/spaces/:spaceId/notices/:noticeId/status", handleSetNoticeStatus)
 }
+
+// noticeFacade is a package-level singleton, not one `NewFacade(nil, nil,
+// nil)` per request: the notice methods use none of the Facade's three
+// injected ports, and the type is a stateless value (a request-scoped
+// instance and a shared one behave identically), so building a fresh one per
+// call was pure overhead (review round, N-3).
+var noticeFacade = facade4communitycentrum.NewFacade(nil, nil, nil)
 
 // createNotice, updateNoticeContentAndPin and setNoticeStatus are seams over
 // the real facade4communitycentrum.Facade calls -- package-level vars so
@@ -84,15 +96,27 @@ func RegisterRoutes(handle func(method, path string, handler http.HandlerFunc)) 
 // production these ARE the calls; nothing here is a mock of the extension
 // backend.
 var createNotice = func(ctx facade.ContextWithUser, spaceID coretypes.SpaceID, title, body string) (string, *models4communitycentrum.NoticeDbo, error) {
-	return facade4communitycentrum.NewFacade(nil, nil, nil).CreateNotice(ctx, spaceID, title, body)
+	return noticeFacade.CreateNotice(ctx, spaceID, title, body)
 }
 
-var updateNoticeContentAndPin = func(ctx facade.ContextWithUser, spaceID coretypes.SpaceID, noticeID, title, body string, pinnedUntil *time.Time) (*models4communitycentrum.NoticeDbo, error) {
-	return facade4communitycentrum.NewFacade(nil, nil, nil).UpdateNoticeContentAndPin(ctx, spaceID, noticeID, title, body, pinnedUntil)
+// updateNoticeContentAndPin's setTitle/setBody/setPinnedUntil are threaded
+// straight through from the decoded UpdateNoticeRequest's own
+// TitleSet/BodySet/PinnedUntilSet (see handleUpdateNoticeContentAndPin) --
+// this seam is intentionally as PARTIAL-update-shaped as the facade method it
+// wraps, not the unconditional "always set all three" signature PR #42
+// originally shipped (SF-1: that shape is what let a PUT{} blank an existing
+// notice and clear its pin with a 200).
+var updateNoticeContentAndPin = func(
+	ctx facade.ContextWithUser, spaceID coretypes.SpaceID, noticeID string,
+	title string, setTitle bool,
+	body string, setBody bool,
+	pinnedUntil *time.Time, setPinnedUntil bool,
+) (*models4communitycentrum.NoticeDbo, error) {
+	return noticeFacade.UpdateNoticeContentAndPin(ctx, spaceID, noticeID, title, setTitle, body, setBody, pinnedUntil, setPinnedUntil)
 }
 
 var setNoticeStatus = func(ctx facade.ContextWithUser, spaceID coretypes.SpaceID, noticeID string, status models4communitycentrum.NoticeStatus) (*models4communitycentrum.NoticeDbo, error) {
-	return facade4communitycentrum.NewFacade(nil, nil, nil).SetNoticeStatus(ctx, spaceID, noticeID, status)
+	return noticeFacade.SetNoticeStatus(ctx, spaceID, noticeID, status)
 }
 
 // noticeResponse is the JSON shape every write route returns: the notice's
@@ -139,7 +163,11 @@ func handleUpdateNoticeContentAndPin(w http.ResponseWriter, r *http.Request) {
 		writeRouteError(w, r, http.StatusBadRequest, "bad_request", err.Error())
 		return
 	}
-	notice, err := updateNoticeContentAndPin(ctx, spaceID, noticeID, request.Title, request.Body, request.PinnedUntil)
+	notice, err := updateNoticeContentAndPin(ctx, spaceID, noticeID,
+		request.Title, request.TitleSet,
+		request.Body, request.BodySet,
+		request.PinnedUntil, request.PinnedUntilSet,
+	)
 	if err != nil {
 		returnNoticeError(w, r, err)
 		return
@@ -174,22 +202,44 @@ func handleSetNoticeStatus(w http.ResponseWriter, r *http.Request) {
 // returnNoticeError maps a facade error onto the status a caller can act on:
 // 403 means "you are not a member of this centre (or its Modules do not
 // include communitycentrum)", 404 means "no such notice", 400 means "this
-// notice is not storable" (an over-cap Title/Body, an unknown Status).
+// notice is not storable" (an over-cap Title/Body, an unknown Status, a
+// blank Title). A 500 is everything else, including a bad-RECORD failure
+// (below).
 //
-// validation.IsValidationError -- not IsBadRequestError -- is used here
-// deliberately: NoticeDbo.Validate() (models4communitycentrum/notice.go)
-// raises validation.NewErrBadRecordFieldValue, matching invite_dbo.go's own
-// DBO-Validate() convention, and that constructor's error chain roots at
-// validation's common errValidation ancestor, not at its narrower
-// errBadRequest one -- so IsBadRequestError would silently miss it and this
-// would 500 instead of 400 on a plain over-cap Title.
+// validation.IsBadRequestError, NOT IsValidationError, is the right
+// predicate here -- fixed in the review round (MB-1/SF-4) after both were
+// found true of the original code: (1) it mapped ordinary over-cap input to
+// a 500 because it never reached this function at all -- the request DTOs
+// (models4communitycentrum/notice_requests.go) delegated straight to
+// NoticeDbo.Validate(), so apicore.DecodeRequestBody's own
+// httpserver.HandleError caught the bad-record error one layer higher, and
+// THAT function's IsBadRequestError check does not match it either. Now that
+// the DTOs raise their OWN bad-request-flavored error before the facade is
+// ever called (see notice_requests.go), an over-cap/blank Title from a real
+// HTTP caller is refused at the DTO layer and never reaches this switch at
+// all. (2) The one case where IsValidationError differed from
+// IsBadRequestError AT THIS call site was therefore never the caller's
+// input -- it was updateNotice's post-merge NoticeDbo.Validate() failing on
+// a STORED field value the caller never sent (unreachable today: dalgo's own
+// write pipeline enforces Validate() on every write, so an invalid NoticeDbo
+// cannot be persisted through this store at all -- it becomes reachable only
+// if the caps are ever tightened after notices already exist above the new
+// limit). Reporting a server-data fault as the caller's 400 would be
+// backwards, so that class now correctly falls through to the logged 500
+// default below, matching gametable floor_plan_routes.go:113 and
+// calendarius#65 (1d5e121).
 func returnNoticeError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, facade.ErrUnauthorized):
-		writeRouteError(w, r, http.StatusForbidden, "forbidden", err.Error())
+		// The underlying error text (e.g. "failed in RunReadwriteTransactionWithDB():
+		// ... user is not a member of the space") is an internal call-frame
+		// trail, not something to hand a client -- logged, not echoed
+		// (review round, N-2).
+		logus.Infof(r.Context(), "notice request refused: %v", err)
+		writeRouteError(w, r, http.StatusForbidden, "forbidden", "you are not a member of this centre, or notices are not enabled for it")
 	case dalrecord.IsNotFound(err):
 		writeRouteError(w, r, http.StatusNotFound, "not_found", "no such notice")
-	case validation.IsValidationError(err):
+	case validation.IsBadRequestError(err):
 		writeRouteError(w, r, http.StatusBadRequest, "bad_request", err.Error())
 	default:
 		// A 500 is an unclassified internal fault; its text can carry wrapped
@@ -216,6 +266,19 @@ func extractNoticeIDFromPath(path string) (string, error) {
 	return extractPathSegmentAfter(path, "notices")
 }
 
+// extractPathSegmentAfter returns the segment following the FIRST match of
+// marker in path. This is a real, accepted limitation, not an oversight
+// (review round, N-1): a space whose id is literally "notices" would cause
+// extractNoticeIDFromPath to mis-parse (it would find the space id's own
+// "notices" segment as the marker rather than the collection segment). Both
+// callers below are pinned down by name -- extractSpaceIDFromPath's tests
+// use ordinary ids only, and
+// TestHandleSetNoticeStatus_PathWithNoNoticeIDSegmentIsBadRequest documents
+// the sibling case for extractNoticeIDFromPath (a notice "named" status
+// mis-parses as a 404, not a 400). This is inherent to parsing r.URL.Path by
+// string splitting rather than through the router's own named params;
+// gametable's extractSpaceIDFromPath (module.go) has the identical shape and
+// the identical limitation.
 func extractPathSegmentAfter(path, marker string) (string, error) {
 	parts := strings.Split(strings.Trim(path, "/"), "/")
 	for i, part := range parts {

@@ -2,6 +2,30 @@
 // NoticeBoard.cc extension (community centres): its extension ID, its space
 // registration profile, and the public hosts whose origins the API server must
 // trust for CORS.
+//
+// SF-7 (review round, PR #42) flagged that Extension() below now pulls in
+// api4communitycentrum -> facade4communitycentrum -> dal4communitycentrum +
+// sneat-core-modules/spaceus + dalgo, so importing this package for the
+// lightweight constants above pays for the whole backend -- not a leaf
+// package, despite its own doc comment's stated purpose, and unlike
+// gametable's const4gametable (which stays a true leaf; the routes-and-
+// Extension() wiring lives in the separate gametableext package instead).
+//
+// The textbook fix -- move Extension()/RegisterRoutes into a new
+// communitycentrumext package, mirroring gametableext, and let this package
+// go back to being a pure leaf -- was investigated and NOT applied, because
+// it is unsafe to do unilaterally in this repo: sneat-go/pkg/sneatmain/sneat_main.go:434
+// already calls const4communitycentrum.Extension() BY NAME, in production,
+// for KnownHosts/SpaceRegistrationProfile registration that predates and is
+// unrelated to notices. Moving Extension() out would mean that symbol no
+// longer exists here, breaking sneat-go's BUILD the moment it picked up a
+// backend tag past this one -- not a lint nit, a compile failure in a
+// different repo this PR cannot fix or coordinate in the same change. A safe
+// version of this fix needs a companion sneat-go PR updating that call site
+// (and, per the plan's own release-chain table, going through the same
+// user-gated checkpoint as the pin bump) -- raised here rather than done
+// silently, matching Task 6's already-established "the sneat-go side is a
+// decision, not a unilateral code change" boundary.
 package const4communitycentrum
 
 import (

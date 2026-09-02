@@ -91,6 +91,26 @@ func TestCreateNotice_RejectsOverCapTitleAndBody(t *testing.T) {
 	})
 }
 
+// TestCreateNotice_RejectsBlankTitle is the facade-level half of SF-1 (the
+// HTTP-level half lives in models4communitycentrum's
+// TestCreateNoticeRequest_Validate): a blank notice must never be
+// creatable, whether or not a caller reaches the facade through the DTO
+// layer at all.
+func TestCreateNotice_RejectsBlankTitle(t *testing.T) {
+	ctx, _ := newCentreTestSpace(t, true, centreTestMember)
+	f := NewFacade(nil, nil, nil)
+	member := centreUserCtx(ctx, centreTestMember)
+
+	for _, title := range []string{"", "   ", "\t\n"} {
+		t.Run("title="+title, func(t *testing.T) {
+			_, _, err := f.CreateNotice(member, centreTestSpaceID, title, "Body")
+			if err == nil {
+				t.Errorf("CreateNotice() = nil, want an error for Title %q", title)
+			}
+		})
+	}
+}
+
 func TestUpdateNoticeContent_KeepsAuthorAndCreatedAtButRecordsTheEditor(t *testing.T) {
 	ctx, db := newCentreTestSpace(t, true, centreTestMember, centreTestOutside)
 	createdAt := time.Date(2026, 9, 2, 9, 0, 0, 0, time.UTC)
@@ -191,10 +211,11 @@ func TestUpdateNotice_CreateOnAnExistingIDIsRefused(t *testing.T) {
 	}
 
 	_, err = f.updateNotice(member, centreTestSpaceID, noticeID, noticeMutation{
-		isCreate:   true,
-		setContent: true,
-		title:      "Colliding title",
-		body:       "Colliding body",
+		isCreate: true,
+		setTitle: true,
+		title:    "Colliding title",
+		setBody:  true,
+		body:     "Colliding body",
 	})
 	if err == nil {
 		t.Fatal("updateNotice(isCreate) on an existing id = nil, want an error")
@@ -304,7 +325,7 @@ func TestUpdateNotice_ContentAndPinInOneRequestIsOneAtomicWrite(t *testing.T) {
 		fixedClock(t, editedAt)
 		pin := editedAt.Add(48 * time.Hour)
 
-		updated, err := f.UpdateNoticeContentAndPin(member, centreTestSpaceID, noticeID, "New title", "New body.", mustPtr(pin))
+		updated, err := f.UpdateNoticeContentAndPin(member, centreTestSpaceID, noticeID, "New title", true, "New body.", true, mustPtr(pin), true)
 		if err != nil {
 			t.Fatalf("UpdateNoticeContentAndPin() = %v, want nil", err)
 		}
@@ -336,7 +357,7 @@ func TestUpdateNotice_ContentAndPinInOneRequestIsOneAtomicWrite(t *testing.T) {
 		laterAt := createdAt.Add(2 * time.Hour)
 		fixedClock(t, laterAt)
 		overCapTitle := strings.Repeat("x", models4communitycentrum.MaxNoticeTitleRunes+1)
-		_, err = f.UpdateNoticeContentAndPin(member, centreTestSpaceID, noticeID, overCapTitle, "Valid body.", mustPtr(laterAt.Add(time.Hour)))
+		_, err = f.UpdateNoticeContentAndPin(member, centreTestSpaceID, noticeID, overCapTitle, true, "Valid body.", true, mustPtr(laterAt.Add(time.Hour)), true)
 		if err == nil {
 			t.Fatal("UpdateNoticeContentAndPin() = nil, want an error for an over-cap Title")
 		}
@@ -355,4 +376,114 @@ func TestUpdateNotice_ContentAndPinInOneRequestIsOneAtomicWrite(t *testing.T) {
 			t.Errorf("UpdatedAt changed after a refused write: got %v, want unchanged %v", after.UpdatedAt, before.UpdatedAt)
 		}
 	})
+}
+
+// TestUpdateNoticeContentAndPin_PartialUpdateLeavesUnsetFieldsUntouched is
+// the facade-level proof of the SF-1 fix: a caller that sets none, or only
+// one, of Title/Body/PinnedUntil must not blank or clear the fields it never
+// mentioned. This is what the PUT route's real request body drives (a
+// setTitle/setBody/setPinnedUntil of false, false, false is exactly what an
+// UpdateNoticeRequest decoded from `{}` produces) -- this test drives the
+// facade directly so the guarantee is provable without an HTTP round trip.
+func TestUpdateNoticeContentAndPin_PartialUpdateLeavesUnsetFieldsUntouched(t *testing.T) {
+	ctx, db := newCentreTestSpace(t, true, centreTestMember)
+	f := NewFacade(nil, nil, nil)
+	member := centreUserCtx(ctx, centreTestMember)
+	store := dal4communitycentrum.NewStore(db)
+
+	pin := time.Date(2026, 9, 5, 10, 0, 0, 0, time.UTC)
+	noticeID, original, err := f.CreateNotice(member, centreTestSpaceID, "Original title", "Original body.")
+	if err != nil {
+		t.Fatalf("CreateNotice() = %v, want nil", err)
+	}
+	if _, err := f.SetNoticePinnedUntil(member, centreTestSpaceID, noticeID, &pin); err != nil {
+		t.Fatalf("SetNoticePinnedUntil() = %v, want nil", err)
+	}
+
+	t.Run("setting nothing (the PUT{} case) changes nothing", func(t *testing.T) {
+		updated, err := f.UpdateNoticeContentAndPin(member, centreTestSpaceID, noticeID, "", false, "", false, nil, false)
+		if err != nil {
+			t.Fatalf("UpdateNoticeContentAndPin() = %v, want nil for a no-op partial update", err)
+		}
+		if updated.Title != original.Title {
+			t.Errorf("Title = %q, want it unchanged at %q", updated.Title, original.Title)
+		}
+		if updated.Body != original.Body {
+			t.Errorf("Body = %q, want it unchanged at %q", updated.Body, original.Body)
+		}
+		if updated.PinnedUntil == nil || !updated.PinnedUntil.Equal(pin) {
+			t.Errorf("PinnedUntil = %v, want it unchanged at %v -- a PUT{} must not clear an existing pin", updated.PinnedUntil, pin)
+		}
+	})
+
+	t.Run("setting only Body leaves Title and PinnedUntil untouched", func(t *testing.T) {
+		updated, err := f.UpdateNoticeContentAndPin(member, centreTestSpaceID, noticeID, "", false, "New body only.", true, nil, false)
+		if err != nil {
+			t.Fatalf("UpdateNoticeContentAndPin() = %v, want nil", err)
+		}
+		if updated.Title != original.Title {
+			t.Errorf("Title = %q, want it unchanged at %q -- Title was never set in this call", updated.Title, original.Title)
+		}
+		if updated.Body != "New body only." {
+			t.Errorf("Body = %q, want the new value", updated.Body)
+		}
+		if updated.PinnedUntil == nil || !updated.PinnedUntil.Equal(pin) {
+			t.Errorf("PinnedUntil = %v, want it unchanged at %v -- PinnedUntil was never set in this call", updated.PinnedUntil, pin)
+		}
+	})
+
+	t.Run("setting PinnedUntil to nil (explicit clear) clears the pin without touching content", func(t *testing.T) {
+		updated, err := f.UpdateNoticeContentAndPin(member, centreTestSpaceID, noticeID, "", false, "", false, nil, true)
+		if err != nil {
+			t.Fatalf("UpdateNoticeContentAndPin() = %v, want nil", err)
+		}
+		if updated.PinnedUntil != nil {
+			t.Errorf("PinnedUntil = %v, want nil after an explicit clear", updated.PinnedUntil)
+		}
+		if updated.Body != "New body only." {
+			t.Errorf("Body = %q, want it unchanged by a pin-only clear", updated.Body)
+		}
+	})
+
+	// And it is what is actually stored, not just what was returned.
+	stored, err := store.GetNotice(ctx, string(centreTestSpaceID), noticeID)
+	if err != nil {
+		t.Fatalf("GetNotice() = %v, want nil", err)
+	}
+	if stored.PinnedUntil != nil {
+		t.Errorf("stored PinnedUntil = %v, want nil", stored.PinnedUntil)
+	}
+	if stored.Title != original.Title {
+		t.Errorf("stored Title = %q, want it unchanged at %q", stored.Title, original.Title)
+	}
+}
+
+// TestUpdateNoticeContentAndPin_SettingTitleBlankIsRefused proves the
+// combined-write entry point enforces the same "Title can never be blank"
+// rule as CreateNotice, even though it is a partial update: setting Title
+// explicitly to blank is a real, present, invalid value -- not "leave
+// unchanged" -- and must be refused, leaving the stored notice untouched.
+func TestUpdateNoticeContentAndPin_SettingTitleBlankIsRefused(t *testing.T) {
+	ctx, db := newCentreTestSpace(t, true, centreTestMember)
+	f := NewFacade(nil, nil, nil)
+	member := centreUserCtx(ctx, centreTestMember)
+	store := dal4communitycentrum.NewStore(db)
+
+	noticeID, _, err := f.CreateNotice(member, centreTestSpaceID, "Original title", "Original body.")
+	if err != nil {
+		t.Fatalf("CreateNotice() = %v, want nil", err)
+	}
+
+	_, err = f.UpdateNoticeContentAndPin(member, centreTestSpaceID, noticeID, "   ", true, "Body", true, nil, false)
+	if err == nil {
+		t.Fatal("UpdateNoticeContentAndPin() = nil, want an error for a blank Title")
+	}
+
+	stored, err := store.GetNotice(ctx, string(centreTestSpaceID), noticeID)
+	if err != nil {
+		t.Fatalf("GetNotice() = %v, want nil", err)
+	}
+	if stored.Title != "Original title" {
+		t.Errorf("stored Title = %q, want it unchanged after a refused blank-title write", stored.Title)
+	}
 }

@@ -2,6 +2,7 @@ package models4communitycentrum
 
 import (
 	"fmt"
+	"strings"
 	"time"
 	"unicode/utf8"
 
@@ -93,20 +94,72 @@ type NoticeDbo struct {
 }
 
 // Validate enforces the stored caps -- Title <= MaxNoticeTitleRunes and Body
-// <= MaxNoticeBodyRunes, each counted independently in runes -- plus a known
-// Status. Called server-side on every write (facade4communitycentrum), so an
-// over-cap or unknown-status notice never reaches Firestore.
+// <= MaxNoticeBodyRunes, each counted independently in runes -- a non-blank
+// Title, and a known Status. Called server-side on every write
+// (facade4communitycentrum), so an over-cap, blank-titled or unknown-status
+// notice never reaches Firestore.
+//
+// This raises validation.NewErrBadRecordFieldValue -- a STORED-document
+// error, matching invite_dbo.go's own DBO convention -- which is the correct
+// classification when this fires from inside facade4communitycentrum's
+// updateNotice core (a server-data fault, since a well-formed HTTP caller
+// never reaches here with bad input: the request DTOs in notice_requests.go
+// catch the same conditions first, as bad-REQUEST errors, before the facade
+// is ever called). See titleExceedsCap/bodyExceedsCap/titleIsBlank below,
+// which the DTOs reuse so the numbers and the blank rule live in exactly one
+// place. Fixed in the review round (MB-1/SF-1, PR #42): this used to be the
+// ONLY place these checks lived, and the DTOs delegated to it wholesale,
+// which meant every violation surfaced as a bad-record error even from an
+// ordinary HTTP request body -- and httpserver.HandleError's
+// validation.IsBadRequestError check does not match a bad-record error, so
+// an over-cap Title from a real member 500'd instead of 400ing.
 func (v *NoticeDbo) Validate() error {
-	if titleRunes := utf8.RuneCountInString(v.Title); titleRunes > MaxNoticeTitleRunes {
-		return validation.NewErrBadRecordFieldValue("title",
-			fmt.Sprintf("must be at most %d characters, got %d", MaxNoticeTitleRunes, titleRunes))
+	if titleIsBlank(v.Title) {
+		return validation.NewErrBadRecordFieldValue("title", "must not be blank")
 	}
-	if bodyRunes := utf8.RuneCountInString(v.Body); bodyRunes > MaxNoticeBodyRunes {
-		return validation.NewErrBadRecordFieldValue("body",
-			fmt.Sprintf("must be at most %d characters, got %d", MaxNoticeBodyRunes, bodyRunes))
+	if message, exceeds := titleExceedsCap(v.Title); exceeds {
+		return validation.NewErrBadRecordFieldValue("title", message)
+	}
+	if message, exceeds := bodyExceedsCap(v.Body); exceeds {
+		return validation.NewErrBadRecordFieldValue("body", message)
 	}
 	if !IsValidNoticeStatus(v.Status) {
 		return validation.NewErrBadRecordFieldValue("status", "unknown value: "+string(v.Status))
 	}
 	return nil
+}
+
+// titleIsBlank reports whether title is empty once leading/trailing
+// whitespace is trimmed. A notice's Title is always required -- create and
+// edit alike (SF-1: "a notice can be created blank" and "a PUT that omits a
+// field silently blanks it" were both found true in the review round). The
+// value itself is never force-trimmed by this package; only the blankness
+// check trims, matching RoomAssetSpec.Validate()'s own check-only-don't-mutate
+// convention.
+func titleIsBlank(title string) bool {
+	return strings.TrimSpace(title) == ""
+}
+
+// titleExceedsCap and bodyExceedsCap check ONLY the rune caps
+// (MaxNoticeTitleRunes/MaxNoticeBodyRunes), independent of any required-ness
+// rule and independent of which error flavor the caller needs.
+// NoticeDbo.Validate() above wraps a positive result as
+// validation.NewErrBadRecordFieldValue (a stored document is invalid);
+// notice_requests.go's request DTOs wrap the SAME check as
+// validation.NewErrBadRequestFieldValue (the caller's input is invalid) --
+// so the two cap numbers, and the message they produce, live in exactly one
+// place and the two call sites cannot silently drift on the number while
+// disagreeing only on which error flavor wraps it.
+func titleExceedsCap(title string) (message string, exceeds bool) {
+	if runes := utf8.RuneCountInString(title); runes > MaxNoticeTitleRunes {
+		return fmt.Sprintf("must be at most %d characters, got %d", MaxNoticeTitleRunes, runes), true
+	}
+	return "", false
+}
+
+func bodyExceedsCap(body string) (message string, exceeds bool) {
+	if runes := utf8.RuneCountInString(body); runes > MaxNoticeBodyRunes {
+		return fmt.Sprintf("must be at most %d characters, got %d", MaxNoticeBodyRunes, runes), true
+	}
+	return "", false
 }

@@ -1,6 +1,7 @@
 package api4communitycentrum
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -19,6 +20,7 @@ import (
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/sneat-co/sneat-go-core/models/dbmodels"
+	"github.com/sneat-co/sneat-go-core/sneatauth"
 	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 )
 
@@ -39,6 +41,20 @@ const (
 // stubVerification replaces apicore's verifiers for the duration of one test
 // so a handler can be driven with a pre-built facade.ContextWithUser instead
 // of a real Firebase token.
+//
+// DO NOT use this to assert an HTTP status code that is supposed to come
+// from apicore.DecodeRequestBody's real request.Validate() -> 400/500
+// mapping (httpserver.HandleError, errors_handling.go:48-55): this stub's
+// own decode function writes ITS OWN hard-coded 400 on a failed Validate(),
+// so a test built on it cannot fail for the reason it names -- this is
+// exactly the mistake the review round found (MB-1/SF-2) in the original
+// TestHandleCreateNotice_OverCapTitleIsBadRequest, which used this helper
+// and could never have caught the real bug (a real over-cap Title 500'd,
+// not 400'd). Use asMember below for anything that needs the real decode
+// path; stubVerification remains fine for tests that only need a
+// pre-authenticated caller and a request already known to decode/validate
+// successfully (member-success, non-member-403, not-found, path-parsing,
+// atomicity).
 func stubVerification(t *testing.T, ctx facade.ContextWithUser) {
 	t.Helper()
 	originalVerify := apicore.VerifyRequestAndCreateUserContext
@@ -104,6 +120,41 @@ func memberCtx(ctx context.Context, userID string) facade.ContextWithUser {
 	return facade.NewContextWithUserID(ctx, userID)
 }
 
+// asMember stubs ONLY apicore.GetAuthTokenFromHttpRequest -- the one
+// boundary that genuinely needs a real Firebase token in production, exactly
+// the seam asAnonymous (notice_routes_test.go) already uses for the
+// unauthenticated case. Everything else runs UNSTUBBED: the real
+// apicore.VerifyRequest, the real apicore.DecodeRequestBody, and on a failed
+// request.Validate() the real httpserver.HandleError status mapping. This is
+// what makes MB-1 (an over-cap Title/Body or a bad status returning 500
+// instead of 400) provable at all -- stubVerification below replaces the
+// decoder itself, so tests built on it can never observe this class of bug.
+func asMember(t *testing.T, userID string) {
+	t.Helper()
+	original := apicore.GetAuthTokenFromHttpRequest
+	t.Cleanup(func() { apicore.GetAuthTokenFromHttpRequest = original })
+	apicore.GetAuthTokenFromHttpRequest = func(_ *http.Request, _ bool) (*sneatauth.Token, error) {
+		return &sneatauth.Token{UID: userID}, nil
+	}
+}
+
+// realRequest builds an httptest.Request carrying ctx (the in-memory DB
+// installed via sneatcoretesting.SetupMemoryDB) as its OWN context, exactly
+// as production wiring expects: apicore.VerifyRequest's real ctx starts from
+// r.Context(), and facade.GetSneatDB(ctx) -- which RequireCentreMember needs
+// -- can only find the DB if it is on that chain.
+func realRequest(t *testing.T, ctx context.Context, method, url string, body any) *http.Request {
+	t.Helper()
+	raw, err := json.Marshal(body)
+	if err != nil {
+		t.Fatalf("failed to marshal request body: %v", err)
+	}
+	r := httptest.NewRequest(method, url, bytes.NewReader(raw))
+	r.ContentLength = int64(len(raw))
+	r.Header.Set("Content-Type", "application/json")
+	return r.WithContext(ctx)
+}
+
 func TestHandleCreateNotice_MemberSucceeds(t *testing.T) {
 	ctx := newMemberRouteSpace(t, memberRouteMember)
 	stubVerification(t, memberCtx(ctx, memberRouteMember))
@@ -143,20 +194,86 @@ func TestHandleCreateNotice_NonMemberIsForbidden(t *testing.T) {
 	}
 }
 
-func TestHandleCreateNotice_OverCapTitleIsBadRequest(t *testing.T) {
+// TestHandleCreateNotice_OverCapTitleIsBadRequest_RealDecodePath is the
+// direct fix for MB-1 (review round): the FIRST version of this test used
+// stubVerification, whose own decode function wrote a hard-coded 400 on a
+// failed Validate() -- so it could not fail for the reason its name claimed.
+// Measured in production terms, the real bug was an over-cap Title raising a
+// 500 (plus a monitoring.CaptureError) via apicore.DecodeRequestBody ->
+// httpserver.HandleError, because the request DTO delegated straight to
+// NoticeDbo.Validate()'s bad-RECORD error, which
+// validation.IsBadRequestError does not match. This test drives the REAL
+// pipeline (see asMember) so it would have failed against the original code
+// and passes only because notice_requests.go's DTOs now raise their own
+// bad-REQUEST error.
+func TestHandleCreateNotice_OverCapTitleIsBadRequest_RealDecodePath(t *testing.T) {
 	ctx := newMemberRouteSpace(t, memberRouteMember)
-	stubVerification(t, memberCtx(ctx, memberRouteMember))
+	asMember(t, memberRouteMember)
 
 	overCap := strings.Repeat("x", models4communitycentrum.MaxNoticeTitleRunes+1)
-	req := postJSON(t, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: overCap, Body: "Body"})
+	req := realRequest(t, ctx, http.MethodPost, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: overCap, Body: "Body"})
 	w := httptest.NewRecorder()
 	handleCreateNotice(w, req)
 
-	// The stub verifier runs the SAME request.Validate() the real decoder
-	// runs, so this is refused before the handler body ever calls the
-	// facade -- proving the cap is judged by Validate(), not content length.
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("status = %d, want 400 (the REAL apicore.DecodeRequestBody -> httpserver.HandleError path, not a stub), body: %s", w.Code, w.Body.String())
+	}
+}
+
+// TestHandleCreateNotice_OverCapBodyIsBadRequest_RealDecodePath is MB-1's
+// second required case: an over-cap Body, through the real decode path.
+func TestHandleCreateNotice_OverCapBodyIsBadRequest_RealDecodePath(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	asMember(t, memberRouteMember)
+
+	overCap := strings.Repeat("x", models4communitycentrum.MaxNoticeBodyRunes+1)
+	req := realRequest(t, ctx, http.MethodPost, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: "Title", Body: overCap})
+	w := httptest.NewRecorder()
+	handleCreateNotice(w, req)
+
 	if w.Code != http.StatusBadRequest {
 		t.Errorf("status = %d, want 400, body: %s", w.Code, w.Body.String())
+	}
+}
+
+// TestHandleSetNoticeStatus_UnknownStatusIsBadRequest_RealDecodePath is
+// MB-1's third required case: an unknown Status value, through the real
+// decode path. UpdateNoticeStatusRequest.Validate() already raised the
+// correct bad-request error even before the review round, but this test
+// closes the same real-pipeline gap the other two cover.
+func TestHandleSetNoticeStatus_UnknownStatusIsBadRequest_RealDecodePath(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	asMember(t, memberRouteMember)
+
+	req := realRequest(t, ctx, http.MethodPut, updateNoticeStatusURL, models4communitycentrum.UpdateNoticeStatusRequest{Status: "pending-moderation"})
+	w := httptest.NewRecorder()
+	handleSetNoticeStatus(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("status = %d, want 400, body: %s", w.Code, w.Body.String())
+	}
+}
+
+// TestHandleCreateNotice_MemberSucceeds_RealDecodePath is the sanity check
+// alongside the three cases above: the real pipeline must still accept a
+// VALID request and reach the facade, not merely reject invalid ones.
+func TestHandleCreateNotice_MemberSucceeds_RealDecodePath(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	asMember(t, memberRouteMember)
+
+	req := realRequest(t, ctx, http.MethodPost, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: "Hall closed Friday", Body: "The hall is closed Friday."})
+	w := httptest.NewRecorder()
+	handleCreateNotice(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200, body: %s", w.Code, w.Body.String())
+	}
+	var got noticeResponse
+	if err := json.NewDecoder(w.Body).Decode(&got); err != nil {
+		t.Fatalf("failed to decode response: %v", err)
+	}
+	if got.AuthorID != memberRouteMember {
+		t.Errorf("AuthorID = %q, want the caller %q", got.AuthorID, memberRouteMember)
 	}
 }
 
@@ -190,7 +307,7 @@ func TestHandleUpdateNoticeContentAndPin_MemberSucceeds_OneAtomicWrite(t *testin
 
 	pin := time.Date(2026, 9, 5, 10, 0, 0, 0, time.UTC)
 	updateURL := "/v0/communitycentrum/spaces/centre_limerick/notices/" + created.ID
-	updateReq := putJSON(t, updateURL, models4communitycentrum.UpdateNoticeRequest{Title: "Updated", Body: "Updated body.", PinnedUntil: &pin})
+	updateReq := putJSON(t, updateURL, map[string]any{"title": "Updated", "body": "Updated body.", "pinnedUntil": pin})
 	updateW := httptest.NewRecorder()
 	handleUpdateNoticeContentAndPin(updateW, updateReq)
 
@@ -212,11 +329,125 @@ func TestHandleUpdateNoticeContentAndPin_MemberSucceeds_OneAtomicWrite(t *testin
 	}
 }
 
+// TestHandleUpdateNoticeContentAndPin_EmptyBodyDoesNotBlankTheNotice is the
+// HTTP-level reproduction of SF-1's finding: a `PUT {}` on an existing,
+// pinned notice used to silently blank Title/Body and clear PinnedUntil,
+// with a 200. It now leaves everything untouched -- the route decodes an
+// UpdateNoticeRequest whose TitleSet/BodySet/PinnedUntilSet are all false
+// for `{}`, and the facade honours that.
+func TestHandleUpdateNoticeContentAndPin_EmptyBodyDoesNotBlankTheNotice(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	createReq := postJSON(t, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: "Original", Body: "Original body."})
+	createW := httptest.NewRecorder()
+	handleCreateNotice(createW, createReq)
+	var created noticeResponse
+	if err := json.NewDecoder(createW.Body).Decode(&created); err != nil {
+		t.Fatalf("failed to decode create response: %v", err)
+	}
+
+	pin := time.Date(2026, 9, 5, 10, 0, 0, 0, time.UTC)
+	updateURL := "/v0/communitycentrum/spaces/centre_limerick/notices/" + created.ID
+	pinReq := putJSON(t, updateURL, map[string]any{"pinnedUntil": pin})
+	pinW := httptest.NewRecorder()
+	handleUpdateNoticeContentAndPin(pinW, pinReq)
+	if pinW.Code != http.StatusOK {
+		t.Fatalf("pin status = %d, want 200, body: %s", pinW.Code, pinW.Body.String())
+	}
+
+	emptyReq := putJSON(t, updateURL, map[string]any{})
+	emptyW := httptest.NewRecorder()
+	handleUpdateNoticeContentAndPin(emptyW, emptyReq)
+	if emptyW.Code != http.StatusOK {
+		t.Fatalf("PUT{} status = %d, want 200 (a no-op update is not itself an error), body: %s", emptyW.Code, emptyW.Body.String())
+	}
+	var afterEmpty noticeResponse
+	if err := json.NewDecoder(emptyW.Body).Decode(&afterEmpty); err != nil {
+		t.Fatalf("failed to decode PUT{} response: %v", err)
+	}
+	if afterEmpty.Title != "Original" {
+		t.Errorf("Title = %q after PUT{}, want it unchanged at %q -- SF-1 regression", afterEmpty.Title, "Original")
+	}
+	if afterEmpty.Body != "Original body." {
+		t.Errorf("Body = %q after PUT{}, want it unchanged at %q -- SF-1 regression", afterEmpty.Body, "Original body.")
+	}
+	if afterEmpty.PinnedUntil == nil || !afterEmpty.PinnedUntil.Equal(pin) {
+		t.Errorf("PinnedUntil = %v after PUT{}, want it unchanged at %v -- SF-1 regression", afterEmpty.PinnedUntil, pin)
+	}
+}
+
+// TestHandleUpdateNoticeContentAndPin_ExplicitNullPinClearsIt proves the one
+// field where an explicit JSON null IS a distinct, legal operation.
+func TestHandleUpdateNoticeContentAndPin_ExplicitNullPinClearsIt(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	createReq := postJSON(t, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: "Original", Body: "Original body."})
+	createW := httptest.NewRecorder()
+	handleCreateNotice(createW, createReq)
+	var created noticeResponse
+	if err := json.NewDecoder(createW.Body).Decode(&created); err != nil {
+		t.Fatalf("failed to decode create response: %v", err)
+	}
+
+	pin := time.Date(2026, 9, 5, 10, 0, 0, 0, time.UTC)
+	updateURL := "/v0/communitycentrum/spaces/centre_limerick/notices/" + created.ID
+	pinReq := putJSON(t, updateURL, map[string]any{"pinnedUntil": pin})
+	pinW := httptest.NewRecorder()
+	handleUpdateNoticeContentAndPin(pinW, pinReq)
+	if pinW.Code != http.StatusOK {
+		t.Fatalf("pin status = %d, want 200, body: %s", pinW.Code, pinW.Body.String())
+	}
+
+	clearReq := putJSON(t, updateURL, map[string]any{"pinnedUntil": nil})
+	clearW := httptest.NewRecorder()
+	handleUpdateNoticeContentAndPin(clearW, clearReq)
+	if clearW.Code != http.StatusOK {
+		t.Fatalf("clear status = %d, want 200, body: %s", clearW.Code, clearW.Body.String())
+	}
+	var cleared noticeResponse
+	if err := json.NewDecoder(clearW.Body).Decode(&cleared); err != nil {
+		t.Fatalf("failed to decode clear response: %v", err)
+	}
+	if cleared.PinnedUntil != nil {
+		t.Errorf("PinnedUntil = %v after an explicit null, want nil", cleared.PinnedUntil)
+	}
+	if cleared.Title != "Original" || cleared.Body != "Original body." {
+		t.Errorf("Title/Body = %q/%q after a pin-only clear, want them unchanged", cleared.Title, cleared.Body)
+	}
+}
+
+// TestHandleUpdateNoticeContentAndPin_ExplicitBlankTitleIsRefused proves
+// Title still cannot be blanked through the route, even though the route is
+// now partial-update-shaped: a PRESENT, blank Title is a real invalid value,
+// not "leave unchanged".
+func TestHandleUpdateNoticeContentAndPin_ExplicitBlankTitleIsRefused(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	createReq := postJSON(t, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: "Original", Body: "Original body."})
+	createW := httptest.NewRecorder()
+	handleCreateNotice(createW, createReq)
+	var created noticeResponse
+	if err := json.NewDecoder(createW.Body).Decode(&created); err != nil {
+		t.Fatalf("failed to decode create response: %v", err)
+	}
+
+	updateURL := "/v0/communitycentrum/spaces/centre_limerick/notices/" + created.ID
+	blankReq := putJSON(t, updateURL, map[string]any{"title": ""})
+	blankW := httptest.NewRecorder()
+	handleUpdateNoticeContentAndPin(blankW, blankReq)
+	if blankW.Code != http.StatusBadRequest {
+		t.Errorf("status = %d, want 400 for an explicit blank Title, body: %s", blankW.Code, blankW.Body.String())
+	}
+}
+
 func TestHandleUpdateNoticeContentAndPin_UnknownNoticeIDIsNotFound(t *testing.T) {
 	ctx := newMemberRouteSpace(t, memberRouteMember)
 	stubVerification(t, memberCtx(ctx, memberRouteMember))
 
-	req := putJSON(t, "/v0/communitycentrum/spaces/centre_limerick/notices/does-not-exist", models4communitycentrum.UpdateNoticeRequest{Title: "Title", Body: "Body"})
+	req := putJSON(t, "/v0/communitycentrum/spaces/centre_limerick/notices/does-not-exist", map[string]any{"title": "Title", "body": "Body"})
 	w := httptest.NewRecorder()
 	handleUpdateNoticeContentAndPin(w, req)
 
@@ -277,7 +508,7 @@ func TestHandleUpdateNoticeContentAndPin_PathWithNoSpaceIDSegmentIsBadRequest(t 
 	ctx := newMemberRouteSpace(t, memberRouteMember)
 	stubVerification(t, memberCtx(ctx, memberRouteMember))
 
-	req := putJSON(t, "/v0/communitycentrum/notices/notice_1", models4communitycentrum.UpdateNoticeRequest{Title: "Title", Body: "Body"})
+	req := putJSON(t, "/v0/communitycentrum/notices/notice_1", map[string]any{"title": "Title", "body": "Body"})
 	w := httptest.NewRecorder()
 	handleUpdateNoticeContentAndPin(w, req)
 
@@ -316,7 +547,7 @@ func TestHandleUpdateNoticeContentAndPin_PathWithNoNoticeIDSegmentIsBadRequest(t
 	ctx := newMemberRouteSpace(t, memberRouteMember)
 	stubVerification(t, memberCtx(ctx, memberRouteMember))
 
-	req := putJSON(t, "/v0/communitycentrum/spaces/centre_limerick/notices", models4communitycentrum.UpdateNoticeRequest{Title: "Title", Body: "Body"})
+	req := putJSON(t, "/v0/communitycentrum/spaces/centre_limerick/notices", map[string]any{"title": "Title", "body": "Body"})
 	w := httptest.NewRecorder()
 	handleUpdateNoticeContentAndPin(w, req)
 
