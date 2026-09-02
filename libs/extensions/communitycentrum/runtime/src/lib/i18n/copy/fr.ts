@@ -103,8 +103,8 @@ export const fr: Copy = {
       title: 'Activités',
       cardTitle: 'Activités communautaires',
       subtitle: 'Prévu : ToGethered',
-      lead: "Programme hebdomadaire, groupes réguliers et tableau d'affichage communautaire.",
-      note: "Réutilise le modèle regularActivities, regularOccurrences et regularNotices de ToGethered. L'interface ToGethered est une ébauche préliminaire, cette section est donc un espace réservé de la feuille de route. Suivi comme une lacune connue.",
+      lead: 'Programme hebdomadaire et groupes réguliers.',
+      note: "Basé sur le modèle regularActivities et regularOccurrences de ToGethered pour le programme hebdomadaire. Le regularNotices de ToGethered est un marqueur d'envoi de notification par membre, pas un contenu d'affichage — un véritable tableau d'affichage communautaire nécessite son propre modèle détenu par NoticeBoard, prévu séparément. L'interface ToGethered est une ébauche préliminaire, cette section est donc un espace réservé de la feuille de route. Suivi comme une lacune connue.",
       comingSoon: 'Bientôt disponible',
     },
 

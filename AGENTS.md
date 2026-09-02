@@ -48,10 +48,12 @@ should be dropped rather than released.
 
 `backend/` (`github.com/sneat-co/communitycentrum/backend`) follows the ports-and-adapters
 shape used by `gametable/backend`: narrow ports (`SpaceCreator`, `HappeningCreator`,
-`RoomAssetWriter`, `RegularNoticeReader`, `RegularActivityReader`) that the host
+`RoomAssetWriter`, `RegularActivityReader`) that the host
 composition root (`sneat-go`) wires to concrete adapters. It depends only on
 `sneat-core-modules`, `sneat-go-core`, and `calendarius/backend` — never another
-extension's DAL. Run `gofmt -l . && go build ./... && go test ./... -cover` before commits.
+extension's DAL. There is no notices reader port: ToGethered's `regularNotices` is a
+per-member notification idempotency receipt (no title/body), not notice content — a real
+notices feature needs its own cc-owned model. Run `gofmt -l . && go build ./... && go test ./... -cover` before commits.
 
 ## Building UI (forms, pages, screens, modals, wizards)
 

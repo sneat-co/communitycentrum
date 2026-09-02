@@ -19,9 +19,9 @@ The module follows GameTable's ports-and-adapters shape:
   `calendarius/backend` (happening DTOs).
 - It does **not** import any other extension's DAL/DBOs. Everything else crosses
   a **port** (`ports4communitycentrum`), satisfied by an **adapter** the host
-  (`sneat-go`) wires at composition time. ToGethered notices/activities, in
-  particular, are read through reader ports that return this module's own thin
-  view types — never `togethered/backend` records.
+  (`sneat-go`) wires at composition time. ToGethered regular activities, in
+  particular, are read through a reader port that returns this module's own thin
+  view type — never `togethered/backend` records.
 
 This keeps the module independently testable (fake the port — no Firestore
 emulator) and independently releasable (`backend/vX.Y.Z`).
@@ -31,9 +31,9 @@ emulator) and independently releasable (`backend/vX.Y.Z`).
 | Package | What it is |
 |---|---|
 | `const4communitycentrum` | `ExtensionID` (`communitycentrum`), `SpaceTypeCommunityCentre` (`community-center`), `KnownHosts` + `Extension()` (registers `noticeboard.cc` / `www.noticeboard.cc` for CORS) |
-| `models4communitycentrum` | Extension-owned specs & views: `CentreSpaceSpec`, `RoomAssetSpec` (+ `RoomType`), and thin ToGethered read views `NoticeView` / `ActivityView` |
-| `ports4communitycentrum` | The narrow interfaces the host wires: `SpaceCreator`, `HappeningCreator`, `RoomAssetWriter`, `RegularNoticeReader`, `RegularActivityReader` |
-| `facade4communitycentrum` | `Facade` over injected ports; the only layer with logic. `CreateCentreSpace`, `ProvisionRooms`, `ScheduleHappening`, `ListNotices`, `ListActivities` |
+| `models4communitycentrum` | Extension-owned specs & views: `CentreSpaceSpec`, `RoomAssetSpec` (+ `RoomType`), and a thin ToGethered read view `ActivityView` |
+| `ports4communitycentrum` | The narrow interfaces the host wires: `SpaceCreator`, `HappeningCreator`, `RoomAssetWriter`, `RegularActivityReader` |
+| `facade4communitycentrum` | `Facade` over injected ports; the only layer with logic. `CreateCentreSpace`, `ProvisionRooms`, `ScheduleHappening`, `ListActivities` |
 
 `CreateCentreSpace` is the keystone seam: it validates a `CentreSpaceSpec` and
 delegates to the `SpaceCreator` port with space type
@@ -51,7 +51,6 @@ Define adapters in the host composition root (e.g.
 | `SpaceCreator` | `facade4spaceus.CreateSpace` |
 | `HappeningCreator` | `facade4calendarius.CreateHappening` |
 | `RoomAssetWriter` | Assetus write of a `dwelling` asset (map `RoomType` → Assetus subtype: Main/Sports Hall → warehouse, Meeting Room/Classroom → office, Kitchen → utility, Studio → shop) |
-| `RegularNoticeReader` | read `togethered/backend` `regularNotices`, map to `NoticeView` |
 | `RegularActivityReader` | read `togethered/backend` `regularActivities`, map to `ActivityView` |
 
 `Facade` tolerates a nil port (each method reports "not wired" or is a no-op),
@@ -69,9 +68,15 @@ so the host can wire these incrementally.
 2. **`RoomAssetWriter` / Assetus mapping is a port only.** No Assetus write is
    implemented here; the adapter (and the `RoomType`→subtype mapping) lives in
    the host. Assetus has no sharing/lending layer (future Yardius).
-3. **ToGethered reader adapters are ports only.** `RegularNoticeReader` /
-   `RegularActivityReader` return thin views; the host supplies the read against
-   `togethered/backend`. ToGethered's own UI/DAL surface is still early.
+3. **The ToGethered reader adapter is a port only.** `RegularActivityReader`
+   returns a thin view; the host supplies the read against `togethered/backend`.
+   ToGethered's own UI/DAL surface is still early. There is deliberately no
+   notices reader/view: `togethered/backend`'s `regularNotices` collection
+   (`models4togd.RegularOccurrenceNoticeDbo`) is a per-member
+   notification-sent idempotency receipt, not notice content — it has no
+   Title/Body to project. A real NoticeBoard.cc notices feature needs its own
+   cc-owned model, which is planned separately (see NoticeBoard.cc.md in
+   backstage).
 4. **Bookings not modelled here.** Room bookings are the clearest candidate for a
    shared bookings port (tables ↔ rooms, Bookius). Per the GameTable↔NoticeBoard
    coordination doc (C3/Q2) this is a **shared change** — deliberately deferred

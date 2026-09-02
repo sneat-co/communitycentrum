@@ -46,7 +46,7 @@ The app mounts space-scoped routes at `/space/:spaceType/:spaceID/…` (standard
 | Rooms | `rooms` (+ `rooms/:roomID`) | **Assetus** `dwelling` assets | reuse, read-only (dedicated NoticeBoard experience) |
 | Bookings | `bookings` | **Bookius** | stub — see gaps |
 | Contacts | `contacts` | **Contactus** (`@sneat/extension-contactus-*`) | reuse |
-| Community / Activities | `activities` | **ToGethered** `regularActivities/regularNotices` | stub — see gaps |
+| Community / Activities | `activities` | **ToGethered** `regularActivities` | stub — see gaps |
 | Competitions | `competitions` | **Competios** | placeholder — see gaps |
 
 ### Centre registration
@@ -78,7 +78,7 @@ NoticeBoard integrates each extension **at its current capability** and document
 - **Contactus** — production; drives Contacts. Contact roles are **group-scoped**, not hard member/instructor/organisation types (a hard partition would need Contactus changes). Roles per the platform model: centre staff = `member`, public = `customer` (Competios decision 0009) — NoticeBoard does **not** invent roles.
 - **Assetus** — MVP; rooms modelled as `dwelling` assets. No lending/sharing layer (deferred to a future Yardius). ✅ for inventory.
 - **Bookius** — **more complete than this line used to claim.** Verified against `bookius@62a16d8`: booking types, bookings, slots and transactional capacity enforcement are real, `BookingTargetKind` is an open string (so `"room"` needs no Bookius release), and `BookingConfirmationMode` (`automatic`/`manual`/`request`) is persisted per booking type. What is missing is the part we promise: approval is stored but **not implemented** (`CreateBooking` treats every mode as automatic), there is **no list/query**, and there are **no recurring bookings** or rates. See [`docs/ROADMAP.md`](docs/ROADMAP.md#next--bookings). A shared bookings port (rooms ↔ tables) is a cross-product coordination item.
-- **ToGethered** — the closest fit: it already models `regularActivities`, `regularOccurrences`, `regularNotices`, `regularMembers` and a `competitionSchedulingRequests` seam. NoticeBoard should **extend** this rather than design a schema. UI is an early scaffold, so Activities is a stub.
+- **ToGethered** — the closest fit for the weekly timetable: it already models `regularActivities`, `regularOccurrences`, `regularMembers` and a `competitionSchedulingRequests` seam. NoticeBoard should **extend** this for activities rather than design a schema. Its `regularNotices` collection is a per-member notification-sent idempotency receipt (no title/body) — not notice content — so it is **not** a source for a community notice board; that needs its own NoticeBoard-owned model (planned separately). UI is an early scaffold, so Activities is a stub.
 - **Competios** — real UI exists but only as a **standalone SSR app** (`@competios/frontend`), not yet a composable `@sneat/extension-competios-*` library; its public read API is live (`/v0/api4competios/v1/public/…`). Competitions is a placeholder until the UI is extracted — see [`docs/competios-ui-extraction-proposal.md`](docs/competios-ui-extraction-proposal.md).
 
 ### Platform / cross-product coordination (do not change unilaterally)
