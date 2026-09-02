@@ -188,7 +188,8 @@ export interface Copy {
         titleRequired: string;
         /**
          * Shown for a failed post/edit/archive/restore while the write route
-         * is not mounted yet (Task 6's checkpoint). States the consequence,
+         * is not mounted at all — the rollback/regression path now that
+         * backend/v0.5.0 is deployed. States the consequence,
          * names no cause — gametable/web/src/views/floor-plan-editor.ts's
          * `unavailable()` precedent (REQ:honest-unavailable-until-mounted).
          */

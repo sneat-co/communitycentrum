@@ -7,9 +7,14 @@ import { NoticeStatus } from './notice';
 /**
  * A write attempt's outcome. Never thrown as an exception the caller must
  * catch — a plain discriminated result, because "the write route is not
- * mounted yet" is an ordinary, EXPECTED outcome during the window this
- * Feature ships in (spec/plans/notices-v1.md's release-chain table), not an
- * exceptional one.
+ * mounted" is an ordinary, EXPECTED outcome for this Feature
+ * (spec/plans/notices-v1.md's release-chain table), not an exceptional one.
+ * As of 2026-09-02 the routes ARE mounted in production (`sneat-go`'s
+ * `go.mod` pins `communitycentrum/backend v0.5.0`; probing
+ * `POST /v0/communitycentrum/spaces/{id}/notices` on `api.sneat.cloud`
+ * answers `401` with a JSON error body — auth required, i.e. the route
+ * exists), so `'unavailable'` is now the ROLLBACK/regression path rather
+ * than the everyday one. It is kept, and kept honest, for exactly that.
  *
  * FIXED (adversarial review, MB-2 on communitycentrum#44 round 1): the first
  * version classified `status === 0 || status === 404` as `'unavailable'`,
@@ -20,9 +25,12 @@ import { NoticeStatus } from './notice';
  * (read-only, no writes) against `api.sneat.cloud`:
  *
  * ```
- * POST /v0/communitycentrum/spaces/probe/notices  (unmounted — Task 6 pin bump not landed)
+ * POST /v0/communitycentrum/spaces/{id}/no-such-route   (an unmounted path)
  *   → HTTP/2 404, content-type: text/plain; charset=utf-8
  *     body: "404 page not found"                        <- stdlib http.NotFound, unmounted route
+ *
+ * POST /v0/communitycentrum/spaces/{id}/notices         (MOUNTED since backend/v0.5.0)
+ *   → HTTP/2 401, JSON error body                       <- the route exists; auth is required
  * ```
  * vs. the backend's OWN "no such notice" 404
  * (`api4communitycentrum/notice_routes.go:240-241`, `route_errors.go`'s
@@ -116,13 +124,12 @@ function errorMessage(err: unknown): string {
  * denial with `403 {"error":{"code":"forbidden","message":"only the
  * notice's author or centre staff may make this change"}}`). A 403 from one
  * of those two calls is classified as `'forbidden'` here so the UI shows its
- * OWN fixed, honest denial message rather than the server's — a deliberate
- * decoupling, not a limitation: this backend still needs Task 6's
- * `sneat-go` pin-bump + deploy checkpoint before it is actually LIVE, so
- * this client would otherwise be coupling its copy to server text it cannot
- * yet observe in production, and re-coupling it later buys nothing this
- * fixed message doesn't already give (see the founder's own denial wording
- * above — this client's copy is deliberately close but independent).
+ * OWN fixed, LOCALISED denial message rather than the server's — a deliberate
+ * decoupling, not a limitation. The server text is now live and observable
+ * (`sneat-go` pins `communitycentrum/backend v0.5.0`), and it is still not
+ * what this UI should render: it is English-only, while this app ships
+ * `en`/`de`/`fr`/`pl` and the copy type-checker refuses an English fallback.
+ * The wording is deliberately close but independent.
  * `createNotice`'s 403 stays a plain `'error'` with the server's real
  * message: "any member may create" (the founder's own words), so a 403 there
  * can only be the pre-existing not-a-member/module-disabled refusal

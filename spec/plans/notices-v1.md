@@ -701,7 +701,7 @@ not-a-member case) and `TestHandleUpdateNoticeContentAndPin_StaffMayEditAnothers
 
 **Id:** task-6
 **Depends-On:** 5
-**Status:** in_progress
+**Status:** complete
 
 No AC: this is release mechanics, and saying so is more honest than attaching one.
 
@@ -740,11 +740,29 @@ manual pin bump was opened here, per the founder's instruction not to work aroun
 automated path while that fix lands.
 
 **Acceptance:** the tag exists (`backend/v0.4.0` @ `b5772dc351b44b60d544a4534b3c7bc116f1737f`)
-and its version is recorded above. Still pending: the Renovate deadlock fix (#273)
-landing, the resulting `sneat-co dependencies` PR in `sneat-go` bumping the pin to
-`v0.4.0`, its merge, and the resulting Go CI + Cloud Run deploy on `sneat-go` `main` —
-not gated on further action from this stream once the Renovate fix is in. The frontend
-tasks below must be correct both before and after this lands.
+and its version is recorded above; then the `sneat-go` pin bump, its merge, and the
+resulting Go CI + Cloud Run deploy on `sneat-go` `main`. The frontend tasks below must
+be correct both before and after this lands.
+
+**Evidence — the pin landed and production serves the routes (2026-09-02, verified
+first-hand during communitycentrum#44's fix round 1, two independent ways):**
+
+1. **The pin.** `sneat-co/sneat-go`'s `go.mod` on `main` now reads
+   `github.com/sneat-co/communitycentrum/backend v0.5.0` (line 82, read via
+   `gh api repos/sneat-co/sneat-go/contents/go.mod`) — past the `v0.4.0` this section
+   was waiting on, and including cc#45's author-or-staff guard, which
+   `backend-ci.yml` auto-tagged as `backend/v0.5.0`.
+2. **The deploy.** `POST https://api.sneat.cloud/v0/communitycentrum/spaces/{id}/notices`
+   answers **401 with a JSON error body** ("Firebase authentication token is required")
+   — the route EXISTS and is asking for auth. For contrast, a genuinely unmounted path
+   under the same prefix answers **404 `text/plain` "404 page not found"**. Both probes
+   were unauthenticated, so neither could write anything; the 401/404 contrast is also
+   exactly the discriminator Task 10's `'unavailable'`-vs-`'not-found'` classification
+   rests on (MB-2), so this evidence does double duty.
+
+So the write routes are live, and the honest-unavailable state is now the
+rollback/regression path rather than the everyday one — which is why the frontend keeps
+it, and keeps it cause-free.
 
 ### Task 7: Firestore preflight — no composite index, no rule change, declared == live
 
@@ -836,7 +854,9 @@ same checkpoint as Task 6 rather than run unilaterally.
    null` oracle affected. Check #3 still cannot be re-stamped clean from the stale
    baseline: `firestore-rules-drift.yml` needs a fresh `workflow_dispatch` against the
    current commit, and per this task's own Checkpoint note that dispatch is
-   founder-gated, raised alongside Task 6's pin-bump rather than run unilaterally here.
+   founder-gated — it was to be raised alongside Task 6's pin-bump, which has since
+   landed on its own (see Task 6's evidence), so this dispatch is now the ONE item this
+   task is still waiting on.
 4. **Wire-name diff.** Go side (`backend/models4communitycentrum/notice.go`'s
    `NoticeField*` constants, merged `b5772dc` / `backend/v0.4.0`): `title`, `body`,
    `authorID`, `createdAt`, `updatedAt`, `lastEditedBy`, `pinnedUntil`, `status`. TS
@@ -1118,7 +1138,10 @@ reads need a real member session, writes need Task 6's checkpoint.
 **Acceptance:** `/space/company/probe-centre-id/activities` is present in `ROUTES` with
 a static-label `CONTENT_ASSERTIONS` entry; `lint · test · build` and `build prod · walk
 routes` both green on the PR; merging triggers `deploy-landings.yml` and noticeboard.cc
-serves the board, with posting honestly unavailable until Task 6's checkpoint.
+serves the board. (The "posting honestly unavailable until Task 6's checkpoint" clause
+this acceptance was written with is now moot: Task 6 landed first — `sneat-go` pins
+`backend/v0.5.0` and production answers the write routes — so posting is live, and the
+unavailable state is the rollback path. See Task 6's evidence.)
 
 **Evidence.** `apps/communitycentrum-app-e2e/src/prod-smoke.spec.ts`'s `ROUTES` now
 carries `/space/company/probe-centre-id/activities`, and `CONTENT_ASSERTIONS` maps it to

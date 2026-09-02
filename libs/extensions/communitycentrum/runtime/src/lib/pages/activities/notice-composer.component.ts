@@ -44,7 +44,8 @@ function toLocalDatetimeValue(date: Date): string {
 // here is mocked and nothing is ever shown as saved without the server
 // actually confirming it (REQ:honest-unavailable-until-mounted) — there is no
 // optimistic row anywhere in this file. A failed write because the route
-// isn't mounted yet (Task 6's checkpoint) shows the honest-unavailable note,
+// isn't mounted (the rollback path now that backend/v0.5.0 is live, not the
+// everyday one) shows the honest-unavailable note,
 // modelled on gametable/web/src/views/floor-plan-editor.ts's `unavailable()`:
 // state the consequence, name no cause.
 @Component({

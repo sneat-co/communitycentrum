@@ -29,8 +29,8 @@ import { NoticeComposerComponent } from './notice-composer.component';
  * section, plus Task 10's composer/edit/pin/archive write surface.
  *
  * Reads are Firestore-direct via `NoticesService` (Task 8), independent of
- * the write path (`NoticeWriteService`, Task 10): a write failure — expected
- * until Task 6's checkpoint lands — never blanks or blocks this list,
+ * the write path (`NoticeWriteService`, Task 10): a write failure — of any
+ * kind, at any time — never blanks or blocks this list,
  * mirroring the calendar page's own two-independent-failures precedent.
  *
  * Title/Body bind through Angular INTERPOLATION ONLY — no `innerHTML`, no

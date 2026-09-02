@@ -188,9 +188,9 @@ describe('NoticeWriteService', () => {
     // Founder decision: editing is author-or-staff only. A 403 here is
     // classified 'forbidden' (a client-owned message), NOT 'error' (which
     // would echo the server's text) — deliberately decoupled even though the
-    // server-side enforcement (communitycentrum#45, merged b24e3b3) is now
-    // known and stable, because it isn't LIVE yet (Task 6's sneat-go pin-bump
-    // checkpoint is still outstanding) and re-coupling buys nothing.
+    // server-side enforcement (communitycentrum#45, merged b24e3b3, live as
+    // backend/v0.5.0) is now observable: its text is English-only, and this
+    // app ships four locales with no English fallback allowed.
     it('reports "forbidden" (not "error") for a 403 — the author-or-staff gate, not a generic failure', async () => {
       const put = vi.fn().mockReturnValue(
         throwError(
