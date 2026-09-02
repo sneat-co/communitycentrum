@@ -654,23 +654,27 @@ Cloud Run deploy are expected to happen unattended, not to be raised at a batche
 checkpoint. No `sneat-go` code change is needed either way: the extension is already
 registered at `sneat_main.go:433` and `extension.RegisterRoutes` is generic.
 
-**How the pin actually lands.** Renovate PR creation for the `sneat-co dependencies`
-group is not immediate: `strongo/cicd`'s shared preset sets `minimumReleaseAge: "1 day"`
-and `schedule: ["* 0-3 * * 1"]` (Monday 00:00–03:59 Europe/Dublin) at the repo-config
-level in `sneat-go`, so the earliest a `renovate/sneat-co-dependencies` PR bumping the
-`communitycentrum/backend` pin to `v0.4.0` can open is the next Monday window at least
-one day after the tag (i.e. **2026-09-07**, not within this session). Polled
+**How the pin actually lands — and why it hasn't yet.** Polled
 `gh pr list --repo sneat-co/sneat-go --search "author:app/renovate" --state all` every
-2 minutes for 30 minutes after the tag landed; no such PR appeared in that window,
-consistent with the schedule above. No manual pin bump was opened, per the founder's
-instruction not to work around the automated path.
+2 minutes for 30 minutes after the tag landed; no `renovate/sneat-co-dependencies` PR
+bumping `communitycentrum/backend` to `v0.4.0` appeared. This is not (only) the
+`strongo/cicd` schedule (`minimumReleaseAge: "1 day"`, `schedule: ["* 0-3 * * 1"]`,
+Monday 00:00–03:59 Europe/Dublin): `sneat-go`'s Renovate is currently **deadlocked** —
+the `sneat-co dependencies` group runs in branch-automerge mode, which waits on status
+checks that never run on a branch with no open PR, so it has not automerged anything
+since 2026-08-18 (tracked on the Renovate dashboard, item #273). A separate lane is
+fixing the preset (converting that group to raise a real PR instead of a bare
+automerge branch) and forcing a re-run; the orchestrator has already ticked the
+dashboard checkbox to convert the stuck `sneat-co dependencies` branch to a PR. No
+manual pin bump was opened here, per the founder's instruction not to work around the
+automated path while that fix lands.
 
 **Acceptance:** the tag exists (`backend/v0.4.0` @ `b5772dc351b44b60d544a4534b3c7bc116f1737f`)
-and its version is recorded above. Still pending: the Renovate `sneat-co dependencies`
-PR in `sneat-go` bumping the pin to `v0.4.0`, its merge, and the resulting Go CI +
-Cloud Run deploy on `sneat-go` `main` — expected on or after the next Monday
-00:00–03:59 Europe/Dublin window, not gated on further action from this stream. The
-frontend tasks below must be correct both before and after this lands.
+and its version is recorded above. Still pending: the Renovate deadlock fix (#273)
+landing, the resulting `sneat-co dependencies` PR in `sneat-go` bumping the pin to
+`v0.4.0`, its merge, and the resulting Go CI + Cloud Run deploy on `sneat-go` `main` —
+not gated on further action from this stream once the Renovate fix is in. The frontend
+tasks below must be correct both before and after this lands.
 
 ### Task 7: Firestore preflight — no composite index, no rule change, declared == live
 
