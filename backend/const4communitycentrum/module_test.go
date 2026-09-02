@@ -1,8 +1,11 @@
 package const4communitycentrum
 
 import (
+	"net/http"
+	"strings"
 	"testing"
 
+	"github.com/sneat-co/communitycentrum/backend/facade4communitycentrum"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/extension"
 )
@@ -74,5 +77,56 @@ func TestExtension_DeclaresSpaceProfile(t *testing.T) {
 	}
 	if fromRegistry.SlugNamespace != SlugNamespace {
 		t.Errorf("registry SlugNamespace = %q, want %q", fromRegistry.SlugNamespace, SlugNamespace)
+	}
+}
+
+// TestFacadeExtensionIDAgreesWithConst pins
+// facade4communitycentrum.CentreExtensionID (a local copy kept ONLY to avoid
+// an import cycle -- see that constant's own doc comment) to this package's
+// canonical ExtensionID. If someone edits either without the other, this
+// fails.
+func TestFacadeExtensionIDAgreesWithConst(t *testing.T) {
+	if facade4communitycentrum.CentreExtensionID != ExtensionID {
+		t.Errorf("facade4communitycentrum.CentreExtensionID = %q, want it to equal const4communitycentrum.ExtensionID (%q)",
+			facade4communitycentrum.CentreExtensionID, ExtensionID)
+	}
+}
+
+// TestExtension_RegistersNoticeRoutesAndNoReadRoute is the mirror of
+// gametable's own TestRegisterRoutes_HasNoVenueSummaryRoute: it asserts the
+// registered route table -- methods as well as paths -- exactly, so a route
+// silently dropped, silently added, or given the wrong HTTP method (a PATCH
+// where the client can only PUT, or a stray GET where REQ:client-read-no-endpoint
+// forbids one) fails here rather than at runtime.
+func TestExtension_RegistersNoticeRoutesAndNoReadRoute(t *testing.T) {
+	ext := Extension()
+
+	var registered []string
+	handle := func(method, path string, handler http.HandlerFunc) {
+		if handler == nil {
+			t.Fatal("registered a nil handler")
+		}
+		registered = append(registered, method+" "+path)
+	}
+	ext.Register(extension.NewModuleRegistrationArgs(handle, nil))
+
+	want := map[string]bool{
+		"POST /v0/communitycentrum/spaces/:spaceId/notices":                 true,
+		"PUT /v0/communitycentrum/spaces/:spaceId/notices/:noticeId":        true,
+		"PUT /v0/communitycentrum/spaces/:spaceId/notices/:noticeId/status": true,
+	}
+	if len(registered) != len(want) {
+		t.Fatalf("registered routes = %v, want exactly %d routes", registered, len(want))
+	}
+	for _, route := range registered {
+		if !want[route] {
+			t.Errorf("unexpected registered route %q", route)
+		}
+		if strings.Contains(route, "PATCH") {
+			t.Errorf("route %q uses PATCH -- SneatApiService has no patch() method", route)
+		}
+		if strings.Contains(route, "GET ") {
+			t.Errorf("route %q is a GET -- notices have no read endpoint (REQ:client-read-no-endpoint)", route)
+		}
 	}
 }

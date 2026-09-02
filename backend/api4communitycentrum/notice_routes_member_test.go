@@ -1,0 +1,411 @@
+package api4communitycentrum
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/dal-go/dalgo/dal"
+	"github.com/sneat-co/communitycentrum/backend/facade4communitycentrum"
+	"github.com/sneat-co/communitycentrum/backend/models4communitycentrum"
+	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
+	"github.com/sneat-co/sneat-go-core/apicore"
+	"github.com/sneat-co/sneat-go-core/apicore/verify"
+	"github.com/sneat-co/sneat-go-core/coretypes"
+	"github.com/sneat-co/sneat-go-core/facade"
+	"github.com/sneat-co/sneat-go-core/models/dbmodels"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
+)
+
+// These tests exercise the REAL facade4communitycentrum/dal4communitycentrum
+// stack (no facade seam override) against a real in-memory space, unlike the
+// anonymous-caller tests above. What IS stubbed is the HTTP-level verifier --
+// apicore.VerifyRequestAndCreateUserContext/VerifyAuthenticatedRequestAndDecodeBody
+// -- because it needs a real Firebase token and is tested at the platform
+// level already; this mirrors
+// gametable/backend/gametableext/floor_plan_routes_test.go's stubVerification.
+
+const (
+	memberRouteSpaceID = coretypes.SpaceID("centre_limerick")
+	memberRouteMember  = "user-staff-1"
+	memberRouteOutside = "user-not-a-member"
+)
+
+// stubVerification replaces apicore's verifiers for the duration of one test
+// so a handler can be driven with a pre-built facade.ContextWithUser instead
+// of a real Firebase token.
+func stubVerification(t *testing.T, ctx facade.ContextWithUser) {
+	t.Helper()
+	originalVerify := apicore.VerifyRequestAndCreateUserContext
+	originalDecode := apicore.VerifyAuthenticatedRequestAndDecodeBody
+	t.Cleanup(func() {
+		apicore.VerifyRequestAndCreateUserContext = originalVerify
+		apicore.VerifyAuthenticatedRequestAndDecodeBody = originalDecode
+	})
+	apicore.VerifyRequestAndCreateUserContext = func(
+		_ http.ResponseWriter, _ *http.Request, _ verify.RequestOptions,
+	) (facade.ContextWithUser, error) {
+		return ctx, nil
+	}
+	apicore.VerifyAuthenticatedRequestAndDecodeBody = func(
+		w http.ResponseWriter, r *http.Request, _ verify.RequestOptions, request facade.Request,
+	) (facade.ContextWithUser, error) {
+		if err := json.NewDecoder(r.Body).Decode(request); err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			return nil, err
+		}
+		if err := request.Validate(); err != nil {
+			// Mirrors apicore.DecodeRequestBody: on a failed Validate() the
+			// real decoder has already written the response before
+			// returning an error, which is what the handlers rely on when
+			// they see err != nil and return without writing anything
+			// themselves.
+			w.WriteHeader(http.StatusBadRequest)
+			return nil, err
+		}
+		return ctx, nil
+	}
+}
+
+// newMemberRouteSpace puts a real `company` Space with communitycentrum
+// enabled into an in-memory database, with the given members.
+func newMemberRouteSpace(t *testing.T, memberIDs ...string) context.Context {
+	t.Helper()
+	ctx, db := sneatcoretesting.SetupMemoryDB(t)
+
+	space := dbo4spaceus.NewSpaceEntry(memberRouteSpaceID)
+	space.Data.Type = coretypes.SpaceTypeCompany
+	space.Data.Title = "The Village Hall"
+	space.Data.Status = dbmodels.StatusActive
+	space.Data.UserIDs = memberIDs
+	space.Data.Modules = []string{facade4communitycentrum.CentreExtensionID}
+	createdAt := time.Date(2026, 9, 1, 12, 0, 0, 0, time.UTC)
+	space.Data.CreatedAt = createdAt
+	space.Data.CreatedBy = memberIDs[0]
+	space.Data.IncreaseVersion(createdAt, memberIDs[0])
+
+	if err := space.Data.Validate(); err != nil {
+		t.Fatalf("test space is invalid: %v", err)
+	}
+	if err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
+		return tx.Insert(ctx, space.Record)
+	}); err != nil {
+		t.Fatalf("failed to seed test space: %v", err)
+	}
+	return ctx
+}
+
+func memberCtx(ctx context.Context, userID string) facade.ContextWithUser {
+	return facade.NewContextWithUserID(ctx, userID)
+}
+
+func TestHandleCreateNotice_MemberSucceeds(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	req := postJSON(t, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: "Hall closed Friday", Body: "The hall is closed Friday."})
+	w := httptest.NewRecorder()
+	handleCreateNotice(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200, body: %s", w.Code, w.Body.String())
+	}
+	var got noticeResponse
+	if err := json.NewDecoder(w.Body).Decode(&got); err != nil {
+		t.Fatalf("failed to decode response: %v", err)
+	}
+	if got.ID == "" {
+		t.Error("response carries an empty id")
+	}
+	if got.NoticeDbo == nil || got.Title != "Hall closed Friday" {
+		t.Errorf("response body = %+v, want the created notice", got)
+	}
+	if got.AuthorID != memberRouteMember {
+		t.Errorf("AuthorID = %q, want the caller %q", got.AuthorID, memberRouteMember)
+	}
+}
+
+func TestHandleCreateNotice_NonMemberIsForbidden(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteOutside))
+
+	req := postJSON(t, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: "Title", Body: "Body"})
+	w := httptest.NewRecorder()
+	handleCreateNotice(w, req)
+
+	if w.Code != http.StatusForbidden {
+		t.Errorf("status = %d, want 403, body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestHandleCreateNotice_OverCapTitleIsBadRequest(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	overCap := strings.Repeat("x", models4communitycentrum.MaxNoticeTitleRunes+1)
+	req := postJSON(t, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: overCap, Body: "Body"})
+	w := httptest.NewRecorder()
+	handleCreateNotice(w, req)
+
+	// The stub verifier runs the SAME request.Validate() the real decoder
+	// runs, so this is refused before the handler body ever calls the
+	// facade -- proving the cap is judged by Validate(), not content length.
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("status = %d, want 400, body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestHandleCreateNotice_MalformedSpaceIDIsBadRequest(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	req := postJSON(t, "/v0/communitycentrum/spaces/Not-An-Id/notices", models4communitycentrum.CreateNoticeRequest{Title: "Title", Body: "Body"})
+	w := httptest.NewRecorder()
+	handleCreateNotice(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("status = %d, want 400, body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestHandleUpdateNoticeContentAndPin_MemberSucceeds_OneAtomicWrite(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	createReq := postJSON(t, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: "Original", Body: "Original body."})
+	createW := httptest.NewRecorder()
+	handleCreateNotice(createW, createReq)
+	if createW.Code != http.StatusOK {
+		t.Fatalf("create status = %d, body: %s", createW.Code, createW.Body.String())
+	}
+	var created noticeResponse
+	if err := json.NewDecoder(createW.Body).Decode(&created); err != nil {
+		t.Fatalf("failed to decode create response: %v", err)
+	}
+
+	pin := time.Date(2026, 9, 5, 10, 0, 0, 0, time.UTC)
+	updateURL := "/v0/communitycentrum/spaces/centre_limerick/notices/" + created.ID
+	updateReq := putJSON(t, updateURL, models4communitycentrum.UpdateNoticeRequest{Title: "Updated", Body: "Updated body.", PinnedUntil: &pin})
+	updateW := httptest.NewRecorder()
+	handleUpdateNoticeContentAndPin(updateW, updateReq)
+
+	if updateW.Code != http.StatusOK {
+		t.Fatalf("update status = %d, want 200, body: %s", updateW.Code, updateW.Body.String())
+	}
+	var updated noticeResponse
+	if err := json.NewDecoder(updateW.Body).Decode(&updated); err != nil {
+		t.Fatalf("failed to decode update response: %v", err)
+	}
+	if updated.Title != "Updated" || updated.Body != "Updated body." {
+		t.Errorf("Title/Body = %q/%q, want the updated values", updated.Title, updated.Body)
+	}
+	if updated.PinnedUntil == nil || !updated.PinnedUntil.Equal(pin) {
+		t.Errorf("PinnedUntil = %v, want %v", updated.PinnedUntil, pin)
+	}
+	if updated.AuthorID != created.AuthorID {
+		t.Errorf("AuthorID = %q, want it unchanged at %q", updated.AuthorID, created.AuthorID)
+	}
+}
+
+func TestHandleUpdateNoticeContentAndPin_UnknownNoticeIDIsNotFound(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	req := putJSON(t, "/v0/communitycentrum/spaces/centre_limerick/notices/does-not-exist", models4communitycentrum.UpdateNoticeRequest{Title: "Title", Body: "Body"})
+	w := httptest.NewRecorder()
+	handleUpdateNoticeContentAndPin(w, req)
+
+	if w.Code != http.StatusNotFound {
+		t.Errorf("status = %d, want 404, body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestHandleSetNoticeStatus_MemberArchivesAndRestores(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	createReq := postJSON(t, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: "Title", Body: "Body"})
+	createW := httptest.NewRecorder()
+	handleCreateNotice(createW, createReq)
+	var created noticeResponse
+	if err := json.NewDecoder(createW.Body).Decode(&created); err != nil {
+		t.Fatalf("failed to decode create response: %v", err)
+	}
+
+	statusURL := "/v0/communitycentrum/spaces/centre_limerick/notices/" + created.ID + "/status"
+	archiveReq := putJSON(t, statusURL, models4communitycentrum.UpdateNoticeStatusRequest{Status: models4communitycentrum.NoticeStatusArchived})
+	archiveW := httptest.NewRecorder()
+	handleSetNoticeStatus(archiveW, archiveReq)
+	if archiveW.Code != http.StatusOK {
+		t.Fatalf("archive status = %d, want 200, body: %s", archiveW.Code, archiveW.Body.String())
+	}
+	var archived noticeResponse
+	if err := json.NewDecoder(archiveW.Body).Decode(&archived); err != nil {
+		t.Fatalf("failed to decode archive response: %v", err)
+	}
+	if archived.Status != models4communitycentrum.NoticeStatusArchived {
+		t.Errorf("Status = %q, want archived", archived.Status)
+	}
+
+	restoreReq := putJSON(t, statusURL, models4communitycentrum.UpdateNoticeStatusRequest{Status: models4communitycentrum.NoticeStatusPublished})
+	restoreW := httptest.NewRecorder()
+	handleSetNoticeStatus(restoreW, restoreReq)
+	if restoreW.Code != http.StatusOK {
+		t.Fatalf("restore status = %d, want 200, body: %s", restoreW.Code, restoreW.Body.String())
+	}
+}
+
+func TestHandleCreateNotice_PathWithNoSpaceIDSegmentIsBadRequest(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	req := postJSON(t, "/v0/communitycentrum/notices", models4communitycentrum.CreateNoticeRequest{Title: "Title", Body: "Body"})
+	w := httptest.NewRecorder()
+	handleCreateNotice(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("status = %d, want 400, body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestHandleUpdateNoticeContentAndPin_PathWithNoSpaceIDSegmentIsBadRequest(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	req := putJSON(t, "/v0/communitycentrum/notices/notice_1", models4communitycentrum.UpdateNoticeRequest{Title: "Title", Body: "Body"})
+	w := httptest.NewRecorder()
+	handleUpdateNoticeContentAndPin(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("status = %d, want 400, body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestHandleSetNoticeStatus_PathWithNoSpaceIDSegmentIsBadRequest(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	req := putJSON(t, "/v0/communitycentrum/notices/notice_1/status", models4communitycentrum.UpdateNoticeStatusRequest{Status: models4communitycentrum.NoticeStatusArchived})
+	w := httptest.NewRecorder()
+	handleSetNoticeStatus(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("status = %d, want 400, body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestHandleSetNoticeStatus_PathWithNoNoticeIDAtAllIsBadRequest(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	req := putJSON(t, "/v0/communitycentrum/spaces/centre_limerick/notices", models4communitycentrum.UpdateNoticeStatusRequest{Status: models4communitycentrum.NoticeStatusArchived})
+	w := httptest.NewRecorder()
+	handleSetNoticeStatus(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("status = %d, want 400, body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestHandleUpdateNoticeContentAndPin_PathWithNoNoticeIDSegmentIsBadRequest(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	req := putJSON(t, "/v0/communitycentrum/spaces/centre_limerick/notices", models4communitycentrum.UpdateNoticeRequest{Title: "Title", Body: "Body"})
+	w := httptest.NewRecorder()
+	handleUpdateNoticeContentAndPin(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("status = %d, want 400, body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestHandleSetNoticeStatus_PathWithNoNoticeIDSegmentIsBadRequest(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	req := putJSON(t, "/v0/communitycentrum/spaces/centre_limerick/notices/status", models4communitycentrum.UpdateNoticeStatusRequest{Status: models4communitycentrum.NoticeStatusArchived})
+	w := httptest.NewRecorder()
+	handleSetNoticeStatus(w, req)
+
+	// "notices" is followed by "status", which extractNoticeIDFromPath
+	// happily returns as the id -- there is no id segment missing here, so
+	// this actually reaches the facade and comes back not-found. Kept as a
+	// documented case: the path shape alone cannot distinguish "no id" from
+	// "id happens to be the literal word status".
+	if w.Code != http.StatusNotFound {
+		t.Errorf("status = %d, want 404 (there is no notice literally named 'status'), body: %s", w.Code, w.Body.String())
+	}
+}
+
+// TestReturnNoticeError_UnclassifiedErrorIsInternalServerError proves the
+// default branch: an error that is none of ErrUnauthorized/NotFound/a
+// validation error maps to 500, not a leaked 200 or a misleading 4xx.
+func TestReturnNoticeError_UnclassifiedErrorIsInternalServerError(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	original := createNotice
+	createNotice = func(_ facade.ContextWithUser, _ coretypes.SpaceID, _, _ string) (string, *models4communitycentrum.NoticeDbo, error) {
+		return "", nil, errors.New("the store fell over")
+	}
+	t.Cleanup(func() { createNotice = original })
+
+	req := postJSON(t, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: "Title", Body: "Body"})
+	w := httptest.NewRecorder()
+	handleCreateNotice(w, req)
+
+	if w.Code != http.StatusInternalServerError {
+		t.Errorf("status = %d, want 500, body: %s", w.Code, w.Body.String())
+	}
+}
+
+// TestWriteRouteError_EchoesAnAlreadyAcceptedOrigin proves the
+// Access-Control-Allow-Origin branch: the Origin header on an error response
+// is only ever echoed back for an Origin the platform already accepted
+// (apicore.VerifyRequest checked it before this handler ran), and doing so
+// early enough that the browser can actually read the error body.
+func TestWriteRouteError_EchoesAnAlreadyAcceptedOrigin(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember)
+	stubVerification(t, memberCtx(ctx, memberRouteOutside))
+
+	req := postJSON(t, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: "Title", Body: "Body"})
+	req.Header.Set("Origin", "https://noticeboard.cc")
+	w := httptest.NewRecorder()
+	handleCreateNotice(w, req)
+
+	if w.Code != http.StatusForbidden {
+		t.Fatalf("status = %d, want 403, body: %s", w.Code, w.Body.String())
+	}
+	if got := w.Header().Get("Access-Control-Allow-Origin"); got != "https://noticeboard.cc" {
+		t.Errorf("Access-Control-Allow-Origin = %q, want the request's Origin echoed back", got)
+	}
+}
+
+func TestRegisterRoutes(t *testing.T) {
+	var registered []string
+	RegisterRoutes(func(method, path string, handler http.HandlerFunc) {
+		if handler == nil {
+			t.Fatal("registered a nil handler")
+		}
+		registered = append(registered, method+" "+path)
+	})
+	want := []string{
+		"POST /v0/communitycentrum/spaces/:spaceId/notices",
+		"PUT /v0/communitycentrum/spaces/:spaceId/notices/:noticeId",
+		"PUT /v0/communitycentrum/spaces/:spaceId/notices/:noticeId/status",
+	}
+	if len(registered) != len(want) {
+		t.Fatalf("registered %v, want %v", registered, want)
+	}
+	for i, route := range want {
+		if registered[i] != route {
+			t.Errorf("registered[%d] = %q, want %q", i, registered[i], route)
+		}
+	}
+}

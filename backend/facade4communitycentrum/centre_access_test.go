@@ -8,7 +8,6 @@ import (
 
 	"github.com/dal-go/dalgo/dal"
 	dalrecord "github.com/dal-go/record"
-	"github.com/sneat-co/communitycentrum/backend/const4communitycentrum"
 	"github.com/sneat-co/communitycentrum/backend/models4communitycentrum"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
@@ -40,7 +39,7 @@ func newCentreTestSpace(t *testing.T, moduleEnabled bool, memberIDs ...string) (
 	space.Data.Status = dbmodels.StatusActive
 	space.Data.UserIDs = memberIDs
 	if moduleEnabled {
-		space.Data.Modules = []string{const4communitycentrum.ExtensionID}
+		space.Data.Modules = []string{CentreExtensionID}
 	}
 	space.Data.CreatedAt = centreTestCreatedAt()
 	space.Data.CreatedBy = memberIDs[0]

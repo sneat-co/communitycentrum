@@ -575,7 +575,7 @@ combined change, and a forced mid-write failure leaves the stored notice byte-id
 **Id:** task-5
 **Verifies:** communitycentrum/notices#ac:anonymous-write-is-refused-before-membership-is-checked
 **Depends-On:** 4
-**Status:** planning
+**Status:** complete
 
 New `backend/api4communitycentrum` package mirroring
 `gametable/backend/gametableext/floor_plan_routes.go`:

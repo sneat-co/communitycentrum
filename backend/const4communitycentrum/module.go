@@ -5,6 +5,7 @@
 package const4communitycentrum
 
 import (
+	"github.com/sneat-co/communitycentrum/backend/api4communitycentrum"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/extension"
 )
@@ -45,11 +46,22 @@ var KnownHosts = []string{
 
 // Extension returns the NoticeBoard.cc extension configuration for the host
 // (sneat-go) to register: the extension id, what registering a centre creates,
-// and the hosts whose origins the API must trust.
+// the hosts whose origins the API must trust, and (RegisterRoutes) the
+// notices write routes api4communitycentrum defines.
+//
+// api4communitycentrum.RegisterRoutes registers exactly three routes -- one
+// POST, two PUT, no read route (see api4communitycentrum/notice_routes.go) --
+// and const4communitycentrum.ExtensionID MUST stay equal to
+// facade4communitycentrum.CentreExtensionID: that package cannot import this
+// one (const4communitycentrum -> api4communitycentrum -> facade4communitycentrum
+// -> const4communitycentrum would be an import cycle), so it keeps its own
+// local copy of the id string. TestFacadeExtensionIDAgreesWithConst below
+// pins the two together.
 func Extension() extension.Config {
 	return extension.NewExtension(
 		ExtensionID,
 		extension.RegisterKnownHosts(KnownHosts...),
 		extension.RegisterSpaceProfile(SpaceRegistrationProfile),
+		extension.RegisterRoutes(api4communitycentrum.RegisterRoutes),
 	)
 }

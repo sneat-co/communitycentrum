@@ -5,7 +5,6 @@ import (
 	"sync"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/sneat-co/communitycentrum/backend/const4communitycentrum"
 	"github.com/sneat-co/communitycentrum/backend/models4communitycentrum"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dal4spaceus"
 	"github.com/sneat-co/sneat-core-modules/spaceus/facade4spaceus"
@@ -13,6 +12,25 @@ import (
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/strongo/validation"
 )
+
+// CentreExtensionID is a LOCAL copy of const4communitycentrum.ExtensionID.
+//
+// It is declared here, not imported from const4communitycentrum, because
+// const4communitycentrum.Extension() (Task 5) registers
+// api4communitycentrum.RegisterRoutes, and api4communitycentrum imports THIS
+// package for its facade calls -- so const4communitycentrum importing this
+// package back would be an import cycle. This is exactly
+// gametable/backend/const4gametable's own reasoning for keeping ExtensionID
+// out of gametableext ("the facade layer needs it and gametableext imports
+// the facade -- the other direction would be an import cycle"), applied to
+// cc's inverted package split (cc keeps the small facade-safe id IN the
+// facade package instead of a third package, since nothing else needs a
+// standalone const4communitycentrum-shaped package here).
+//
+// const4communitycentrum.ExtensionID MUST stay equal to this;
+// TestFacadeExtensionIDAgreesWithConst (const4communitycentrum/module_test.go)
+// proves it.
+const CentreExtensionID = "communitycentrum"
 
 // The access guard every centre-scoped NoticeBoard.cc write goes through. It
 // is structurally a copy of facade4gametable.RequireVenueMember, with the
@@ -27,7 +45,7 @@ import (
 // hangs off: one document per Space, keyed by this extension's id. Reading it
 // is also how membership is proven below -- the space worker refuses a
 // non-member before the read.
-var centreModuleID = coretypes.ExtID(const4communitycentrum.ExtensionID)
+var centreModuleID = coretypes.ExtID(CentreExtensionID)
 
 type centreModuleWorkerParams = dal4spaceus.ModuleSpaceWorkerParams[*models4communitycentrum.CentreModuleDbo]
 
@@ -85,7 +103,7 @@ func RequireCentreMember(ctx facade.ContextWithUser, spaceID coretypes.SpaceID) 
 	if err := checkSpaceID(spaceID); err != nil {
 		return err
 	}
-	if err := spaceAccessAuthority().VerifyActiveOrdinarySpace(ctx, spaceID, const4communitycentrum.ExtensionID); err != nil {
+	if err := spaceAccessAuthority().VerifyActiveOrdinarySpace(ctx, spaceID, CentreExtensionID); err != nil {
 		return err
 	}
 	return dal4spaceus.RunModuleSpaceWorkerWithUserCtx(ctx, spaceID, centreModuleID,
