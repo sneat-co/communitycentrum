@@ -288,8 +288,9 @@ than reinvents:
   space has the extension's module enabled; Task 3 adds that rather than copying the
   gap (see SF-1 in the plan review).
 - `sneat-core-modules/spaceus/facade4spaceus/access_authority.go:28-47` —
-  `CurrentSpaceAccessAuthority.VerifyActiveOrdinarySpace(ctx, spaceID, module)`, whose
-  `:43-45` is literally
+  the `VerifyActiveOrdinarySpace(ctx, spaceID, module)` method on
+  `*CurrentSpaceAccessAuthority` (constructed via `NewCurrentSpaceAccessAuthority()`,
+  `:24-26`), whose `:43-45` is literally
   `if !slices.Contains(space.Data.Modules, module) { … "required Space module is disabled" }`
   and which also folds in a space-active/ordinary check. Task 3 adopts it.
 - `sneat-core-modules/invitus/dbo4invitus/invite_dbo.go:21` and
@@ -360,10 +361,16 @@ type NoticeDbo struct {
 }
 ```
 
-with `NoticeStatusPublished`/`NoticeStatusArchived`, exported wire-name constants
-(`NoticeFieldStatus = "status"`, …) that the tags and the tests both reference, and
-`Validate()` enforcing Title ≤ 140 and Body ≤ 4,000 runes plus a known `Status` —
-following `RoomAssetSpec.Validate()`'s *method* shape, but `invite_dbo.go`'s *tag* shape.
+with `NoticeStatusPublished`/`NoticeStatusArchived` and `Validate()` enforcing Title ≤
+140 and Body ≤ 4,000 runes plus a known `Status` — following `RoomAssetSpec.Validate()`'s
+*method* shape, but `invite_dbo.go`'s *tag* shape.
+
+The package also exports the wire names as constants (`NoticeFieldStatus = "status"`, …).
+A Go struct tag is a string literal and **cannot** reference a constant, so the constants
+do not generate the tags — they are the independently-declared expected values that the
+acceptance test below compares the *parsed tags* against. That is the point: if someone
+edits a tag, the test fails; if someone edits a constant, the test fails. The constants
+are also what any Go-side caller uses instead of retyping a field name.
 
 `UpdatedAt` and `LastEditedBy` are new relative to the Feature's field list, which
 names them as additive candidates in its own Open Questions. They are here because
@@ -455,10 +462,15 @@ today, so this task defines one:
 and nothing else, so without a further check any member of *any* `company` space — a
 plumber's business, a chess club — could `POST` a `NoticeDbo` into a space that never
 registered NoticeBoard. `RequireVenueMember` does not check this either, so copying it
-structurally copies the gap. `RequireCentreMember` therefore also calls
-`facade4spaceus.CurrentSpaceAccessAuthority.VerifyActiveOrdinarySpace(ctx, spaceID, const4communitycentrum.ExtensionID)`
+structurally copies the gap. `RequireCentreMember` therefore also calls `VerifyActiveOrdinarySpace(ctx, spaceID,
+const4communitycentrum.ExtensionID)` on an **instance** of the authority
 (`access_authority.go:28-47`), which asserts the space is active and ordinary **and**
-that `communitycentrum` is in `space.Data.Modules`.
+that `communitycentrum` is in `space.Data.Modules`. The instance comes from the
+constructor `facade4spaceus.NewCurrentSpaceAccessAuthority()` (`:24-26`) — the type name
+is not itself callable. It holds no per-request state and re-reads membership on every
+call, so build it **once, lazily**, as the fleet's own precedent does
+(`sneat-core-modules/linkage/api4linkage/http_apply_space_link.go:26-30`, a
+`sync.OnceValue` holding `facade4spaceus.NewCurrentSpaceAccessAuthority()`).
 
 This is **phase 1 only**: it authorizes and writes nothing; the notice write is a
 separate transaction in Task 4. `NoticeDbo` never enters the `SpaceModuleEntry` slot.
@@ -472,6 +484,19 @@ short-circuits.
 Dependency note: `sneat-core-modules` is already a direct require in `backend/go.mod`;
 this adds new *package* imports (`spaceus/dal4spaceus`, `spaceus/facade4spaceus`) and
 promotes `github.com/dal-go/dalgo` from `// indirect` to a direct require.
+
+**Accepted cost: three reads of the space document per authorized write** —
+`VerifyActiveOrdinarySpace`'s own `db.Get` (`access_authority.go:37`),
+`RunModuleSpaceWorkerWithUserCtx`'s non-transactional `db.Get`
+(`module_space_worker.go:137`), and the in-transaction `GetRecords`. This is accepted,
+not overlooked: authorization is not the hot path (a centre posts a handful of notices a
+month), and collapsing the two reads would mean reimplementing the space worker's own
+lookup, which is worse. Two consequences for the implementer: order the checks so the
+**cheap syntactic ones run first** — `requireSignedInUser`, then `checkSpaceID`, then
+the two DB-touching checks — and note that `checkSpaceID` partly duplicates
+`VerifyActiveOrdinarySpace`'s own `ValidateSpaceID` (`:29`); keep it anyway, because it
+is what stops a malformed id reaching `coretypes.NewSpaceKey` and panicking, and it
+costs nothing.
 
 **Acceptance:** a signed-in non-member is refused with a `facade.ErrUnauthorized`-shaped
 error; an empty userID is refused by `requireSignedInUser` before `dal4spaceus` is
@@ -495,8 +520,9 @@ asserting the space-module document is unchanged after a successful authorizatio
 
 Add `CreateNotice`, `UpdateNoticeContent` (Title/Body), `SetNoticePinnedUntil`
 (set / extend / clear) and `SetNoticeStatus` (publish ↔ archive) to
-`facade4communitycentrum`. Each calls `RequireCentreMember` first, then the Task 2
-store. `Validate()` runs server-side on every write, edits included. Only
+`facade4communitycentrum` — the four methods the Feature's Architecture names. Each
+calls `RequireCentreMember` first, then the Task 2 store. `Validate()` runs server-side
+on every write, edits included. Only
 `Title`/`Body`/`PinnedUntil`/`Status` are mutable **by the caller**; `AuthorID`,
 `CreatedAt`, `UpdatedAt` and `LastEditedBy` are mutable only by the **server**:
 
@@ -508,6 +534,26 @@ store. `Validate()` runs server-side on every write, edits included. Only
   attributable, and an archive records who archived and when, which is what makes
   `REQ:pin-and-lifecycle`'s "kept … for audit" an actual audit trail.
 
+**How three routes map onto four methods — and why one `PUT` is still one write.**
+Task 5's `PUT …/notices/:noticeId` carries *both* content and pin, which
+`UpdateNoticeContent` and `SetNoticePinnedUntil` own separately. Calling the two methods
+in sequence from one handler would mean two authorizations, two transactions, `UpdatedAt`
+stamped twice, and a **partial-failure window** in which the content is saved and the pin
+is not — a request that reports failure while having half-applied. That is not acceptable
+for a `PUT`, whose whole contract is that the body is a full replacement.
+
+So the four public methods are thin wrappers over **one** unexported single-transaction
+core, `updateNotice(ctx, spaceID, noticeID, mutation)`, which authorizes once, opens one
+transaction, applies whichever of Title/Body/PinnedUntil/Status the mutation carries,
+stamps `UpdatedAt`/`LastEditedBy` **once**, and commits. `UpdateNoticeContent` and
+`SetNoticePinnedUntil` remain as the Feature names them (each passing a mutation touching
+only its own fields), and the `PUT` handler passes a mutation carrying both. One request
+is one transaction either way; there is no window in which a notice is half-updated.
+
+**Acceptance (mapping):** a `PUT` carrying a changed Title and a changed `PinnedUntil`
+results in exactly **one** `UpdatedAt` value, not two, and if the write fails **neither**
+field has changed — the notice is byte-identical to before the request.
+
 **Acceptance:** a create carrying a spoofed `AuthorID`, `CreatedAt`, `UpdatedAt` and
 `LastEditedBy` stores the caller's own id and the server's clock for all four; an edit
 changes Title/Body while leaving `AuthorID`/`CreatedAt` byte-identical **and** advancing
@@ -518,9 +564,11 @@ restores it.
 **Tests:** `backend/facade4communitycentrum/notice_write_test.go` over
 `sneatcoretesting.SetupMemoryDB(t)` — one test per AC above, including
 `TestCreateNotice_IgnoresClientSuppliedProvenance` (all four fields),
-`TestUpdateNoticeContent_KeepsAuthorAndCreatedAtButRecordsTheEditor` and
+`TestUpdateNoticeContent_KeepsAuthorAndCreatedAtButRecordsTheEditor`,
 `TestSetNoticeStatus_ArchiveIsReversibleAndNeverDeletes` (asserts the document still
-exists after archiving, with the archive actor recorded).
+exists after archiving, with the archive actor recorded), and
+`TestUpdateNotice_ContentAndPinInOneRequestIsOneAtomicWrite` — one `UpdatedAt` for a
+combined change, and a forced mid-write failure leaves the stored notice byte-identical.
 
 ### Task 5: `api4communitycentrum` routes, and `Extension()` registers them
 
@@ -741,7 +789,8 @@ No AC: this is the release gate for the frontend half.
 must be walked is the Activities section that now hosts the board:
 `/space/company/probe-centre-id/activities`, which `ROUTES`
 (`apps/communitycentrum-app-e2e/src/prod-smoke.spec.ts:22-48`) does **not** contain
-today — it has `/`, `/login`, the four `/register/*`, the space root, `/rooms`,
+today — it has `/`, `/login`, the **five** `/register/*` (`start`, `sign-in`, `plan`,
+`welcome`, `return` — `prod-smoke.spec.ts:25-29`), the space root, `/rooms`,
 `/rooms/:roomID`, `/contacts`, `/calendar`, `/dashboard` and `/my`. So this is a **new**
 entry in the walk, not an extension of an existing one.
 
@@ -840,6 +889,16 @@ task above.
 
 ## Open Questions
 
+- **A Feature edit is owed for `UpdatedAt`/`LastEditedBy`.**
+  `REQ:edit-and-pin-existing-notice` states that "only
+  `Title`/`Body`/`PinnedUntil`/`Status` are **ever** mutable after creation", and Task 1
+  adds two more fields the *server* mutates. The plan is entitled to add them — the
+  Feature's own Open Questions name `UpdatedAt` as a ratifiable, additive candidate, and
+  Task 1 argues why v1 needs them rather than deferring — but the REQ's wording should be
+  amended to distinguish **caller-mutable** (`Title`/`Body`/`PinnedUntil`/`Status`) from
+  **server-mutable** (`UpdatedAt`/`LastEditedBy`), so the Feature and this plan do not
+  read as contradicting each other. Amend when the Feature is next touched, alongside the
+  stale Ops note below. Blocks nothing; the field set is additive either way.
 - **The Feature's rules-deploy Ops note is now stale.** REQ:client-read-no-endpoint
   states no CI workflow in the fleet deploys `firestore.rules`; `sneat-firebase` commit
   `8ab8eb3` added a gated `deploy-firestore-rules.yml` and a read-only
