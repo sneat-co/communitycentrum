@@ -10,10 +10,59 @@ import { NoticeStatus } from './notice';
  * mounted yet" is an ordinary, EXPECTED outcome during the window this
  * Feature ships in (spec/plans/notices-v1.md's release-chain table), not an
  * exceptional one.
+ *
+ * FIXED (adversarial review, MB-2 on communitycentrum#44 round 1): the first
+ * version classified `status === 0 || status === 404` as `'unavailable'`,
+ * reasoned entirely from `docs/defects/sneat-go-notfound-cors.md` and never
+ * checked against a live server. sneat-go PR #1037 merged and deployed to
+ * production on 2026-09-02 (`4c033d9d`, 16:56:30Z) — BEFORE this fix — which
+ * changed the ground truth the first version rested on. Live-probed
+ * (read-only, no writes) against `api.sneat.cloud`:
+ *
+ * ```
+ * POST /v0/communitycentrum/spaces/probe/notices  (unmounted — Task 6 pin bump not landed)
+ *   → HTTP/2 404, content-type: text/plain; charset=utf-8
+ *     body: "404 page not found"                        <- stdlib http.NotFound, unmounted route
+ * ```
+ * vs. the backend's OWN "no such notice" 404
+ * (`api4communitycentrum/notice_routes.go:240-241`, `route_errors.go`'s
+ * `writeRouteError`):
+ * ```
+ * HTTP/2 404, content-type: application/json
+ *   body: {"error":{"code":"not_found","message":"no such notice"}}
+ * ```
+ * Both are `status === 404`; they are NOT the same situation, and telling a
+ * member whose notice raced an archive that "notices aren't available… yet"
+ * is false — the server even supplies the correct, safe, human-readable
+ * message and the first version threw it away. Meanwhile `status === 0` no
+ * longer means "unmounted route" at all (the preflight now succeeds and the
+ * real request returns a readable 404): it means the CALLER's own connection
+ * failed (offline, DNS, a flaky network) — a statement about the visitor, not
+ * the centre, and nameless-cause copy that says "posting isn't available at
+ * this centre" is actively wrong for that case.
+ *
+ * The three-way split below distinguishes structurally (body shape, never
+ * status code alone) rather than guessing:
+ *   - `'unavailable'`  — 404 with a bare text/plain body ("404 page not
+ *     found") — the router's own unmounted-route handler
+ *     (`pkg/sneatgaeapp/http_routing.go`'s `notFoundHandler`). Cause-free
+ *     copy stays exactly as before.
+ *   - `'not-found'`    — 404 with a JSON `{error:{...}}` body — the MOUNTED
+ *     route's own "no such notice". A named, safe, different message
+ *     ("this notice no longer exists"); the board's list needs no manual
+ *     refresh for this — it is a live Firestore `onSnapshot` watch
+ *     (`notices.service.ts`), so a since-archived/gone notice already
+ *     disappears from it on its own.
+ *   - `'network-error'` — `status === 0` or `>= 500` — the caller's own
+ *     connection, or an unclassified server fault. Retryable, cause-free,
+ *     and does NOT blame the centre — distinct copy key
+ *     (`writeNetworkError`) from `'unavailable'`'s.
  */
 export type NoticeWriteResult =
   | { readonly kind: 'ok'; readonly id: string }
   | { readonly kind: 'unavailable' }
+  | { readonly kind: 'not-found' }
+  | { readonly kind: 'network-error' }
   | { readonly kind: 'forbidden' }
   | { readonly kind: 'error'; readonly message: string };
 
@@ -21,23 +70,15 @@ interface INoticeWriteResponse {
   readonly id: string;
 }
 
-/**
- * The write route is not reachable yet — Task 6's checkpoint (the
- * `communitycentrum/backend` pin bump + `sneat-go` deploy) has not landed.
- * `docs/defects/sneat-go-notfound-cors.md` records exactly what a browser
- * sees for an unregistered sneat-go route TODAY: the CORS preflight itself
- * fails against the unset `router.NotFound` handler, so `fetch()` rejects
- * with an opaque, network-error-shaped `TypeError` — Angular's HttpClient
- * surfaces that as an `HttpErrorResponse` with `status === 0`,
- * INDISTINGUISHABLE from a real network/CORS failure. Once sneat-go PR #1037
- * lands (independent of this repo, not this PR's to merge), the same
- * situation instead answers a CORS-safe 404. Both are "unavailable" from this
- * client's point of view — neither is evidence of a cause this UI can name,
- * which is exactly why the message it shows never guesses one
- * (REQ:honest-unavailable-until-mounted).
- */
-function isRouteUnavailable(err: unknown): boolean {
-  return err instanceof HttpErrorResponse && (err.status === 0 || err.status === 404);
+/** A parsed JSON error body always carries `{ error: {...} }`
+ * (`route_errors.go`'s `writeRouteError`); the stdlib's bare `http.NotFound`
+ * for an unmounted route returns `text/plain`, which Angular's `HttpClient`
+ * never attempts to parse as JSON — its `.error` is the raw STRING
+ * `"404 page not found"`, not an object. That structural difference, not the
+ * shared `404` status, is what actually distinguishes the two. */
+function hasStructuredErrorBody(err: HttpErrorResponse): boolean {
+  const body: unknown = err.error;
+  return !!(body && typeof body === 'object' && 'error' in body);
 }
 
 /** A real, nameable failure (validation, not-a-member, ...) — the server's
@@ -68,23 +109,37 @@ function errorMessage(err: unknown): string {
 
 /**
  * @param treatForbiddenAsAuthorOrStaffOnly Founder decision: editing content/pin
- * and changing status are restricted to the notice's AUTHOR or centre STAFF
- * (server-enforced on a companion backend branch, `notices-author-staff`,
- * not yet merged at the time this client ships). A 403 from one of those two
- * calls is classified as `'forbidden'` so the UI shows its OWN fixed,
- * honest denial message rather than echoing whatever text that not-yet-landed
- * backend branch happens to return — this client cannot read code that isn't
- * merged. `createNotice`'s 403 stays a plain `'error'` with the server's real
+ * and changing status are restricted to the notice's AUTHOR or centre STAFF —
+ * server-enforced on the companion backend branch `notices-author-staff`
+ * (communitycentrum#45, merged `b24e3b3`;
+ * `api4communitycentrum/notice_routes.go`'s `returnNoticeError` answers a
+ * denial with `403 {"error":{"code":"forbidden","message":"only the
+ * notice's author or centre staff may make this change"}}`). A 403 from one
+ * of those two calls is classified as `'forbidden'` here so the UI shows its
+ * OWN fixed, honest denial message rather than the server's — a deliberate
+ * decoupling, not a limitation: this backend still needs Task 6's
+ * `sneat-go` pin-bump + deploy checkpoint before it is actually LIVE, so
+ * this client would otherwise be coupling its copy to server text it cannot
+ * yet observe in production, and re-coupling it later buys nothing this
+ * fixed message doesn't already give (see the founder's own denial wording
+ * above — this client's copy is deliberately close but independent).
+ * `createNotice`'s 403 stays a plain `'error'` with the server's real
  * message: "any member may create" (the founder's own words), so a 403 there
  * can only be the pre-existing not-a-member/module-disabled refusal
  * (`facade.ErrUnauthorized` via `RequireCentreMember`), which IS safe and
  * meaningful to show verbatim.
  */
 function toResult(err: unknown, treatForbiddenAsAuthorOrStaffOnly = false): NoticeWriteResult {
-  if (isRouteUnavailable(err)) {
-    return { kind: 'unavailable' };
+  if (!(err instanceof HttpErrorResponse)) {
+    return { kind: 'error', message: errorMessage(err) };
   }
-  if (treatForbiddenAsAuthorOrStaffOnly && err instanceof HttpErrorResponse && err.status === 403) {
+  if (err.status === 404) {
+    return hasStructuredErrorBody(err) ? { kind: 'not-found' } : { kind: 'unavailable' };
+  }
+  if (err.status === 0 || err.status >= 500) {
+    return { kind: 'network-error' };
+  }
+  if (treatForbiddenAsAuthorOrStaffOnly && err.status === 403) {
     return { kind: 'forbidden' };
   }
   return { kind: 'error', message: errorMessage(err) };
@@ -96,9 +151,9 @@ function toResult(err: unknown, treatForbiddenAsAuthorOrStaffOnly = false): Noti
  * service (`sneat-libs/libs/api-public/src/lib/sneat-api.service.ts`; see
  * notice_routes.go's own header comment on why the routes are `PUT`).
  * Nothing here is mocked and nothing is ever persisted locally as if saved —
- * a failed write reports `'unavailable'` or `'error'` and the caller (the
- * composer/board) must not synthesize an optimistic row
- * (REQ:honest-unavailable-until-mounted, Task 10).
+ * a failed write reports one of `'unavailable' | 'not-found' | 'network-error'
+ * | 'forbidden' | 'error'` and the caller (the composer/board) must not
+ * synthesize an optimistic row (REQ:honest-unavailable-until-mounted, Task 10).
  *
  * The Firestore-read side (`NoticesService`) is wired independently: a
  * failing write here never blocks or blanks the board's list, matching the

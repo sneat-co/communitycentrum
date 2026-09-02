@@ -1,8 +1,40 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { SneatApiService } from '@sneat/api';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { NoticeWriteService } from './notice-write.service';
+
+// Real HttpErrorResponse shapes, live-probed against api.sneat.cloud
+// (adversarial review round 1, MB-2): sneat-go PR #1037 is merged and
+// deployed, so an UNMOUNTED route now answers a readable 404 — the stdlib's
+// bare `http.NotFound`, `text/plain`, body "404 page not found" — while the
+// MOUNTED route's own "no such notice" is a JSON `{error:{code,message}}`
+// body (api4communitycentrum/route_errors.go's writeRouteError). Both are
+// status 404; only the body shape tells them apart.
+function unmountedRoute404(): HttpErrorResponse {
+  return new HttpErrorResponse({
+    status: 404,
+    statusText: 'Not Found',
+    error: '404 page not found\n',
+    headers: new HttpHeaders({ 'content-type': 'text/plain; charset=utf-8' }),
+  });
+}
+
+function backendNotFound404(message = 'no such notice'): HttpErrorResponse {
+  return new HttpErrorResponse({
+    status: 404,
+    statusText: 'Not Found',
+    error: { error: { code: 'not_found', message } },
+    headers: new HttpHeaders({ 'content-type': 'application/json' }),
+  });
+}
+
+function offlineFailure(): HttpErrorResponse {
+  // A real connection failure: HttpClient reports status 0 with no
+  // JSON-parseable body (Angular hands back the raw ProgressEvent-shaped
+  // failure, never JSON), regardless of what the request targeted.
+  return new HttpErrorResponse({ status: 0, statusText: 'Unknown Error', url: 'https://api.sneat.cloud/v0/communitycentrum/spaces/space-1/notices' });
+}
 
 describe('NoticeWriteService', () => {
   function configure(apiStub: Partial<SneatApiService>) {
@@ -26,8 +58,8 @@ describe('NoticeWriteService', () => {
       expect(result).toEqual({ kind: 'ok', id: 'n1' });
     });
 
-    it('reports "unavailable" (not "error") when the route answers status 0 — the sneat-go opaque-TypeError defect', async () => {
-      const post = vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+    it('reports "unavailable" for a 404 with a text/plain body — the unmounted-route shape', async () => {
+      const post = vi.fn().mockReturnValue(throwError(() => unmountedRoute404()));
       const service = configure({ post });
 
       const result = await firstValueFrom(service.createNotice('space-1', 'Title', 'Body'));
@@ -35,13 +67,22 @@ describe('NoticeWriteService', () => {
       expect(result).toEqual({ kind: 'unavailable' });
     });
 
-    it('reports "unavailable" when the route answers a real 404 (the post-PR-#1037 CORS-safe shape)', async () => {
-      const post = vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
+    it('reports "network-error" (not "unavailable") for status 0 — the caller\'s own connection, not the centre', async () => {
+      const post = vi.fn().mockReturnValue(throwError(() => offlineFailure()));
       const service = configure({ post });
 
       const result = await firstValueFrom(service.createNotice('space-1', 'Title', 'Body'));
 
-      expect(result).toEqual({ kind: 'unavailable' });
+      expect(result).toEqual({ kind: 'network-error' });
+    });
+
+    it('reports "network-error" for a 500', async () => {
+      const post = vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+      const service = configure({ post });
+
+      const result = await firstValueFrom(service.createNotice('space-1', 'Title', 'Body'));
+
+      expect(result).toEqual({ kind: 'network-error' });
     });
 
     it('reports a real "error" with the server message for a 400 (e.g. an over-cap Title reaching the server)', async () => {
@@ -78,8 +119,8 @@ describe('NoticeWriteService', () => {
       });
     });
 
-    it('falls back to a generic message when the error body carries nothing useful', async () => {
-      const post = vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+    it('falls back to a generic message for an unclassified status with no useful body', async () => {
+      const post = vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({ status: 418 })));
       const service = configure({ post });
 
       const result = await firstValueFrom(service.createNotice('space-1', 'Title', 'Body'));
@@ -117,8 +158,8 @@ describe('NoticeWriteService', () => {
       });
     });
 
-    it('reports "unavailable" for an opaque status-0 failure', async () => {
-      const put = vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+    it('reports "unavailable" for a 404 with a text/plain body', async () => {
+      const put = vi.fn().mockReturnValue(throwError(() => unmountedRoute404()));
       const service = configure({ put });
 
       const result = await firstValueFrom(service.updateNoticeContentAndPin('space-1', 'notice-1', 'T', 'B', null));
@@ -126,11 +167,30 @@ describe('NoticeWriteService', () => {
       expect(result).toEqual({ kind: 'unavailable' });
     });
 
+    it('reports "not-found" (not "unavailable") for a 404 with the backend\'s JSON "no such notice" body', async () => {
+      const put = vi.fn().mockReturnValue(throwError(() => backendNotFound404()));
+      const service = configure({ put });
+
+      const result = await firstValueFrom(service.updateNoticeContentAndPin('space-1', 'notice-1', 'T', 'B', null));
+
+      expect(result).toEqual({ kind: 'not-found' });
+    });
+
+    it('reports "network-error" for status 0', async () => {
+      const put = vi.fn().mockReturnValue(throwError(() => offlineFailure()));
+      const service = configure({ put });
+
+      const result = await firstValueFrom(service.updateNoticeContentAndPin('space-1', 'notice-1', 'T', 'B', null));
+
+      expect(result).toEqual({ kind: 'network-error' });
+    });
+
     // Founder decision: editing is author-or-staff only. A 403 here is
     // classified 'forbidden' (a client-owned message), NOT 'error' (which
-    // would echo the server's text) — the server-side enforcement lives on a
-    // companion backend branch not yet merged, so this client cannot assume
-    // what exact message it will send.
+    // would echo the server's text) — deliberately decoupled even though the
+    // server-side enforcement (communitycentrum#45, merged b24e3b3) is now
+    // known and stable, because it isn't LIVE yet (Task 6's sneat-go pin-bump
+    // checkpoint is still outstanding) and re-coupling buys nothing.
     it('reports "forbidden" (not "error") for a 403 — the author-or-staff gate, not a generic failure', async () => {
       const put = vi.fn().mockReturnValue(
         throwError(
@@ -169,13 +229,31 @@ describe('NoticeWriteService', () => {
       expect(result).toEqual({ kind: 'ok', id: 'n1' });
     });
 
-    it('reports "unavailable" for a 404', async () => {
-      const put = vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
+    it('reports "unavailable" for a 404 with a text/plain body', async () => {
+      const put = vi.fn().mockReturnValue(throwError(() => unmountedRoute404()));
       const service = configure({ put });
 
       const result = await firstValueFrom(service.setNoticeStatus('space-1', 'notice-1', 'published'));
 
       expect(result).toEqual({ kind: 'unavailable' });
+    });
+
+    it('reports "not-found" for a 404 with the backend\'s JSON body — e.g. archiving a notice someone else just raced', async () => {
+      const put = vi.fn().mockReturnValue(throwError(() => backendNotFound404()));
+      const service = configure({ put });
+
+      const result = await firstValueFrom(service.setNoticeStatus('space-1', 'notice-1', 'archived'));
+
+      expect(result).toEqual({ kind: 'not-found' });
+    });
+
+    it('reports "network-error" for status 0', async () => {
+      const put = vi.fn().mockReturnValue(throwError(() => offlineFailure()));
+      const service = configure({ put });
+
+      const result = await firstValueFrom(service.setNoticeStatus('space-1', 'notice-1', 'archived'));
+
+      expect(result).toEqual({ kind: 'network-error' });
     });
 
     it('reports "forbidden" for a 403 — archiving/restoring is author-or-staff only', async () => {

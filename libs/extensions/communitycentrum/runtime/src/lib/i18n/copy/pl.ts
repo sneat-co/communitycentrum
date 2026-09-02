@@ -129,6 +129,8 @@ export const pl: Copy = {
         titleRequired: 'Tytuł jest wymagany.',
         writeUnavailable: 'Dodawanie i edytowanie ogłoszeń nie jest jeszcze dostępne dla tego centrum.',
         forbidden: 'Tylko autor ogłoszenia lub personel centrum może je zmienić.',
+        notFound: 'To ogłoszenie już nie istnieje.',
+        writeNetworkError: 'Nie udało się połączyć z serwerem. Spróbuj ponownie.',
       },
     },
 

@@ -128,6 +128,8 @@ export const fr: Copy = {
         titleRequired: 'Le titre est requis.',
         writeUnavailable: "La publication et la modification d'annonces ne sont pas encore disponibles pour ce centre.",
         forbidden: "Seuls l'auteur de l'annonce ou le personnel du centre peuvent la modifier.",
+        notFound: "Cette annonce n'existe plus.",
+        writeNetworkError: 'Impossible de contacter le serveur. Veuillez réessayer.',
       },
     },
 

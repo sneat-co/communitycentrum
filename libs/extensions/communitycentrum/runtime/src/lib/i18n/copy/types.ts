@@ -197,10 +197,28 @@ export interface Copy {
          * Shown for a 403 on edit/pin/archive/restore — the founder's
          * author-or-staff gate (notice-permissions.ts, notice-write.service.ts's
          * `'forbidden'` result). A plain, client-owned denial message; never the
-         * server's own text (that server enforcement lives on a companion
-         * backend branch not yet merged at the time this ships).
+         * server's own text (server enforcement is communitycentrum#45,
+         * merged `b24e3b3` — see notice-write.service.ts's `toResult` doc
+         * comment for why this stays decoupled from that route's wording).
          */
         forbidden: string;
+        /**
+         * Shown for notice-write.service.ts's `'not-found'` result — a MOUNTED
+         * route's own "no such notice" 404 (e.g. an edit/archive racing another
+         * staff member's action), distinct from `writeUnavailable`'s unmounted-
+         * route case. Named and safe: the notice really is gone from that
+         * action's point of view; the board's own list needs no extra refresh
+         * (it is a live Firestore watch).
+         */
+        notFound: string;
+        /**
+         * Shown for notice-write.service.ts's `'network-error'` result —
+         * `status === 0` (the VISITOR's own connection) or a 5xx. Retryable,
+         * cause-free, and does not blame the centre — distinct from
+         * `writeUnavailable`, which is specifically about the route not being
+         * mounted yet.
+         */
+        writeNetworkError: string;
       };
     };
     competitions: ScaffoldPageCopy;

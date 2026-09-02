@@ -129,6 +129,8 @@ export const en: Copy = {
         titleRequired: 'Title is required.',
         writeUnavailable: "Notices aren't available for posting or editing at this centre yet.",
         forbidden: "Only the notice's author or centre staff can change it.",
+        notFound: 'This notice no longer exists.',
+        writeNetworkError: "Couldn't reach the server. Please try again.",
       },
     },
 

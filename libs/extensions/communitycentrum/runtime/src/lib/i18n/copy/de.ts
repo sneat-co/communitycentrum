@@ -128,6 +128,8 @@ export const de: Copy = {
         titleRequired: 'Titel ist erforderlich.',
         writeUnavailable: 'Ankündigungen können für dieses Zentrum noch nicht veröffentlicht oder bearbeitet werden.',
         forbidden: 'Nur der Autor oder das Personal des Zentrums kann diese Ankündigung ändern.',
+        notFound: 'Diese Ankündigung existiert nicht mehr.',
+        writeNetworkError: 'Server konnte nicht erreicht werden. Bitte versuchen Sie es erneut.',
       },
     },
 
