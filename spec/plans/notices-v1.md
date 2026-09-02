@@ -399,7 +399,7 @@ that the package's imports contain no `togd` path.
 **Id:** task-2
 **Verifies:** communitycentrum/notices#ac:notice-has-no-togethered-dependency
 **Depends-On:** 1
-**Status:** planning
+**Status:** complete
 
 New `backend/dal4communitycentrum` package: `noticeKey(spaceID, noticeID)` and
 `noticesCollectionRef(spaceID)` built with `record.NewKeyWithParentAndID` exactly as
