@@ -342,7 +342,7 @@ than reinvents:
 **Id:** task-1
 **Verifies:** communitycentrum/notices#ac:notice-has-no-togethered-dependency, communitycentrum/notices#ac:oversized-title-or-body-is-refused-before-the-round-trip
 **Depends-On:** —
-**Status:** planning
+**Status:** complete
 
 Add `backend/models4communitycentrum/notice.go`. Every field carries **both** tags, with
 the `firestore` value matching the wire-names table character-for-character — this is the
