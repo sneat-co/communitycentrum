@@ -127,9 +127,12 @@ approval-only hall could not be marked instant at all.
 kinds, alongside the new `age-min`, `age-max` and `gender` kinds the founder
 asked for. Every constraint must hold; every one evaluates to `satisfied`,
 `refused` or `undetermined`; `undetermined` (missing date of birth, gender
-recorded as `unknown`) refuses but is surfaced as an actionable gap rather than
-a bare no. NoticeBoard's existing acceptance criteria are unaffected — a
-residents-only hall is still a residents-only hall.
+recorded as `unknown`) does **not** refuse — founder ratification FD1
+(2026-09-02) "**`undetermined` DOWNGRADES THE RESERVATION TO STAFF APPROVAL. It
+does not refuse**" (backstage `RESERVATION-MODEL.md` §4.3) escalates it to
+staff approval, even on an instant slot, with a message naming exactly what is
+undetermined, rather than a bare no. NoticeBoard's existing acceptance criteria
+are unaffected — a residents-only hall is still a residents-only hall.
 
 **3. Task 12 must use a contention document, not a query — and it serializes
 the venue.** `bookius`
