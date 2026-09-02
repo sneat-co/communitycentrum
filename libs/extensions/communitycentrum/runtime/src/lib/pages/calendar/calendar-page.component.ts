@@ -284,10 +284,25 @@ export class CalendarPageComponent extends SpaceBaseComponent {
     return start ? this.localeFormat.formatDateTime(start) : undefined;
   }
 
-  /** Locale-formatted time-of-day for a recurring slot (e.g. "09:00 AM" / "09:00"). */
+  /**
+   * Locale-formatted time-of-day for a recurring slot (e.g. "09:00 AM" / "09:00").
+   *
+   * timeZone: 'UTC' is required here, not cosmetic: parseTimeOfDay anchors the
+   * bare "HH:MM" onto a fixed UTC reference instant (see calendar-singles.ts),
+   * mirroring weekdayLabel's own UTC-pinned weekdayReferenceDate above. Without
+   * forcing UTC at the format call too, Intl renders the instant in the
+   * VIEWER's local timezone instead of the wall-clock time the data actually
+   * means — e.g. a "09:00" slot rendered to a Warsaw-zoned browser (UTC+1/+2)
+   * as "10:00" or "11:00". This was shipped broken in the initial version of
+   * this page; caught by adversarial review, not by CI (runners default UTC,
+   * where the bug is invisible) — see calendar-page.component.spec.ts's
+   * TZ-pinned regression test.
+   */
   protected recurringTimeLabel(time: string | undefined): string | undefined {
     const parsed = parseTimeOfDay(time);
-    return parsed ? this.localeFormat.formatTime(parsed) : undefined;
+    return parsed
+      ? this.localeFormat.formatTime(parsed, { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })
+      : undefined;
   }
 
   // Decimal64p2Pipe converts the wire-form integer minor units to a plain

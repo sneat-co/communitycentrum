@@ -12,6 +12,13 @@ import {
 } from '../../testing/space-base-test-providers';
 import { CalendarPageComponent } from './calendar-page.component';
 
+// This lib's tsconfig deliberately scopes `types` to `vitest/globals` only (a
+// browser Angular lib has no business declaring Node ambient types wholesale)
+// — declare just enough of the real Node `process` global (present at test
+// runtime; vitest runs specs under Node even with `environment: 'jsdom'') for
+// the one TZ-pinning test below that needs it.
+declare const process: { env: Record<string, string | undefined> };
+
 describe('CalendarPageComponent', () => {
   const { route } = fakeActivatedRoute({ spaceType: 'company', spaceID: 'space-1' });
 
@@ -161,6 +168,54 @@ describe('CalendarPageComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('Failed to load the calendar');
     expect(host.textContent).toContain('Yoga');
+  });
+
+  // Regression guard for a real bug shipped and caught live on noticeboard.cc:
+  // recurringTimeLabel formatted a UTC-anchored Date (parseTimeOfDay) WITHOUT
+  // pinning timeZone: 'UTC' at the Intl call, so a viewer in a non-UTC
+  // timezone saw the wrong hour (Warsaw, UTC+1 in January: "09:00" rendered
+  // as "10:00"). Every CI runner defaults to UTC, where parse-in-UTC and
+  // format-in-local happen to coincide — which is exactly why this shipped
+  // without a red test. Pinning process.env.TZ to a non-UTC zone here is the
+  // cheapest guard that actually exercises the bug class, independent of
+  // whatever zone CI happens to run in.
+  it('renders a recurring slot time in UTC, not the viewer local timezone (regression)', async () => {
+    const recurring: IIdAndBrief<ICalendarHappeningBrief>[] = [
+      {
+        id: 'r1',
+        brief: {
+          type: 'recurring',
+          status: 'active',
+          kind: 'activity',
+          title: 'Yoga',
+          slots: { s1: { repeats: 'weekly', weekdays: ['mo'], start: { time: '09:00' } } },
+        },
+      },
+    ];
+    configure(
+      () => of([]),
+      () => of(recurring),
+    );
+    const originalTZ = process.env['TZ'];
+    // Europe/Warsaw is UTC+1 in January (the fixed reference date every
+    // parseTimeOfDay call uses) — enough offset to turn "09:00" into "10:00"
+    // if the UTC pin were ever dropped, without crossing a calendar day.
+    process.env['TZ'] = 'Europe/Warsaw';
+    try {
+      const fixture = TestBed.createComponent(CalendarPageComponent);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const host = fixture.nativeElement as HTMLElement;
+      expect(host.textContent).toContain('09:00');
+      expect(host.textContent).not.toContain('10:00');
+    } finally {
+      if (originalTZ === undefined) {
+        delete process.env['TZ'];
+      } else {
+        process.env['TZ'] = originalTZ;
+      }
+    }
   });
 
   it('keeps the upcoming-singles list visible when only the recurring-briefs read fails', async () => {
