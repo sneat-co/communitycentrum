@@ -627,24 +627,50 @@ refused with no facade call, asserted via a spy; plus
 `TestExtension_RegistersNoticeRoutesAndNoReadRoute` — the mirror of gametable's own
 `TestRegisterRoutes_HasNoVenueSummaryRoute` — asserting the methods as well as the paths.
 
-### Task 6: Backend release → HELD pin-bump checkpoint
+### Task 6: Backend release → automated pin-bump (checkpoint dropped by founder decision)
 
 **Id:** task-6
 **Depends-On:** 5
-**Status:** planning
+**Status:** in_progress
 
 No AC: this is release mechanics, and saying so is more honest than attaching one.
-Merging Tasks 1–5 to `main` makes `backend-ci.yml` auto-tag `backend/vX.Y.Z`. That tag
-then **stops**. Bumping `sneat-go/go.mod`'s `github.com/sneat-co/communitycentrum/backend`
-pin off `v0.2.0` and deploying `sneat-go` is a **user-gated batched checkpoint** — a
-`sneat-go` merge auto-deploys production, so it is batched with the other pins waiting
-at that checkpoint (see `docs/defects/sneat-go-notfound-cors.md`, where sneat-go PR
-\#1037 is held for the same reason). No `sneat-go` code change is needed: the extension
-is already registered at `sneat_main.go:433` and `extension.RegisterRoutes` is generic.
 
-**Acceptance:** the tag exists and its version is recorded in this plan's board note;
-the pin bump is *raised* at the checkpoint and not merged by this stream. The frontend
-tasks below must be correct both before and after this lands.
+Merging PR #42 (Tasks 1–5, squash-merged `b5772dc351b44b60d544a4534b3c7bc116f1737f`) to
+`main` made `backend-ci.yml` auto-tag **`backend/v0.4.0`** (2026-09-02, `feat` →
+minor bump, `tag_prefix: backend/v`; prior tag was `v0.3.1`, not the `v0.2.0` this
+section originally named — that baseline was already six tags stale at review time,
+see the PR #42 re-review's SF-8/MB-2).
+
+This section previously said the tag then **stops** at a **user-gated batched
+checkpoint** before `sneat-go/go.mod`'s `github.com/sneat-co/communitycentrum/backend`
+pin is bumped. That premise was found **false** during PR #42's adversarial review
+(MB-2): `sneat-go`'s Renovate config (`.github/renovate.json` extending
+`sneat-renovate-go` + `strongo/cicd`) groups every `github.com/sneat-co/**`-sourced
+minor/patch bump into a `sneat-co dependencies` PR with `automerge: true`, and
+`sneat-go/deploy-cloudrun.yml` auto-deploys Cloud Run on every green Go CI on `main` —
+no human gate anywhere in that chain. The founder's resolution (2026-09-02): **the
+Renovate automerge stays; the manual gate is dropped.** So the pin bump and the
+Cloud Run deploy are expected to happen unattended, not to be raised at a batched
+checkpoint. No `sneat-go` code change is needed either way: the extension is already
+registered at `sneat_main.go:433` and `extension.RegisterRoutes` is generic.
+
+**How the pin actually lands.** Renovate PR creation for the `sneat-co dependencies`
+group is not immediate: `strongo/cicd`'s shared preset sets `minimumReleaseAge: "1 day"`
+and `schedule: ["* 0-3 * * 1"]` (Monday 00:00–03:59 Europe/Dublin) at the repo-config
+level in `sneat-go`, so the earliest a `renovate/sneat-co-dependencies` PR bumping the
+`communitycentrum/backend` pin to `v0.4.0` can open is the next Monday window at least
+one day after the tag (i.e. **2026-09-07**, not within this session). Polled
+`gh pr list --repo sneat-co/sneat-go --search "author:app/renovate" --state all` every
+2 minutes for 30 minutes after the tag landed; no such PR appeared in that window,
+consistent with the schedule above. No manual pin bump was opened, per the founder's
+instruction not to work around the automated path.
+
+**Acceptance:** the tag exists (`backend/v0.4.0` @ `b5772dc351b44b60d544a4534b3c7bc116f1737f`)
+and its version is recorded above. Still pending: the Renovate `sneat-co dependencies`
+PR in `sneat-go` bumping the pin to `v0.4.0`, its merge, and the resulting Go CI +
+Cloud Run deploy on `sneat-go` `main` — expected on or after the next Monday
+00:00–03:59 Europe/Dublin window, not gated on further action from this stream. The
+frontend tasks below must be correct both before and after this lands.
 
 ### Task 7: Firestore preflight — no composite index, no rule change, declared == live
 
