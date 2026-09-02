@@ -15,6 +15,8 @@ import (
 	"github.com/sneat-co/communitycentrum/backend/facade4communitycentrum"
 	"github.com/sneat-co/communitycentrum/backend/models4communitycentrum"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
+	"github.com/sneat-co/sneat-core-modules/userus/dbo4userus"
+	"github.com/sneat-co/sneat-ext-contracts/contactus/contactusmodels/briefs4contactus"
 	"github.com/sneat-co/sneat-go-core/apicore"
 	"github.com/sneat-co/sneat-go-core/apicore/verify"
 	"github.com/sneat-co/sneat-go-core/coretypes"
@@ -22,6 +24,7 @@ import (
 	"github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/sneat-co/sneat-go-core/sneatauth"
 	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
+	"github.com/strongo/strongoapp/person"
 )
 
 // These tests exercise the REAL facade4communitycentrum/dal4communitycentrum
@@ -120,6 +123,44 @@ func memberCtx(ctx context.Context, userID string) facade.ContextWithUser {
 	return facade.NewContextWithUserID(ctx, userID)
 }
 
+// grantMemberRouteStaffRole seeds userID's own UserDbo -- a minimal but
+// VALID one, mirroring facade4communitycentrum's own centre_access_test.go
+// grantSpaceRoles() -- with a recorded space brief carrying roles for
+// memberRouteSpaceID, so a route-level test can drive the founder's
+// 2026-09-02 author-or-staff policy end to end through the real HTTP
+// handlers, not only at the facade layer.
+func grantMemberRouteStaffRole(t *testing.T, ctx context.Context, userID string, roles ...string) {
+	t.Helper()
+	db, err := facade.GetSneatDB(ctx)
+	if err != nil {
+		t.Fatalf("failed to resolve the test DB from ctx: %v", err)
+	}
+	user := dbo4userus.NewUserEntry(userID)
+	user.Data.CountryID = "--"
+	user.Data.Status = dbmodels.StatusActive
+	user.Data.Gender = dbmodels.GenderMale
+	user.Data.AgeGroup = dbmodels.AgeGroupAdult
+	user.Data.Type = briefs4contactus.ContactTypePerson
+	user.Data.Names = &person.NameFields{FirstName: "Test", LastName: userID}
+	user.Data.Created = dbmodels.CreatedInfo{
+		Client: dbmodels.RemoteClientInfo{HostOrApp: "communitycentrum-test", RemoteAddr: "127.0.0.1"},
+	}
+	user.Data.SetSpaceBrief(memberRouteSpaceID, &dbo4userus.UserSpaceBrief{
+		SpaceBrief: dbo4spaceus.SpaceBrief{
+			Type:   coretypes.SpaceTypeCompany,
+			Title:  "The Village Hall",
+			Status: dbmodels.StatusActive,
+		},
+		UserContactID: "contact-" + userID,
+		Roles:         roles,
+	})
+	if err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
+		return tx.Insert(ctx, user.Record)
+	}); err != nil {
+		t.Fatalf("failed to seed space roles for %s: %v", userID, err)
+	}
+}
+
 // asMember stubs ONLY apicore.GetAuthTokenFromHttpRequest -- the one
 // boundary that genuinely needs a real Firebase token in production, exactly
 // the seam asAnonymous (notice_routes_test.go) already uses for the
@@ -191,6 +232,87 @@ func TestHandleCreateNotice_NonMemberIsForbidden(t *testing.T) {
 
 	if w.Code != http.StatusForbidden {
 		t.Errorf("status = %d, want 403, body: %s", w.Code, w.Body.String())
+	}
+}
+
+// TestHandleUpdateNoticeContentAndPin_NonAuthorPlainMemberIsForbidden drives
+// the founder's 2026-09-02 author-or-staff policy through the REAL route,
+// exercising returnNoticeError's facade.ErrForbidden branch specifically --
+// distinct from TestHandleCreateNotice_NonMemberIsForbidden above, whose 403
+// comes from facade.ErrUnauthorized (not a member at all). Here
+// memberRouteOutside IS a member of the centre, and IS a member of the
+// notice's own space at http level, just neither the notice's author nor
+// centre staff.
+func TestHandleUpdateNoticeContentAndPin_NonAuthorPlainMemberIsForbidden(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember, memberRouteOutside)
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	createReq := postJSON(t, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: "Original", Body: "Original body."})
+	createW := httptest.NewRecorder()
+	handleCreateNotice(createW, createReq)
+	var created noticeResponse
+	if err := json.NewDecoder(createW.Body).Decode(&created); err != nil {
+		t.Fatalf("failed to decode create response: %v", err)
+	}
+
+	stubVerification(t, memberCtx(ctx, memberRouteOutside))
+	updateURL := "/v0/communitycentrum/spaces/centre_limerick/notices/" + created.ID
+	updateReq := putJSON(t, updateURL, map[string]any{"title": "Hijacked", "body": "Hijacked body."})
+	updateW := httptest.NewRecorder()
+	handleUpdateNoticeContentAndPin(updateW, updateReq)
+
+	if updateW.Code != http.StatusForbidden {
+		t.Fatalf("status = %d, want 403, body: %s", updateW.Code, updateW.Body.String())
+	}
+	var body struct {
+		Error struct {
+			Code    string `json:"code"`
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	if err := json.NewDecoder(updateW.Body).Decode(&body); err != nil {
+		t.Fatalf("failed to decode error response: %v", err)
+	}
+	if body.Error.Code != "forbidden" {
+		t.Errorf("error code = %q, want \"forbidden\"", body.Error.Code)
+	}
+	if body.Error.Message != "only the notice's author or centre staff may make this change" {
+		t.Errorf("error message = %q, want the author-or-staff message (not the membership one)", body.Error.Message)
+	}
+}
+
+// TestHandleUpdateNoticeContentAndPin_StaffMayEditAnothersNotice is the
+// success half: a caller holding a staff role (facade4invitus.
+// AuthorityConferringSpaceMemberRoles) may edit a notice authored by someone
+// else, through the same real route.
+func TestHandleUpdateNoticeContentAndPin_StaffMayEditAnothersNotice(t *testing.T) {
+	ctx := newMemberRouteSpace(t, memberRouteMember, memberRouteOutside)
+	grantMemberRouteStaffRole(t, ctx, memberRouteOutside, "admin")
+	stubVerification(t, memberCtx(ctx, memberRouteMember))
+
+	createReq := postJSON(t, createNoticeURL, models4communitycentrum.CreateNoticeRequest{Title: "Original", Body: "Original body."})
+	createW := httptest.NewRecorder()
+	handleCreateNotice(createW, createReq)
+	var created noticeResponse
+	if err := json.NewDecoder(createW.Body).Decode(&created); err != nil {
+		t.Fatalf("failed to decode create response: %v", err)
+	}
+
+	stubVerification(t, memberCtx(ctx, memberRouteOutside))
+	updateURL := "/v0/communitycentrum/spaces/centre_limerick/notices/" + created.ID
+	updateReq := putJSON(t, updateURL, map[string]any{"title": "Staff edit", "body": "Staff edit body."})
+	updateW := httptest.NewRecorder()
+	handleUpdateNoticeContentAndPin(updateW, updateReq)
+
+	if updateW.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200, body: %s", updateW.Code, updateW.Body.String())
+	}
+	var updated noticeResponse
+	if err := json.NewDecoder(updateW.Body).Decode(&updated); err != nil {
+		t.Fatalf("failed to decode update response: %v", err)
+	}
+	if updated.Title != "Staff edit" {
+		t.Errorf("Title = %q, want the staff edit to apply", updated.Title)
 	}
 }
 

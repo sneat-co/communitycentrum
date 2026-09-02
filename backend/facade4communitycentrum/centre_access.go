@@ -8,6 +8,7 @@ import (
 	"github.com/sneat-co/communitycentrum/backend/models4communitycentrum"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dal4spaceus"
 	"github.com/sneat-co/sneat-core-modules/spaceus/facade4spaceus"
+	"github.com/sneat-co/sneat-core-modules/userus/dbo4userus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/strongo/validation"
@@ -87,7 +88,24 @@ func checkSpaceID(spaceID coretypes.SpaceID) error {
 
 // RequireCentreMember refuses a caller who is not a member of the centre's
 // Space, or whose Space does not have communitycentrum enabled in
-// Space.Data.Modules.
+// Space.Data.Modules. On success it also returns the caller's current
+// SpaceMemberRoles in this Space (const4contactus.SpaceMemberRole values --
+// "owner"/"admin"/"creator"/"contributor"/"member"/... -- read from the
+// caller's own UserDbo, dbo4userus.UserDbo.Spaces[spaceID].Roles). callerRoles
+// is nil, not an error, for a member with no recorded space brief; a nil or
+// empty roles slice means "no staff authority", never "authorization failed"
+// -- membership itself was already proven above by the time roles are read.
+//
+// Founder decision 2026-09-02 ("only a notice's author or centre staff may
+// edit, pin, or archive it") is what callerRoles exists to serve:
+// facade4communitycentrum.updateNotice (Task 4) is the ONLY caller of this
+// function, and it needs the caller's roles at exactly the point membership
+// is already being resolved to decide, per notice, whether a non-author
+// caller qualifies as staff (facade4invitus.HasSpaceManagementAuthority).
+// The caller's UserDbo is therefore fetched INSIDE the same GetRecords/
+// GetMulti call this guard already makes for the ext/communitycentrum module
+// document below -- one more key in the same batched read, not a second
+// database round trip.
 //
 // This is PHASE 1 ONLY: it authorizes and writes nothing -- the notice write
 // is a separate transaction (facade4communitycentrum's updateNotice, Task 4).
@@ -96,19 +114,27 @@ func checkSpaceID(spaceID coretypes.SpaceID) error {
 //
 // Checks run cheapest-first: the two syntactic checks (signed-in, well-formed
 // id) before the two DB-touching checks (module-enabled, membership).
-func RequireCentreMember(ctx facade.ContextWithUser, spaceID coretypes.SpaceID) error {
-	if err := requireSignedInUser(ctx); err != nil {
-		return err
+func RequireCentreMember(ctx facade.ContextWithUser, spaceID coretypes.SpaceID) (callerRoles []string, err error) {
+	if err = requireSignedInUser(ctx); err != nil {
+		return nil, err
 	}
-	if err := checkSpaceID(spaceID); err != nil {
-		return err
+	if err = checkSpaceID(spaceID); err != nil {
+		return nil, err
 	}
-	if err := spaceAccessAuthority().VerifyActiveOrdinarySpace(ctx, spaceID, CentreExtensionID); err != nil {
-		return err
+	if err = spaceAccessAuthority().VerifyActiveOrdinarySpace(ctx, spaceID, CentreExtensionID); err != nil {
+		return nil, err
 	}
-	return dal4spaceus.RunModuleSpaceWorkerWithUserCtx(ctx, spaceID, centreModuleID,
+	actor := dbo4userus.NewUserEntry(ctx.User().GetUserID())
+	err = dal4spaceus.RunModuleSpaceWorkerWithUserCtx(ctx, spaceID, centreModuleID,
 		new(models4communitycentrum.CentreModuleDbo),
 		func(ctx facade.ContextWithUser, tx dal.ReadwriteTransaction, params *centreModuleWorkerParams) error {
-			return params.GetRecords(ctx, tx)
+			return params.GetRecords(ctx, tx, actor.Record)
 		})
+	if err != nil {
+		return nil, err
+	}
+	if brief := actor.Data.GetUserSpaceInfoByID(spaceID); brief != nil {
+		callerRoles = brief.Roles
+	}
+	return callerRoles, nil
 }

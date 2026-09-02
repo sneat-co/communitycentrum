@@ -198,12 +198,23 @@ authed, member-gated write route `REQ:member-gated-write` establishes for
 creation — archive-and-repost MUST NOT be the only way to correct a typo or
 adjust a pin. Editing MUST be subject to the same caps as creation
 (REQ:content-caps) and MUST NOT alter `AuthorID` or `CreatedAt`; only
-`Title`/`Body`/`PinnedUntil`/`Status` are ever mutable after creation. v1's
-default policy is the same "any member manages centre content" model
-REQ:member-gated-write already applies to creation and archiving: any member MAY
-edit any notice in the centre, not only its author. (Whether editing should be
-narrowed to author-only is left open — see Open Questions — but that is a
-tightening to consider, not a gap in what v1 must implement.)
+`Title`/`Body`/`PinnedUntil`/`Status` are ever mutable after creation.
+
+**Policy (founder decision, 2026-09-02, narrowing v1's original
+any-member-edits proposal):** editing, pinning, and archiving an EXISTING
+notice MUST be permitted only for that notice's own author or for a caller
+holding centre-staff authority in the Space — "staff" MUST be resolved from
+the fleet's existing authority-conferring Space member roles (the same table
+`sneat-core-modules/invitus/facade4invitus` already uses wherever a caller
+must hold authority over a Space), never from a NoticeBoard-local role list.
+A caller who is a centre member but neither the notice's author nor staff
+MUST be refused with a 403-shaped error distinct from the plain
+not-a-member refusal `REQ:member-gated-write` already defines, and the
+refusal MUST occur only AFTER membership itself is confirmed and only once
+the notice's `AuthorID` has been read, so a non-member never learns whether
+a given notice exists (guard order: membership, then existence, then
+author-or-staff). Creating a notice remains member-only, unaffected by this
+narrowing — see REQ:member-gated-write.
 
 ### Content is capped so the board stays scannable and small
 
@@ -320,8 +331,9 @@ exists with `Status: archived`, and a member can restore it to `published`.
 ### AC: existing-notice-title-and-body-can-be-corrected (verifies REQ:edit-and-pin-existing-notice)
 
 **Scenario:** a typo does not require archive-and-repost
-**Given** a published notice with a typo in `Body`
-**When** a member edits and saves it through the write route
+**Given** a published notice with a typo in `Body`, and a member who is either
+its author or holds centre-staff authority
+**When** that member edits and saves it through the write route
 **Then** the stored `Title`/`Body` change, `AuthorID` and `CreatedAt` are unchanged,
 and the same content caps (REQ:content-caps) are enforced on the edit exactly as on
 creation.
@@ -329,11 +341,25 @@ creation.
 ### AC: pin-can-be-set-extended-or-cancelled-after-creation (verifies REQ:edit-and-pin-existing-notice)
 
 **Scenario:** pinning is not create-only
-**Given** an already-published, unpinned notice
-**When** a member sets its `PinnedUntil` to a future time, later extends it, and
+**Given** an already-published, unpinned notice, and a member who is either its
+author or holds centre-staff authority
+**When** that member sets its `PinnedUntil` to a future time, later extends it, and
 later cancels it (clears it back to unset)
 **Then** each write succeeds through the same member-gated route, and the board's
 sort order reflects each change without requiring the notice to be re-created.
+
+### AC: only-author-or-staff-can-edit (verifies REQ:edit-and-pin-existing-notice)
+
+**Scenario:** a plain member cannot alter someone else's notice, but staff can
+**Given** a notice authored by member A, and member B who is a centre member
+but neither its author nor a holder of any centre-staff role
+**When** B calls the edit, pin, or archive write route for that notice
+**Then** the request is refused with a 403-shaped error distinct from the
+not-a-member refusal, the stored notice is byte-identical afterwards, and the
+SAME request from A (the author) or from a member C who holds a centre-staff
+role succeeds — with the guard order such that a non-member (never a centre
+member at all) is refused before the notice is ever read, so a non-member
+cannot learn whether a given notice id exists.
 
 ### AC: oversized-title-or-body-is-refused-before-the-round-trip (verifies REQ:content-caps)
 
@@ -487,14 +513,16 @@ scaffolds.
   or the client read path, both of which are additive to the field set as proposed.
 - **`Status` value set** — `published`/`archived` is proposed; confirm no
   draft/pending-moderation state is wanted for v1.
-- **Should editing ever be narrower than "any member"?** REQ:edit-and-pin-existing-notice
-  ships v1 with a single, consistent policy — any member may create, edit, pin, and
-  archive any notice (parity with the platform's "any member manages centre
-  content" role model, Competios decision 0009) — so the write route is
-  implementable without this question being resolved first. Whether `Title`/`Body`
-  edits specifically should later be narrowed to author-only (leaving pin/archive at
-  any-member) is a plausible tightening once real usage shows whether cross-editing
-  by other staff is ever actually a problem; flagged for confirmation, not blocking.
+- **RESOLVED 2026-09-02 — editing is narrower than "any member".**
+  REQ:edit-and-pin-existing-notice originally shipped v1 with any-member-edits
+  (parity with the platform's "any member manages centre content" role model,
+  Competios decision 0009). The founder has since ruled: creating a notice
+  stays member-only, but editing, pinning, and archiving an EXISTING notice is
+  restricted to that notice's own author or a caller holding centre-staff
+  authority (`ac:only-author-or-staff-can-edit`). This is not the narrower
+  "Title/Body only" tightening this question originally floated — pin and
+  archive are covered by the SAME rule as content edits, not left at
+  any-member as the note below had contemplated.
 - **Nav placement** — folded into the existing Community/Activities item, or its
   own nav entry? The parent umbrella Feature's `REQ:seven-item-scaffold` names
   exactly seven items; an eighth would need that Feature amended, not assumed here.
