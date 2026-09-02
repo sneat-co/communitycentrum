@@ -42,7 +42,7 @@ Cross-cutting decisions:
 
 | Feature | Status | Description |
 |---------|--------|-------------|
-| [NoticeBoard.cc — Community centre in one place (communitycentrum)](communitycentrum/README.md) | Draft | Umbrella for **NoticeBoard.cc** (`communitycentrum`): a thin composition product that gives a community centre one coherent home over the Sneat extension ecosystem, with a centre modelled as a `community-center` space. |
+| [NoticeBoard.cc — Community centre in one place (communitycentrum)](communitycentrum/README.md) | Draft | Umbrella for **NoticeBoard.cc** (`communitycentrum`): a thin composition product that gives a community centre one coherent home over the Sneat extension ecosystem, with a centre modelled as a `community-center` space. NoticeBoard is deliberately thin — its capabilities come from existing Sneat extensions rather than from new domain logic of its own. A centre is a Sneat **space** of the typed `community-center` space type; a user registers one, navigates it through a seven-item space menu, and manages rooms, calendar, people, bookings, activities and local competitions — each surface delegated to Calendarius, the Contactus extension, Assetus, Bookius, ToGethered or Competios via their contract packages. This Feature owns the composition contract (what NoticeBoard itself is responsible for) and points to its child Features for the concrete slices, listed under Contents below. The end-to-end journey those slices add up to — register and subscribe, record rooms and capacities, programme the diary against real rooms, and let a stranger find and book the hall — is sequenced in the [venue-booking-journey plan](../../plans/venue-booking-journey.md). |
 
 ## Open Questions
 
