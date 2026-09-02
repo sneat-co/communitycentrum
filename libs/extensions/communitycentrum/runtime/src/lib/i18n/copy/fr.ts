@@ -51,7 +51,12 @@ export const fr: Copy = {
       cardTitle: 'Calendrier du centre',
       subtitle: 'Propulsé par Calendarius',
       lead: 'Le programme du centre communautaire — cours, événements et activités récurrentes — grâce au moteur de récurrence Calendarius.',
-      note: "L'intégration de la liste des événements et de l'éditeur Calendarius attend le raccordement de son service de contrat à NoticeBoard.cc. Les dates et heures seront affichées dans la langue choisie.",
+      note: "La création et la modification d'événements ne sont pas encore possibles ici — NoticeBoard.cc n'a pas de formulaire d'événement. Les dates et heures sont affichées dans la langue choisie.",
+      upcomingHeading: 'À venir',
+      upcomingEmpty: 'Aucun événement à venir.',
+      recurringHeading: 'Programme hebdomadaire',
+      recurringEmpty: 'Aucun programme récurrent pour le moment.',
+      error: 'Échec du chargement du calendrier.',
     },
 
     rooms: {

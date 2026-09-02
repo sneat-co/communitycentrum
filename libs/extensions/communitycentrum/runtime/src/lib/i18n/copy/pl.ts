@@ -52,7 +52,12 @@ export const pl: Copy = {
       cardTitle: 'Kalendarz centrum',
       subtitle: 'Oparte na Calendarius',
       lead: 'Harmonogram centrum społecznościowego — zajęcia, wydarzenia i cykliczne spotkania — z wykorzystaniem silnika powtarzalności Calendarius.',
-      note: 'Integracja listy wydarzeń i edytora Calendarius czeka na podłączenie jego usługi kontraktowej do NoticeBoard.cc. Daty i godziny będą wyświetlane w wybranym języku.',
+      note: 'Tworzenie i edytowanie wydarzeń nie jest tu jeszcze dostępne — NoticeBoard.cc nie ma formularza wydarzenia. Daty i godziny są wyświetlane w wybranym języku.',
+      upcomingHeading: 'Nadchodzące',
+      upcomingEmpty: 'Brak nadchodzących wydarzeń.',
+      recurringHeading: 'Harmonogram tygodniowy',
+      recurringEmpty: 'Brak jeszcze cyklicznego harmonogramu.',
+      error: 'Nie udało się wczytać kalendarza.',
     },
 
     rooms: {

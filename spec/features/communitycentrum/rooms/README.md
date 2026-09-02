@@ -57,7 +57,7 @@ Hall, Sports Hall, Meeting Room, Classroom, Kitchen, Studio** — MUST each map 
 
 #### REQ: rooms-list
 
-The Rooms surface (`/space/community-center/:spaceID/rooms`) MUST list the centre's
+The Rooms surface (`/space/company/:spaceID/rooms`) MUST list the centre's
 rooms — the centre's `dwelling` assets read via `AssetService` — each row showing at
 least the room name and, where present, its capacity/subtype, with an empty state
 when the centre has no rooms yet. Each row MUST link to that room's details surface.
@@ -80,7 +80,7 @@ availability capability lands.
 
 **Scenario:** the Rooms page lists the centre's dwelling assets
 **Given** a centre space whose rooms exist as Assetus `dwelling` assets (e.g. Main Hall, Sports Hall)
-**When** the user opens `/space/community-center/:spaceID/rooms`
+**When** the user opens `/space/company/:spaceID/rooms`
 **Then** the rooms are listed via the injected `AssetService`, each row shows the room name (and capacity/subtype where present) and links to the room's details surface, with an empty state shown when no rooms exist.
 
 ### AC: room-details-shown (verifies REQ:room-details)

@@ -38,6 +38,12 @@ const ROUTES = [
   '/space/company/probe-centre-id/rooms',
   '/space/company/probe-centre-id/rooms/probe-room-id',
   '/space/company/probe-centre-id/contacts',
+  // W2′ wired these to real reads too (CalendariusSpaceService/HappeningService
+  // for calendar; CONTACTUS_SPACE_SERVICE + RoomAssetsService for dashboard),
+  // both now `extends SpaceBaseComponent` — same NG0201 regression class as
+  // rooms/contacts above, so they need the same guard.
+  '/space/company/probe-centre-id/calendar',
+  '/space/company/probe-centre-id/dashboard',
   '/my',
 ];
 

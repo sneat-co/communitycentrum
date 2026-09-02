@@ -1,6 +1,6 @@
 # NoticeBoard.cc — roadmap
 
-**Last updated:** 2026-08-21
+**Last updated:** 2026-09-02
 
 What is live, what is next, and what is deliberately not being built. The
 detail behind each item lives in SpecScore (`spec/features/**`, `spec/ideas/**`,
@@ -47,16 +47,58 @@ one person at a time.**
 | ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Rooms                  | Assetus (`dwelling` assets) | Read-only, real: lists a centre's actual `dwelling` assets over `GET /v0/assetus/assets`. No add/edit yet — ships with the venue-asset work (Tasks 4-6). No rates — see below. |
 | People & organisations | Contactus                   | Real: lists a centre's actual contact briefs. Roles are group-scoped, per the platform model.                                                  |
+| Calendar               | Calendarius                 | Read-only, real: upcoming singles + weekly recurring schedule, read straight off Firestore (`CalendariusSpaceService`/`HappeningService.watchUpcomingSingles`), the same member-gated client-read pattern Contacts/Rooms use — **no backend read endpoint**, and none is needed (see below). Prices shown where set. No add/edit — see the known gap below. |
+| Dashboard              | native summary               | Real counts for Contacts and Rooms (reusing their own services); Calendar shows an honest "—" — see below. |
 | Marketing site         | Astro → Cloudflare          | Incl. per-segment SEO pages.                                                                                                                    |
 
-**Not live yet, despite the nav item existing:** the Calendar page is an
-honest placeholder. Calendarius has no HTTP endpoint to *read* happenings —
-`api4calendarius/routes.go` registers only writes
-(`POST /v0/happenings/create_happening` and friends) and no `GET` — so there
-is nothing for the app to wire to yet. The booking side is further along than
-the UI suggests; see
-[Reuse `bookius`](#reuse-bookius-rather-than-building-a-booking-engine) below
-for the facade that already exists ahead of any screen using it.
+**Reads are client Firestore, not a backend endpoint — by platform
+convention.** An earlier draft of this roadmap (and an earlier draft of the
+Calendar work) assumed Calendarius needed a new `GET` read endpoint because
+`api4calendarius/routes.go` registers only writes. Founder correction
+(2026-09-02): *"Why we need Calendarius read endpoints if we can read from
+Firestore? We don't have read endpoints in sneat."* The platform convention is
+reads via client Firestore (membership-gated by rules: authenticated space
+members get `read`/`list` on `spaces/{space}/{document=**}`, which covers both
+the module doc `spaces/{id}/ext/calendarius` and the
+`spaces/{id}/ext/calendarius/happenings` subcollection), writes via HTTP. A
+backend read endpoint is still the right call for a **public, unauthenticated**
+surface (the planned public timetable) or a non-Firebase consumer (a bot/CLI)
+— neither applies to this signed-in app page.
+
+**Known gap — no "add happening" link.** Creating a happening has a working
+endpoint (`happenings/create_happening`), and `@sneat/extension-calendarius-ui`
+even ships a reusable `HappeningFormComponent` — but NoticeBoard.cc doesn't
+compose it anywhere, so there is no create surface here yet. Deliberately not
+linked to a route that doesn't exist.
+
+**Dashboard reuse-first check, and why it fell back to real counts.**
+Composing `@sneat/extension-calendarius-ui`'s `sneat-calendar-brief` and
+`@sneat/extension-contactus-ui`'s `sneat-members-short-list` cards was tried
+first, per this repo's reuse-before-building rule — both are peer-compatible
+with cc's pinned `@sneat/*` line, so this isn't a version conflict. Both were
+rejected on inspection of their own templates: `sneat-calendar-brief` renders
+an un-hideable "add happening" button pair pointing at a `new-happening` route
+this app doesn't have, and its header `routerLink="./calendar"` resolves to a
+non-existent nested route from the dashboard; `sneat-members-short-list`'s
+header similarly hard-links `./members`/`new-member`, routes cc doesn't have
+either (cc's contacts route is `contacts`, not `members`). Both would ship
+dead links, which this repo's screen-flow checklist and this wave's explicit
+"no add-happening link" requirement both rule out. Dashboard instead shows
+real counts via the same services Contacts/Rooms already use
+(`CONTACTUS_SPACE_SERVICE.watchContactBriefs`, `RoomAssetsService.listRooms`),
+and an honest `—` for Calendar, whose dashboard-summary metric (upcoming this
+week? total recurring slots?) is an open, undecided question this change does
+not answer.
+
+**Two platform defects found and recorded, not built around:**
+[`docs/defects/sneat-go-notfound-cors.md`](defects/sneat-go-notfound-cors.md)
+(unregistered-route 404s carry no CORS headers, fleet-wide — fix staged as
+[sneat-go PR #1037](https://github.com/sneat-co/sneat-go/pull/1037), held for
+the batched propagation checkpoint) and
+[`docs/defects/calendarius-firestore-indexes.md`](defects/calendarius-firestore-indexes.md)
+(the deployed `happenings` composite indexes are keyed on dead `teamIDs`/
+`teamDates` fields and don't match `watchUpcomingSingles`' `type`/`status`/
+`dateMax` query — a real, deployed-but-wrong gap, not an undeployed one).
 
 ---
 

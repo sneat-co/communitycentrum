@@ -51,7 +51,12 @@ export const de: Copy = {
       cardTitle: 'Zentrumskalender',
       subtitle: 'Basiert auf Calendarius',
       lead: 'Der Zeitplan des Gemeinschaftszentrums — Kurse, Veranstaltungen und wiederkehrende Termine — mit der Wiederholungs-Engine von Calendarius.',
-      note: 'Die Einbindung der Terminliste und des Editors von Calendarius wartet auf die Anbindung seines Vertragsdienstes an NoticeBoard.cc. Datum und Uhrzeit werden in der gewählten Sprache angezeigt.',
+      note: 'Termine können hier noch nicht angelegt oder bearbeitet werden — NoticeBoard.cc hat kein Termin-Formular. Datum und Uhrzeit werden in der gewählten Sprache angezeigt.',
+      upcomingHeading: 'Anstehend',
+      upcomingEmpty: 'Keine anstehenden Termine.',
+      recurringHeading: 'Wochenplan',
+      recurringEmpty: 'Noch kein wiederkehrender Zeitplan.',
+      error: 'Kalender konnte nicht geladen werden.',
     },
 
     rooms: {
