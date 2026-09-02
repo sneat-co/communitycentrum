@@ -116,3 +116,19 @@ The landing site + app are deployed to **Cloudflare** on push to `main` via `.gi
 
 - **Idea:** [`backstage/spec/ideas/communitycentrum.md`](https://github.com/sneat-co/backstage/blob/main/spec/ideas/communitycentrum.md) (SpecScore).
 - **Features:** `spec/features/communitycentrum/{centre-registration,centre-navigation,rooms}` — validate with `specscore spec lint`.
+
+## Funnel channels
+
+Runtime user-flow hand-offs this product takes part in — how it feeds, and is
+fed by, the rest of the Sneat ecosystem. Canonical map (all products, chains
+and statuses): [backstage `docs/architecture/funnel-map.md`](https://github.com/sneat-co/backstage/blob/main/docs/architecture/funnel-map.md); [the record format](https://github.com/sneat-co/backstage/blob/main/docs/standards/funnel-channels-format.md).
+
+These are **not** spec dependencies — see this product's backstage Idea doc
+(`Related Ideas`) for those. Rows are verbatim excerpts of the canonical map;
+edit them there, not here.
+
+### Outbound
+
+| ID | Source | Target | Channel | Trigger | Payload | Acquisition role | Status | Evidence |
+|---|---|---|---|---|---|---|---|---|
+| FC-communitycentrum-calendarius-01 | communitycentrum | calendarius | activity-to-personal-calendar | Resident signs up for a centre activity | Cross-space calendar projection | acquires:sneat-app — attendee | planned | ADR 0021 §4 names activity centres as a consumer; capability not built |
