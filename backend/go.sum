@@ -22,6 +22,8 @@ github.com/mschoch/smat v0.2.0/go.mod h1:kc9mz7DoBKqDyiRL7VZN8KvXQMWeTaVnttLRXOl
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/sneat-co/calendarius/backend v0.6.2 h1:MrdIDmWnkywGJYkACtuGA4AqRJPNU2XH97C22plnEyw=
 github.com/sneat-co/calendarius/backend v0.6.2/go.mod h1:nvuYFB+HHh7qy6kXM2U0aPk5cd0KWvn0fk/cj4oq+yY=
+github.com/sneat-co/calendarius/backend v0.9.0 h1:b8K8My4jjdSATIqUD7OHnTkqOR9570nkDO9YpTQYrk0=
+github.com/sneat-co/calendarius/backend v0.9.0/go.mod h1:LZxsVMd8DkAPBqTfmEMOmbXKndBMdlg3ELVWQSZVtRc=
 github.com/sneat-co/sneat-core-modules v0.69.4 h1:tXjg4Lm+JyQOJLIkjnAHKN+tpuWVTsh0BSAeZJ33xlU=
 github.com/sneat-co/sneat-core-modules v0.69.4/go.mod h1:btMJykZu5HgAcRYVF5VLcdagTOOuzMemKk5S9EXnBvE=
 github.com/sneat-co/sneat-core-modules v0.70.0/go.mod h1:btMJykZu5HgAcRYVF5VLcdagTOOuzMemKk5S9EXnBvE=
