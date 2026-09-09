@@ -3,8 +3,10 @@
  * locale-independent SiteMeta (identity) and a per-locale SiteChrome (the words
  * the shared Header/Footer render). BaseLayout passes both down.
  *
- * Analytics is off (gaMeasurementId: null). `appRoutes` lists the root paths
- * the Angular SPA owns and that must NOT be localised.
+ * Analytics is the shared package's silent, geo-gated GA4: `gaMeasurementId`
+ * comes from PUBLIC_GA4_MEASUREMENT_ID and is empty until one is supplied, so
+ * SeoHead renders no tag at all. `appRoutes` lists the root paths the Angular
+ * SPA owns and that must NOT be localised.
  */
 import type { SiteMeta, SiteChrome } from '@sneat/astro/config';
 import { getCopy } from './copy';
@@ -30,11 +32,12 @@ export const siteMeta: SiteMeta = {
   // `siteDescription`, and that is what reaches the JSON-LD graph.
   description: getCopy('en').site.seoDescription,
   companyUrl: 'https://sneat.co',
-  // This landing wires its OWN consent-banner GA via BaseLayout's head slot, so
-  // the shared SeoHead renders no analytics (null). If you'd rather use the
-  // package's silent geo-gated GA instead, set the id here and drop the head-slot
-  // GoogleAnalytics from BaseLayout.
-  gaMeasurementId: null,
+  // The shared SeoHead renders @sneat/astro's GoogleAnalytics from this id:
+  // consent denied by default and granted only outside the EEA/UK, no banner.
+  // Empty until an id is supplied, and an empty id renders nothing at all, so
+  // no tag loads and nothing is recorded. Set PUBLIC_GA4_MEASUREMENT_ID at
+  // build time, or commit the id here as the default.
+  gaMeasurementId: import.meta.env.PUBLIC_GA4_MEASUREMENT_ID ?? '',
   favicon: '/favicon.svg',
   // App-route prefixes that must NOT be localised (Angular SPA under /app/).
   // @sneat/astro >=0.2.2 matches appRoutes by prefix on a "/" boundary, so

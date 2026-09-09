@@ -108,6 +108,11 @@ pnpm exec nx test extension-communitycentrum-runtime   # runtime lib unit tests
 pnpm --dir landings dev                        # run the landing site locally
 ```
 
+The landing's analytics: set `PUBLIC_GA4_MEASUREMENT_ID` (see
+`landings/.env.example`) at build time, or commit the id as the default in
+`landings/src/i18n/site.ts`. Until one is set nothing renders — no GA4 tag loads
+and nothing is recorded.
+
 ## Deployment (Cloudflare)
 
 The landing site + app are deployed to **Cloudflare** on push to `main` via `.github/workflows/deploy-landings.yml` (reusable `sneat-co/cicd/.github/workflows/cf-deploy.yml@main`), using org-level `CLOUDFLARE_API_TOKEN` (secret) + `CLOUDFLARE_ACCOUNT_ID` (var). The worker is named `communitycentrum` and serves the custom domain **`noticeboard.cc`** (`landings/wrangler.jsonc`). The `noticeboard.cc` DNS zone already exists.
