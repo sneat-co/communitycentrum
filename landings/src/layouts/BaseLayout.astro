@@ -1,26 +1,21 @@
 ---
 /**
- * Thin wrapper over @sneat/astro's BaseLayout: it wires this landing's fonts,
- * tokens and (optional) consent-banner analytics, and injects the site identity
- * + per-locale chrome. The shared layout renders <head> (SeoHead: canonical,
- * hreflang cluster, OG/Twitter, JSON-LD), the Header, your page, and the Footer.
+ * Thin wrapper over @sneat/astro's BaseLayout: it wires this landing's fonts and
+ * tokens, and injects the site identity + per-locale chrome. The shared layout
+ * renders <head> (SeoHead: canonical, hreflang cluster, OG/Twitter, JSON-LD,
+ * and the GA4 tag from siteMeta.gaMeasurementId), the Header, your page, and
+ * the Footer.
  *
  * Pages keep importing THIS file, so they don't change when the shared package
- * updates. Fonts and analytics stay here (a shared layout can't know your faces,
- * and a face without your locales' scripts is a silent, locale-specific bug).
+ * updates. Fonts stay here (a shared layout can't know your faces, and a face
+ * without your locales' scripts is a silent, locale-specific bug).
  */
 import '../styles/tokens.css';
 import '../styles/global.css';
 import SharedLayout from '@sneat/astro/layouts/BaseLayout.astro';
-import GoogleAnalytics from '../components/GoogleAnalytics.astro';
-import { i18n, localeHref, type LangCode } from '../i18n/languages';
+import { i18n, type LangCode } from '../i18n/languages';
 import { siteMeta, getChrome } from '../i18n/site';
 import { getCopy } from '../i18n/copy';
-
-// TODO(copy): set your GA4 Measurement ID. Look it up (or add a property) in
-// sneat-ops/data/ga-properties.json, keyed by this landing's domain. Inert until
-// you replace the placeholder — no tag loads and nothing is recorded.
-const GA_MEASUREMENT_ID = 'G-XXXXXXXXXX';
 
 interface Props {
   /** Required: every page declares the language it is written in. */
@@ -79,11 +74,6 @@ const { title = copy.site.seoTitle, description = copy.site.seoDescription } = A
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Montserrat:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
-    {
-      GA_MEASUREMENT_ID !== 'G-XXXXXXXXXX' && (
-        <GoogleAnalytics id={GA_MEASUREMENT_ID} privacyHref={localeHref(locale, '/privacy')} />
-      )
-    }
   </Fragment>
   <slot />
 </SharedLayout>
