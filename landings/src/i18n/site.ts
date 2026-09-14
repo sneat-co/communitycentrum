@@ -37,7 +37,7 @@ export const siteMeta: SiteMeta = {
   // Empty until an id is supplied, and an empty id renders nothing at all, so
   // no tag loads and nothing is recorded. Set PUBLIC_GA4_MEASUREMENT_ID at
   // build time, or commit the id here as the default.
-  gaMeasurementId: import.meta.env.PUBLIC_GA4_MEASUREMENT_ID ?? '',
+  gaMeasurementId: import.meta.env.PUBLIC_GA4_MEASUREMENT_ID ?? 'G-XNJN9D2PHT',
   favicon: '/favicon.svg',
   // App-route prefixes that must NOT be localised (Angular SPA under /app/).
   // @sneat/astro >=0.2.2 matches appRoutes by prefix on a "/" boundary, so
