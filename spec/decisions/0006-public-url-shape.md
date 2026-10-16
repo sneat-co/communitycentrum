@@ -21,8 +21,8 @@ choice is expensive to reverse once they have.
 Five candidates were costed. `noticeboard.cc/space/community-center/7Hk2Qm9xLp/public`
 works today and needs no routing work, but nobody can type or remember it. A bare
 root slug — `noticeboard.cc/st-marys-village-hall` — is the shortest and is
-genuinely blocked: `landings/worker.js` routes any unreserved bare path to the
-Angular app, and every future marketing page would permanently claim a name some
+genuinely blocked: the landing's SPA fallback (`landings/dist/index.html`) sends any
+unreserved bare path to the Angular app, and every future marketing page would permanently claim a name some
 centre might want. A subdomain, `st-marys-village-hall.noticeboard.cc`, reads as
 the trust's own front door but needs wildcard DNS and TLS and makes every centre
 start its search authority from zero.
@@ -122,8 +122,9 @@ poster nothing.
 
 **Expected to follow:**
 
-- `landings/worker.js` gains `/venue` in its reserved public paths, alongside the
-  locale prefixes and `RESERVED_PAGES`.
+- The landing's SPA-fallback legacy redirect (`scripts/assemble-app.mjs`) must
+  learn to leave `/venue` alone, alongside `/app/` (the former `worker.js`
+  reserved-path list no longer exists; the site is assets-only).
 - A readable **public space slug** in `spaceus`, preserving hyphens and claimed
   with the existing uniqueness loop — an upstream change the whole fleet gets.
 - Uniqueness needs no new mechanism: space IDs are already globally unique. What

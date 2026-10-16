@@ -4,19 +4,24 @@
   "name": "communitycentrum",
   "compatibility_date": "2026-06-23",
   "workers_dev": true,
-  // Edge router: reserved public paths -> landing; everything else -> the
-  // root-mounted Angular SPA (index.app.html). run_worker_first makes the Worker
-  // authoritative for the split (see worker.js and docs/HOSTING.md).
-  "main": "worker.js",
+  // Assets-only: NO Worker script. Every request is answered by Cloudflare static
+  // assets (free, never counted against the Workers request quota). A path with a
+  // file gets that file; any other path gets dist/index.html (200, URL kept), which
+  // is the Angular app shell (see scripts/assemble-app.mjs): /app/* deep links
+  // boot the app, any other unknown path is bounced to /app/<path> by a one-line
+  // script in that shell. public/_redirects rewrites exactly `/` to the landing
+  // home (dist/landing.html) and holds the legacy 301s. See docs/HOSTING.md.
   "assets": {
     "directory": "./dist",
-    "binding": "ASSETS",
-    "run_worker_first": true,
-    "not_found_handling": "none"
+    "not_found_handling": "single-page-application"
   },
   // APEX / CUSTOM DOMAIN. `noticeboard.cc` is the single canonical host, attached
   // to this worker as a Cloudflare **Custom Domain** (Cloudflare manages the
   // proxied DNS record + TLS cert).
+  //
+  // Firebase Auth's `/__/*` is NOT served here: a more-specific zone route
+  // `noticeboard.cc/__/*` runs BEFORE this Custom Domain and sends those paths to
+  // the shared `sneat-firebase-auth-proxy` Worker. Keep `/__` out of _redirects.
   //
   // We deliberately do NOT add a `www.` custom domain here. If you want `www`
   // to work, do NOT add it as a second custom domain (that serves duplicate
