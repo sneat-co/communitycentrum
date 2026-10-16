@@ -1,0 +1,41 @@
+# noticeboard.cc routing, served by Cloudflare Workers static assets with NO
+# Worker script (wrangler.jsonc has no `main`). Rules are first-match and run
+# BEFORE assets, so never add a splat that could shadow a real file (a
+# `/app/* -> shell` rewrite would shadow the app's JS/CSS).
+#
+#   /                     -> landing home (dist/landing.html, rewrite below)
+#   any path with a file  -> that file (/en/*, /app/*, robots.txt, ...)
+#   any other path        -> dist/index.html (Angular app shell), 200, URL kept
+#                            (assets.not_found_handling = single-page-application)
+#
+# `/__/*` (Firebase Auth handler) must NEVER be listed here: zone routes send it to
+# the sneat-firebase-auth-proxy Worker before this deployment is reached.
+# www -> apex is a zone Redirect Rule, not this file.
+
+# --- Landing home -------------------------------------------------------------
+# dist/index.html is the app shell (the SPA fallback); the landing owns `/`.
+# The rewrite target is `/landing`, not `/landing.html` (that answers 307).
+/               /landing                          200
+/landing        /                                 301
+
+# --- Permanent redirects ------------------------------------------------------
+# English is the default locale and owns the bare root.
+/en             /                                 301
+/en/            /                                 301
+# Legacy /pwa/* -> /app/* (remove once no old links remain).
+/pwa            /app/                             301
+/pwa/*          /app/:splat                       301
+# Unprefixed legal pages -> the default locale's copy.
+/privacy        /en/privacy                       301
+/privacy/       /en/privacy                       301
+/terms          /en/terms                         301
+/terms/         /en/terms                         301
+# Per-segment SEO pages moved from the bare path to /en/<slug>/.
+/village-hall-booking-system          /en/village-hall-booking-system/          301
+/village-hall-booking-system/         /en/village-hall-booking-system/          301
+/community-centre-booking-system      /en/community-centre-booking-system/      301
+/community-centre-booking-system/     /en/community-centre-booking-system/      301
+/church-hall-booking-system           /en/church-hall-booking-system/           301
+/church-hall-booking-system/          /en/church-hall-booking-system/           301
+# Bare /app -> /app/ so the SPA's <base href="/app/"> resolves its assets.
+/app            /app/                             301
