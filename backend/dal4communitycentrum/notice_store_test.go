@@ -203,3 +203,145 @@ func TestStore_UpdateNotice_MutateErrorWritesNothing(t *testing.T) {
 		t.Errorf("stored Title = %q after a refused update, want the original %q untouched", got.Title, original.Title)
 	}
 }
+
+type customReadTransaction struct {
+	dal.ReadTransaction
+	mockGet func(ctx context.Context, record dalrecord.Record) error
+}
+
+func (t customReadTransaction) Get(ctx context.Context, record dalrecord.Record) error {
+	if t.mockGet != nil {
+		return t.mockGet(ctx, record)
+	}
+	return t.ReadTransaction.Get(ctx, record)
+}
+
+type customReadwriteTransaction struct {
+	dal.ReadwriteTransaction
+	mockGet func(ctx context.Context, record dalrecord.Record) error
+	mockSet func(ctx context.Context, record dalrecord.Record) error
+}
+
+func (t customReadwriteTransaction) Get(ctx context.Context, record dalrecord.Record) error {
+	if t.mockGet != nil {
+		return t.mockGet(ctx, record)
+	}
+	return t.ReadwriteTransaction.Get(ctx, record)
+}
+
+func (t customReadwriteTransaction) Set(ctx context.Context, record dalrecord.Record) error {
+	if t.mockSet != nil {
+		return t.mockSet(ctx, record)
+	}
+	return t.ReadwriteTransaction.Set(ctx, record)
+}
+
+type customDB struct {
+	dal.DB
+	mockReadonlyTx  func(ctx context.Context, f dal.ROTxWorker, options ...dal.TransactionOption) error
+	mockReadwriteTx func(ctx context.Context, f dal.RWTxWorker, options ...dal.TransactionOption) error
+}
+
+func (db customDB) RunReadonlyTransaction(ctx context.Context, f dal.ROTxWorker, options ...dal.TransactionOption) error {
+	if db.mockReadonlyTx != nil {
+		return db.mockReadonlyTx(ctx, f, options...)
+	}
+	return db.DB.RunReadonlyTransaction(ctx, f, options...)
+}
+
+func (db customDB) RunReadwriteTransaction(ctx context.Context, f dal.RWTxWorker, options ...dal.TransactionOption) error {
+	if db.mockReadwriteTx != nil {
+		return db.mockReadwriteTx(ctx, f, options...)
+	}
+	return db.DB.RunReadwriteTransaction(ctx, f, options...)
+}
+
+func TestStore_GetNotice_ExistsFalse(t *testing.T) {
+	ctx, baseDB := sneatcoretesting.SetupMemoryDB(t)
+	cdb := customDB{
+		DB: baseDB,
+		mockReadonlyTx: func(ctx context.Context, f dal.ROTxWorker, options ...dal.TransactionOption) error {
+			return f(ctx, customReadTransaction{
+				mockGet: func(ctx context.Context, record dalrecord.Record) error {
+					record.SetError(dalrecord.ErrRecordNotFound)
+					return nil
+				},
+			})
+		},
+	}
+	store := NewStore(cdb)
+	_, err := store.GetNotice(ctx, testSpaceID, testNoticeID)
+	if err == nil {
+		t.Fatal("expected error, got nil")
+	}
+	if !dalrecord.IsNotFound(err) {
+		t.Errorf("expected not found error, got %v", err)
+	}
+}
+
+func TestStore_PutNotice_Error(t *testing.T) {
+	ctx, baseDB := sneatcoretesting.SetupMemoryDB(t)
+	setErr := errors.New("set failure")
+	cdb := customDB{
+		DB: baseDB,
+		mockReadwriteTx: func(ctx context.Context, f dal.RWTxWorker, options ...dal.TransactionOption) error {
+			return f(ctx, customReadwriteTransaction{
+				mockSet: func(ctx context.Context, record dalrecord.Record) error {
+					return setErr
+				},
+			})
+		},
+	}
+	store := NewStore(cdb)
+	err := store.PutNotice(ctx, testSpaceID, testNoticeID, sampleNotice())
+	if !errors.Is(err, setErr) {
+		t.Fatalf("expected setErr, got %v", err)
+	}
+}
+
+func TestStore_UpdateNotice_ReadError(t *testing.T) {
+	ctx, baseDB := sneatcoretesting.SetupMemoryDB(t)
+	readErr := errors.New("read failure")
+	cdb := customDB{
+		DB: baseDB,
+		mockReadwriteTx: func(ctx context.Context, f dal.RWTxWorker, options ...dal.TransactionOption) error {
+			return f(ctx, customReadwriteTransaction{
+				mockGet: func(ctx context.Context, record dalrecord.Record) error {
+					return readErr
+				},
+			})
+		},
+	}
+	store := NewStore(cdb)
+	_, err := store.UpdateNotice(ctx, testSpaceID, testNoticeID, func(current *models4communitycentrum.NoticeDbo, exists bool) (*models4communitycentrum.NoticeDbo, error) {
+		return current, nil
+	})
+	if !errors.Is(err, readErr) {
+		t.Fatalf("expected readErr, got %v", err)
+	}
+}
+
+func TestStore_UpdateNotice_WriteError(t *testing.T) {
+	ctx, baseDB := sneatcoretesting.SetupMemoryDB(t)
+	writeErr := errors.New("write failure")
+	cdb := customDB{
+		DB: baseDB,
+		mockReadwriteTx: func(ctx context.Context, f dal.RWTxWorker, options ...dal.TransactionOption) error {
+			return f(ctx, customReadwriteTransaction{
+				mockGet: func(ctx context.Context, record dalrecord.Record) error {
+					return dalrecord.ErrRecordNotFound
+				},
+				mockSet: func(ctx context.Context, record dalrecord.Record) error {
+					return writeErr
+				},
+			})
+		},
+	}
+	store := NewStore(cdb)
+	_, err := store.UpdateNotice(ctx, testSpaceID, testNoticeID, func(current *models4communitycentrum.NoticeDbo, exists bool) (*models4communitycentrum.NoticeDbo, error) {
+		return sampleNotice(), nil
+	})
+	if !errors.Is(err, writeErr) {
+		t.Fatalf("expected writeErr, got %v", err)
+	}
+}

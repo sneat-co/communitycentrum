@@ -1,11 +1,13 @@
 package facade4communitycentrum
 
 import (
+	"context"
 	"errors"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/dal-go/dalgo/dal"
 	dalrecord "github.com/dal-go/record"
 	"github.com/sneat-co/communitycentrum/backend/dal4communitycentrum"
 	"github.com/sneat-co/communitycentrum/backend/models4communitycentrum"
@@ -848,5 +850,30 @@ func TestUpdateNoticeContent_NonMemberIsRefusedBeforeAnyNoticeRead(t *testing.T)
 	}
 	if dalrecord.IsNotFound(err) {
 		t.Error("UpdateNoticeContent() must not surface a not-found error to a non-member -- that would leak whether a notice exists to a caller who is not even a centre member")
+	}
+}
+
+func TestUpdateNotice_GetSneatDBError(t *testing.T) {
+	ctx, db := newCentreTestSpace(t, true, centreTestMember)
+	f := NewFacade(nil, nil, nil)
+	baseUserCtx := centreUserCtx(ctx, centreTestMember)
+
+	var calls int
+	dbErr := errors.New("simulated db provider error")
+	// RequireCentreMember uses the DB to verify membership and module.
+	// Once RequireCentreMember finishes, updateNotice calls facade.GetSneatDB(ctx) on line 105.
+	// We count calls and fail only on the call from updateNotice.
+	providerCtx := facade.WithSneatDBProvider(baseUserCtx, func(c context.Context) (dal.DB, error) {
+		calls++
+		if calls > 2 {
+			return nil, dbErr
+		}
+		return db, nil
+	})
+	uCtx := facade.NewContextWithUser(providerCtx, baseUserCtx.User())
+
+	_, err := f.UpdateNoticeContent(uCtx, centreTestSpaceID, "notice-1", "Title", "Body")
+	if !errors.Is(err, dbErr) {
+		t.Fatalf("calls=%d, err=%v, want errors.Is(err, dbErr)", calls, err)
 	}
 }
