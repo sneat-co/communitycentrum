@@ -45,6 +45,8 @@ github.com/sneat-co/sneat-core-modules v0.103.1-0.20261026091625-b7c49af921dd h1
 github.com/sneat-co/sneat-core-modules v0.103.1-0.20261026091625-b7c49af921dd/go.mod h1:exkrrwID3yk3iBo6+0cSpPN5/5WeaMOFweHPlNcKb/E=
 github.com/sneat-co/sneat-core-modules v0.103.1-0.20261026092344-73c60d2e1b2e h1:3Xrcj6cpn8SZQrwn8HdMgfeENr3QIx83a7TgeSYMrjM=
 github.com/sneat-co/sneat-core-modules v0.103.1-0.20261026092344-73c60d2e1b2e/go.mod h1:exkrrwID3yk3iBo6+0cSpPN5/5WeaMOFweHPlNcKb/E=
+github.com/sneat-co/sneat-core-modules v0.103.1-0.20261026093642-6df28ff2af78 h1:tcyyMO7+h19C8itPocF4fy+sH2A2ksogVXaLRaT0s30=
+github.com/sneat-co/sneat-core-modules v0.103.1-0.20261026093642-6df28ff2af78/go.mod h1:PNFh1zn8SHIA1TPYxV5DQycj9WjCBvHVaXjMXat3wao=
 github.com/sneat-co/sneat-ext-contracts/calendarius v0.27.3 h1:Y7B4MOvk6uJGa5Vh/oVrcLTbawcQAWOPNc2NPzVONCo=
 github.com/sneat-co/sneat-ext-contracts/calendarius v0.27.3/go.mod h1:IAV5DWmnGgCauw1vBexc7oRRkWfsT+bv1/sZ7aS5XzY=
 github.com/sneat-co/sneat-ext-contracts/contactus v0.12.7 h1:vaWPelv9lLI2F0mC4EdikTpnDoC9K8V2tNhWnGJ6nfk=
@@ -59,6 +61,8 @@ github.com/sneat-co/sneat-go-core v0.67.4 h1:8sQX7NP1VrLMo8o+xuxWE2yt9z/NQKWZNUL
 github.com/sneat-co/sneat-go-core v0.67.4/go.mod h1:bIt8bPBj6aVn1kCgP4VvaV9hFHmx8NzExjywlSrYOMA=
 github.com/sneat-co/sneat-go-core v0.71.15-0.20261026091424-5b0c5c812b82 h1:/USvt/7j/7FOI88fJgL5CZ8fkLokThLxcu9Ug6RTq1U=
 github.com/sneat-co/sneat-go-core v0.71.15-0.20261026091424-5b0c5c812b82/go.mod h1:88+0btU9/1LxkheqKPSYrq4Pr1qXDXLjivbaytNgFM4=
+github.com/sneat-co/sneat-go-core v0.71.15-0.20261026093600-b44672c91bb3 h1:kMriOyTymJ1hv8PLnd53vzsps/UE5tifq+CtYRMqL2g=
+github.com/sneat-co/sneat-go-core v0.71.15-0.20261026093600-b44672c91bb3/go.mod h1:88+0btU9/1LxkheqKPSYrq4Pr1qXDXLjivbaytNgFM4=
 github.com/sneat-co/sneat-translations v0.10.5 h1:xk0OWTBCPrge3YId7ABTPTzvCzoywuanmIwlwU8Oxic=
 github.com/sneat-co/sneat-translations v0.10.5/go.mod h1:8d5RllSAaYG1C212J0FXN9KEmt2Oc9wqNOCeJhNN0kk=
 github.com/sneat-co/sneat-translations v0.10.14 h1:bwiE5xf3HYUnrmp72CYInxTZ1B/wAjlJ0gn1ZLnRSuA=
