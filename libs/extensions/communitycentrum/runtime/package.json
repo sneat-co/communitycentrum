@@ -8,7 +8,7 @@
     "@angular/forms": ">=22.0.0 <23.0.0",
     "@angular/router": ">=22.0.0 <23.0.0",
     "@ionic/angular": ">=9.0.0 <10.0.0",
-    "firebase": "^12.0.0",
+    "firebase": "^12.0.0 || ^13.0.0",
     "rxjs": "^7.0.0",
     "@sneat/auth-core": "^0.27.0",
     "@sneat/auth-models": "^0.27.0",
@@ -25,7 +25,7 @@
     "@sneat/space-services": "^0.27.0",
     "@sneat/ui": "^0.27.0",
     "@sneat/extension-communitycentrum-contract": "^0.1.2",
-    "vitest": "^4.0.9"
+    "vitest": "^4.0.9 || ^5.0.0"
   },
   "sideEffects": false
 }
