@@ -14,8 +14,8 @@ func TestExtensionConstants(t *testing.T) {
 	if ExtensionID != "communitycentrum" {
 		t.Errorf("ExtensionID = %q, want %q", ExtensionID, "communitycentrum")
 	}
-	if SlugNamespace != "communitycentrum:space" {
-		t.Errorf("SlugNamespace = %q, want %q", SlugNamespace, "communitycentrum:space")
+	if SlugKind != "space" {
+		t.Errorf("SlugKind = %q, want %q", SlugKind, "space")
 	}
 }
 
@@ -46,8 +46,8 @@ func TestSpaceRegistrationProfile(t *testing.T) {
 	if got := SpaceRegistrationProfile.SpaceType; got != coretypes.SpaceTypeCompany {
 		t.Errorf("SpaceType = %q, want %q", got, coretypes.SpaceTypeCompany)
 	}
-	if got := SpaceRegistrationProfile.SlugNamespace; got != SlugNamespace {
-		t.Errorf("SlugNamespace = %q, want %q", got, SlugNamespace)
+	if got := SpaceRegistrationProfile.SlugKind; got != SlugKind {
+		t.Errorf("SlugKind = %q, want %q", got, SlugKind)
 	}
 	if err := SpaceRegistrationProfile.Validate(); err != nil {
 		t.Errorf("SpaceRegistrationProfile.Validate() = %v, want nil", err)
@@ -75,8 +75,8 @@ func TestExtension_DeclaresSpaceProfile(t *testing.T) {
 	if !ok {
 		t.Fatal("the platform registry has no profile for communitycentrum")
 	}
-	if fromRegistry.SlugNamespace != SlugNamespace {
-		t.Errorf("registry SlugNamespace = %q, want %q", fromRegistry.SlugNamespace, SlugNamespace)
+	if fromRegistry.SlugKind != SlugKind {
+		t.Errorf("registry SlugKind = %q, want %q", fromRegistry.SlugKind, SlugKind)
 	}
 }
 

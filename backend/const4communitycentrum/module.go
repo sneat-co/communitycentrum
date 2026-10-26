@@ -39,9 +39,9 @@ import (
 // updates this value automatically; no manual edit needed after scaffolding.
 const ExtensionID = "communitycentrum"
 
-// SlugNamespace is the slugs namespace NoticeBoard claims public centre URLs
+// SlugKind is the slugs namespace NoticeBoard claims public centre URLs
 // in, e.g. noticeboard.cc/c/st-marys-village-hall.
-const SlugNamespace = "communitycentrum:space"
+const SlugKind = "space"
 
 // SpaceRegistrationProfile declares what registering a community centre means.
 //
@@ -57,8 +57,8 @@ const SlugNamespace = "communitycentrum:space"
 // capability reservation. Assetus had meanwhile reached for the same concept
 // and spelled it "community". See sneat-specs decision 0006.
 var SpaceRegistrationProfile = extension.SpaceRegistrationProfile{
-	SpaceType:     coretypes.SpaceTypeCompany,
-	SlugNamespace: SlugNamespace,
+	SpaceType: coretypes.SpaceTypeCompany,
+	SlugKind:  SlugKind,
 }
 
 // KnownHosts are the public hosts NoticeBoard.cc serves from; their origins must
