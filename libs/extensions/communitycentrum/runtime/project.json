@@ -33,8 +33,5 @@
         "runnerConfig": "libs/extensions/communitycentrum/runtime/vitest.config.ts"
       }
     },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    }
   }
 }
