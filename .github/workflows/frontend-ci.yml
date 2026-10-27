@@ -29,6 +29,7 @@ jobs:
     uses: sneat-co/cicd/.github/workflows/nx-ci.yml@main
     with:
       working-directory: "."
+      node-version: "22.23.4"
       targets: "lint test build"
       # landings/ is its own pnpm workspace (own package.json + lockfile), so
       # the root install does not reach it. Without this, the landing's build

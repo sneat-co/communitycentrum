@@ -67,12 +67,12 @@ describe('earliestSingleSlot', () => {
 describe('parseSlotStart', () => {
   it('parses a date and time into a real Date', () => {
     const date = parseSlotStart({ date: '2026-09-03', time: '14:30' });
-    expect(date?.toISOString().slice(0, 16)).toBe('2026-09-03T14:30');
+    expect(date).toEqual(new Date(2026, 8, 3, 14, 30));
   });
 
   it('defaults a missing time to midnight', () => {
     const date = parseSlotStart({ date: '2026-09-03' });
-    expect(date?.toISOString().slice(0, 16)).toBe('2026-09-03T00:00');
+    expect(date).toEqual(new Date(2026, 8, 3));
   });
 
   it('returns undefined for a missing or malformed date', () => {
