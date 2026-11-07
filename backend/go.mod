@@ -7,8 +7,8 @@ require (
 	github.com/dal-go/record v0.1.5
 	github.com/sneat-co/calendarius/backend v0.12.15
 	github.com/sneat-co/sneat-core-modules v0.115.0
-	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261107050839-b2f1c741ce20
-	github.com/sneat-co/sneat-go-core v0.77.0
+	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261107082157-23c4561ccc94
+	github.com/sneat-co/sneat-go-core v0.77.1
 	github.com/stretchr/testify v1.12.1
 	github.com/strongo/logus v0.4.8
 	github.com/strongo/random v0.0.3
