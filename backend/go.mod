@@ -3,7 +3,7 @@ module github.com/sneat-co/communitycentrum/backend
 go 1.27.0
 
 require (
-	github.com/dal-go/dalgo v0.102.0
+	github.com/dal-go/dalgo v0.102.1
 	github.com/dal-go/record v0.1.5
 	github.com/sneat-co/calendarius/backend v0.12.16
 	github.com/sneat-co/sneat-core-modules v0.115.0
