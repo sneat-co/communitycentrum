@@ -11,6 +11,7 @@
 import type { SiteMeta, SiteChrome } from '@sneat/astro/config';
 import { getCopy } from './copy';
 import type { LangCode } from './languages';
+import { techStackCopy } from './tech-stack';
 
 /**
  * The full product name. `brand` deliberately excludes the TLD so the shared
@@ -56,7 +57,10 @@ export function getChrome(locale: LangCode): SiteChrome {
       tagline: c.footer.tagline,
       groups: [
         { title: c.footer.productTitle, links: c.footer.product },
-        { title: c.footer.moreTitle, links: c.footer.more },
+        {
+          title: c.footer.moreTitle,
+          links: [...c.footer.more, { label: techStackCopy[locale].footerLabel, href: '/about/tech-stack' }],
+        },
       ],
       owner: fullName(locale),
       ecosystemHref: siteMeta.companyUrl,

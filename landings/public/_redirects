@@ -28,6 +28,8 @@
 # Unprefixed legal pages -> the default locale's copy.
 /privacy        /en/privacy                       301
 /privacy/       /en/privacy                       301
+/about/tech-stack  /en/about/tech-stack/          301
+/about/tech-stack/ /en/about/tech-stack/          301
 /terms          /en/terms                         301
 /terms/         /en/terms                         301
 # Per-segment SEO pages moved from the bare path to /en/<slug>/.

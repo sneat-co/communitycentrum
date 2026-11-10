@@ -1,0 +1,9 @@
+# NoticeBoard.cc
+
+NoticeBoard.cc helps community centres connect rooms, activities, and people.
+
+- Home: https://noticeboard.cc/
+- Tech stack (English): https://noticeboard.cc/en/about/tech-stack/
+- Tech stack (Polski): https://noticeboard.cc/pl/about/tech-stack/
+- Tech stack (Français): https://noticeboard.cc/fr/about/tech-stack/
+- Tech stack (Deutsch): https://noticeboard.cc/de/about/tech-stack/
