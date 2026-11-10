@@ -1,0 +1,60 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { langs, localeHref, type LangCode } from "../../../i18n/languages";
+import { techStackCopy } from "../../../i18n/tech-stack";
+
+export function getStaticPaths() {
+  return langs.map(({ code }) => ({ params: { locale: code } }));
+}
+
+const locale = Astro.params.locale as LangCode;
+const c = techStackCopy[locale];
+const url = new URL(Astro.url.pathname, Astro.site).toString();
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  name: c.h1,
+  url,
+  description: c.description,
+  inLanguage: locale,
+  breadcrumb: {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: c.home, item: new URL(localeHref(locale), Astro.site).toString() },
+      { "@type": "ListItem", position: 2, name: c.h1, item: url },
+    ],
+  },
+};
+---
+
+<BaseLayout locale={locale} title={c.title} description={c.description} jsonld={[schema]}>
+  <section class="section">
+    <div class="container prose">
+      <nav aria-label="Breadcrumb"><a href={localeHref(locale)}>{c.home}</a> / {c.h1}</nav>
+      <p class="eyebrow">{c.eyebrow}</p>
+      <h1>{c.h1}</h1>
+      <p>{c.intro}</p>
+
+      <h2>{c.siteTitle}</h2>
+      <p>{c.siteText}</p>
+
+      <h2>{c.productTitle}</h2>
+      <p>{c.productText}</p>
+
+      <h2>{c.toolsTitle}</h2>
+      <p>{c.toolsText}</p>
+      <p><a href="https://sneat.co">Sneat</a> · <a href="https://contactius.app">Contactius</a> · <a href="https://calendarius.app">Calendarius</a> · <a href="https://assetus.app">Assetus</a></p>
+
+      <p><strong>{c.related}</strong> {c.relatedText} <a href="https://gametable.space">GameTable.space</a>.</p>
+      <p class="back"><a href={localeHref(locale)}>{c.back}</a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .prose { max-width: 720px; }
+  .prose h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); margin-bottom: var(--space-3); }
+  .prose h2 { font-size: 1.25rem; margin-top: var(--space-4); }
+  .prose nav { margin-bottom: var(--space-3); }
+  .back { margin-top: var(--space-4); font-weight: 600; }
+</style>
