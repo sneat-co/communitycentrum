@@ -5,8 +5,8 @@ go 1.27.0
 require (
 	github.com/dal-go/dalgo v0.104.0
 	github.com/dal-go/record v0.1.5
-	github.com/sneat-co/calendarius/backend v0.23.8
-	github.com/sneat-co/sneat-core-modules v0.131.0
+	github.com/sneat-co/calendarius/backend v0.23.9
+	github.com/sneat-co/sneat-core-modules v0.132.0
 	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261128103951-7adf1035b7e6
 	github.com/sneat-co/sneat-go-core v0.85.2
 	github.com/stretchr/testify v1.12.1
