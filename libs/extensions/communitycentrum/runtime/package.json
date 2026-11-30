@@ -16,7 +16,7 @@
     "@sneat/extension-contactus-ui": "^0.14.9",
     "@sneat/extension-contactus-contract": "^0.12.8",
     "@sneat/extension-calendarius-ui": "^0.26.0",
-    "@sneat/extension-calendarius-contract": "^0.28.0",
+    "@sneat/extension-calendarius-contract": "^0.29.0",
     "@sneat/api": "^0.27.0",
     "@sneat/components": "^0.27.0",
     "@sneat/core": "^0.27.0",
