@@ -8,7 +8,7 @@ require (
 	github.com/sneat-co/calendarius/backend v0.23.33
 	github.com/sneat-co/sneat-core-modules v0.141.2
 	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261128103951-7adf1035b7e6
-	github.com/sneat-co/sneat-go-core v0.89.4
+	github.com/sneat-co/sneat-go-core v0.90.0
 	github.com/stretchr/testify v1.12.1
 	github.com/strongo/logus v0.4.9
 	github.com/strongo/random v0.0.3
