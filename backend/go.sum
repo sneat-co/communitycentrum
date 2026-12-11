@@ -59,10 +59,10 @@ github.com/pkg/errors v0.9.1/go.mod h1:bwawxfHBFNV+L2hUp1rHADufV3IMtnDRdf1r5NINE
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/rogpeppe/go-internal v1.16.0 h1:O9DK+vNMDVGLr2BeZqmpLeMjiMNkuXfcqntWbZV6S5g=
 github.com/rogpeppe/go-internal v1.16.0/go.mod h1:DrUVZyrJU+txYW5/1kwtXQSMFio52ZOxX7yM1VHvnxs=
-github.com/sneat-co/calendarius/backend v0.23.36 h1:+XC5cywAbeykR43ciWmwzUaGtn0+GjCIbQ39zkNTAfI=
-github.com/sneat-co/calendarius/backend v0.23.36/go.mod h1:mR3Zi836c8ddFlM15ghT+x2mCVnS0bfEqNLEgh9eVkk=
-github.com/sneat-co/sneat-core-modules v0.142.1 h1:Wb83VYaNcmv5+sJCbM6qNpKsQPS4XJ3fGfHM1Ny+XjY=
-github.com/sneat-co/sneat-core-modules v0.142.1/go.mod h1:j+LzD+czcSTn1H5sJFDWvjWXMBlqVh8aG9HR0Ts16Ao=
+github.com/sneat-co/calendarius/backend v0.23.37 h1:tRnWseGmGr7K+hHboJel3OrQJlFrz+YVgHejFiEyTHg=
+github.com/sneat-co/calendarius/backend v0.23.37/go.mod h1:bQ6OcgjFwTJvv2MFJZ1XAf3xBlqGuI+bQOWzfs1e13k=
+github.com/sneat-co/sneat-core-modules v0.142.2 h1:JNBEOR6LPl965Qi/xtD8V8tftJefCvscjvXtLSvc2W4=
+github.com/sneat-co/sneat-core-modules v0.142.2/go.mod h1:fluWErA8HPnB39Q6C9MRRaS3Hxkh6n+WIP3havuKmA8=
 github.com/sneat-co/sneat-ext-contracts/calendarius v0.29.0 h1:BEpbIIjNoRzTswgLQ9eIi1z3U55KjsHUpbF0j4VVbRQ=
 github.com/sneat-co/sneat-ext-contracts/calendarius v0.29.0/go.mod h1:hHOiP6BiqbkK970rAmGd3EtvTxIfN8qArcqFR3Jsz0s=
 github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261128103951-7adf1035b7e6 h1:tAVCH3jI8m6360bei+8Z1jzIftWvw2L01M7beQLHg7U=
