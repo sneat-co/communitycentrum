@@ -5,7 +5,7 @@ import localeFr from '@angular/common/locales/fr';
 import localePl from '@angular/common/locales/pl';
 import { LOCALE_ID, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withRouterConfig } from '@angular/router';
 import {
   getStandardSneatProviders,
   provideAppInfo,
@@ -49,7 +49,10 @@ bootstrapApplication(App, {
     // SneatApp union yet. Remove the cast once @sneat/core allows any string
     // (or once the renamed app's id is registered).
     provideAppInfo({ appId: 'communitycentrum' as SneatApp, appTitle: 'NoticeBoard.cc' }),
-    provideRouter([...appRoutes, ...authRoutes]),
+    // A canceled Back during sign-in must keep the original history entry.
+    provideRouter([...appRoutes, ...authRoutes], withRouterConfig({
+      canceledNavigationResolution: 'computed',
+    })),
     provideRolesByType(undefined),
   ],
 }).catch((err) => console.error(err));

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 import { SneatApiService } from '@sneat/api';
 import { SneatAuthStateService } from '@sneat/auth-core';
 import { ErrorLogger } from '@sneat/core';
@@ -11,6 +12,12 @@ import {
   loadRegistrationDraft,
   saveRegistrationDraft,
 } from './registration-draft.service';
+
+vi.mock(import('firebase/auth'), async (importOriginal) => ({
+  ...(await importOriginal()),
+  createUserWithEmailAndPassword: vi.fn(),
+  signInWithEmailAndPassword: vi.fn(),
+}));
 
 interface IPostCall {
   readonly endpoint: string;
@@ -102,7 +109,7 @@ function setupSignIn(options?: {
     authUser: new BehaviorSubject(
       options?.authenticated ? { displayName: 'Alex', email: 'a@b.c', uid: 'u1', providerId: 'firebase' } : undefined,
     ),
-    signInWith: () => Promise.resolve(undefined),
+    signInWith: vi.fn().mockResolvedValue(undefined),
     fbAuth: {},
   };
 
@@ -117,7 +124,7 @@ function setupSignIn(options?: {
   });
   const fixture = TestBed.createComponent(RegisterSignInPageComponent);
   fixture.detectChanges();
-  return { fixture, calls, router: TestBed.inject(Router) };
+  return { fixture, calls, authState, router: TestBed.inject(Router) };
 }
 
 describe('RegisterSignInPageComponent', () => {
@@ -128,9 +135,42 @@ describe('RegisterSignInPageComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     // Their data stays on screen through sign-in — the point of the step.
     expect(host.textContent).toContain("St Mary's Village Hall");
-    expect(host.textContent).toContain('Continue with Google');
+    const signIn = host.querySelector('sneat-sign-in');
+    expect(signIn?.getAttribute('providers')).toBe('google.com');
+    expect(signIn?.hasAttribute('email')).toBe(true);
+    expect(signIn?.getAttribute('initial-mode') ?? 'sign-in').toBe('sign-in');
+    expect(host.querySelector('ion-input')).toBeNull();
     // No create call and no listing before authentication.
     expect(calls).toHaveLength(0);
+  });
+
+  it('passes sign-in and signup to the host without creating the draft space', async () => {
+    const { fixture, calls, authState } = setupSignIn();
+    const host = fixture.nativeElement as HTMLElement;
+    const actions = host.querySelector('sneat-sign-in')?.actions;
+    const signal = new AbortController().signal;
+    const draft = loadRegistrationDraft();
+    expect(draft).toBeDefined();
+
+    await actions?.signInWithEmail?.('visitor@example.test', 'test-password', signal);
+    expect(signInWithEmailAndPassword).toHaveBeenCalledWith(
+      authState.fbAuth, 'visitor@example.test', 'test-password',
+    );
+    await actions?.signUpWithEmail?.('visitor@example.test', 'test-password', signal);
+    expect(createUserWithEmailAndPassword).toHaveBeenCalledWith(
+      authState.fbAuth, 'visitor@example.test', 'test-password',
+    );
+    await actions?.signInWithProvider?.('google.com', signal);
+    expect(authState.signInWith).toHaveBeenCalledWith('google.com');
+
+    authState.authUser.next({ displayName: 'Visitor', email: 'visitor@example.test', uid: 'u2', providerId: 'google.com' });
+    authState.authStatus.next('authenticated');
+    fixture.detectChanges();
+
+    expect(host.querySelector('sneat-sign-in')).toBeNull();
+    expect(host.textContent).toContain(`Create ${draft?.title}`);
+    expect(loadRegistrationDraft()).toEqual(draft);
+    expect(calls.map(({ endpoint }) => endpoint)).toEqual(['spaces/list_manageable']);
   });
 
   it('offers existing centres and a create button once signed in', () => {
