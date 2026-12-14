@@ -109,7 +109,7 @@ importers:
         specifier: ^0.27.38
         version: 0.27.61(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@sneat/extension-media-contract@0.1.1)
       '@sneat/auth-ui':
-        specifier: ^0.27.38
+        specifier: 0.27.61
         version: 0.27.61(b81af98d94694e222c65c0b176dcc647)
       '@sneat/components':
         specifier: ^0.27.38

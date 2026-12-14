@@ -1,6 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  DOCUMENT,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
   createUserWithEmailAndPassword,
@@ -15,7 +23,6 @@ import { IonCardSubtitle } from '@ionic/angular/ion-card-subtitle';
 import { IonCardTitle } from '@ionic/angular/ion-card-title';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonHeader } from '@ionic/angular/ion-header';
-import { IonInput } from '@ionic/angular/ion-input';
 import { IonItem } from '@ionic/angular/ion-item';
 import { IonLabel } from '@ionic/angular/ion-label';
 import { IonList } from '@ionic/angular/ion-list';
@@ -24,6 +31,12 @@ import { IonSpinner } from '@ionic/angular/ion-spinner';
 import { IonTitle } from '@ionic/angular/ion-title';
 import { IonToolbar } from '@ionic/angular/ion-toolbar';
 import { SneatAuthStateService } from '@sneat/auth-core';
+import {
+  defineSneatSignIn,
+  type SneatSignInActions,
+  type SneatSignInLabels,
+} from '@sneat/auth-ui/web-component';
+import { EnvConfigToken } from '@sneat/core';
 import { switchMap } from 'rxjs';
 import {
   IManageableSpace,
@@ -51,8 +64,8 @@ import {
 @Component({
   selector: 'communitycentrum-register-sign-in-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
-    FormsModule,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -67,7 +80,6 @@ import {
     IonList,
     IonItem,
     IonLabel,
-    IonInput,
     IonNote,
     IonSpinner,
   ],
@@ -75,10 +87,15 @@ import {
     <ion-header>
       <ion-toolbar>
         <ion-title>
-          <a class="wordmark" href="https://noticeboard.cc">NoticeBoard<span>.cc</span></a>
+          <a class="wordmark" [attr.href]="canLeaveSignIn() ? 'https://noticeboard.cc' : null">NoticeBoard<span>.cc</span></a>
         </ion-title>
         <ion-buttons slot="end">
-          <ion-button fill="clear" size="small" href="https://noticeboard.cc">
+          <ion-button
+            fill="clear"
+            size="small"
+            [disabled]="!canLeaveSignIn()"
+            [href]="canLeaveSignIn() ? 'https://noticeboard.cc' : undefined"
+          >
             Back to site
           </ion-button>
         </ion-buttons>
@@ -99,7 +116,7 @@ import {
               </ion-card-subtitle>
             </ion-card-header>
             <ion-card-content>
-              <ion-button fill="clear" size="small" (click)="edit()">Edit details</ion-button>
+              <ion-button fill="clear" size="small" [disabled]="!canLeaveSignIn()" (click)="edit()">Edit details</ion-button>
             </ion-card-content>
           </ion-card>
 
@@ -112,44 +129,12 @@ import {
                 </ion-card-subtitle>
               </ion-card-header>
               <ion-card-content>
-                <ion-button expand="block" [disabled]="busy()" (click)="signInWithGoogle()">
-                  Continue with Google
-                </ion-button>
-                <ion-list>
-                  <ion-item>
-                    <ion-input
-                      label="Email"
-                      labelPlacement="stacked"
-                      type="email"
-                      autocomplete="email"
-                      [(ngModel)]="email"
-                      [disabled]="busy()"
-                    />
-                  </ion-item>
-                  <ion-item>
-                    <ion-input
-                      label="Password"
-                      labelPlacement="stacked"
-                      type="password"
-                      [autocomplete]="signUpMode() ? 'new-password' : 'current-password'"
-                      [(ngModel)]="password"
-                      [disabled]="busy()"
-                    />
-                  </ion-item>
-                </ion-list>
-                @if (error(); as message) {
-                  <p><ion-note color="danger">{{ message }}</ion-note></p>
-                }
-                <ion-button expand="block" fill="outline" [disabled]="busy()" (click)="continueWithEmail()">
-                  @if (busy()) {
-                    <ion-spinner name="dots" />
-                  } @else {
-                    {{ signUpMode() ? 'Create account & continue' : 'Sign in & continue' }}
-                  }
-                </ion-button>
-                <ion-button expand="block" fill="clear" size="small" (click)="toggleSignUp()">
-                  {{ signUpMode() ? 'I already have an account' : "I'm new here — create an account" }}
-                </ion-button>
+                <sneat-sign-in
+                  providers="google.com"
+                  email
+                  [actions]="signInActions"
+                  [labels]="signInLabels"
+                ></sneat-sign-in>
               </ion-card-content>
             </ion-card>
           } @else {
@@ -198,6 +183,12 @@ import {
     </ion-content>
   `,
   styles: `
+    sneat-sign-in {
+      color: var(--ion-text-color);
+      --sneat-sign-in-accent: var(--ion-color-primary);
+      --sneat-sign-in-accent-text: var(--ion-color-primary-contrast);
+      --sneat-sign-in-surface: var(--ion-card-background, var(--ion-background-color));
+    }
     .focused {
       max-width: 36rem;
       margin: 0 auto;
@@ -220,12 +211,34 @@ export class RegisterSignInPageComponent {
   private readonly router = inject(Router);
   private readonly authState = inject(SneatAuthStateService);
   private readonly registration = inject(SpaceRegistrationService);
+  private readonly document = inject(DOCUMENT);
+  private readonly providerRedirects =
+    inject(EnvConfigToken, { optional: true })?.signInMethod === 'redirect';
+
+  private readonly signInPending = signal(false);
+  readonly canLeaveSignIn = computed(() => !this.signInPending());
 
   protected readonly draft: IRegistrationDraft | undefined = loadRegistrationDraft();
 
-  protected email = '';
-  protected password = '';
-  protected readonly signUpMode = signal(false);
+  protected readonly signInLabels: Partial<SneatSignInLabels> = {
+    providerButton: 'Continue with {provider}',
+    signIn: 'Sign in & continue',
+    signUp: 'Create account & continue',
+    createAccount: "I'm new here — create an account",
+    backToSignIn: 'I already have an account',
+  };
+  protected readonly signInActions: SneatSignInActions = {
+    signInWithProvider: (provider) =>
+      this.runSignIn(() => this.authState.signInWith(provider), this.providerRedirects),
+    signInWithEmail: (email, password) =>
+      this.runSignIn(() =>
+        signInWithEmailAndPassword(this.authState.fbAuth, email, password),
+      ),
+    signUpWithEmail: (email, password) =>
+      this.runSignIn(() =>
+        createUserWithEmailAndPassword(this.authState.fbAuth, email, password),
+      ),
+  };
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly existing = signal<readonly IManageableSpace[]>([]);
@@ -238,6 +251,8 @@ export class RegisterSignInPageComponent {
   );
 
   constructor() {
+    defineSneatSignIn();
+
     // The first moment we can know the account's centres is right after
     // sign-in — surface them just before the create button, as the
     // anti-duplicate check. An effect (not a computed side effect): loading is
@@ -261,27 +276,25 @@ export class RegisterSignInPageComponent {
     void this.router.navigate(['/register/start']);
   }
 
-  protected toggleSignUp(): void {
-    this.signUpMode.update((v) => !v);
-    this.error.set('');
-  }
-
-  protected signInWithGoogle(): void {
-    this.error.set('');
-    this.authState
-      .signInWith('google.com')
-      .catch((err: unknown) => this.error.set(err instanceof Error ? err.message : String(err)));
-  }
-
-  protected continueWithEmail(): void {
-    this.error.set('');
-    const auth = this.authState.fbAuth;
-    const attempt = this.signUpMode()
-      ? createUserWithEmailAndPassword(auth, this.email, this.password)
-      : signInWithEmailAndPassword(auth, this.email, this.password);
-    attempt.catch((err: unknown) =>
-      this.error.set(err instanceof Error ? err.message : String(err)),
-    );
+  private async runSignIn(
+    action: () => Promise<unknown>,
+    redirects = false,
+  ): Promise<unknown> {
+    if (this.signInPending()) {
+      throw new Error('Sign-in is already in progress.');
+    }
+    this.signInPending.set(true);
+    // Firebase can adopt the session after the widget disconnects. Guard the
+    // document while it is still pending, except for OAuth's own redirect.
+    const browser = redirects ? null : this.document.defaultView;
+    const warnBeforeLeaving = (event: BeforeUnloadEvent): void => event.preventDefault();
+    browser?.addEventListener('beforeunload', warnBeforeLeaving);
+    try {
+      return await action();
+    } finally {
+      browser?.removeEventListener('beforeunload', warnBeforeLeaving);
+      this.signInPending.set(false);
+    }
   }
 
   protected openExisting(space: IManageableSpace): void {
@@ -290,7 +303,7 @@ export class RegisterSignInPageComponent {
 
   protected create(): void {
     const draft = this.draft;
-    if (!draft || this.busy()) {
+    if (!draft || !this.isAuthenticated() || this.busy()) {
       return;
     }
     this.busy.set(true);
