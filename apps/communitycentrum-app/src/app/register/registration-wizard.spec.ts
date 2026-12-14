@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 import { SneatApiService } from '@sneat/api';
 import { SneatAuthStateService } from '@sneat/auth-core';
 import { ErrorLogger } from '@sneat/core';
@@ -12,12 +11,6 @@ import {
   loadRegistrationDraft,
   saveRegistrationDraft,
 } from './registration-draft.service';
-
-vi.mock(import('firebase/auth'), async (importOriginal) => ({
-  ...(await importOriginal()),
-  createUserWithEmailAndPassword: vi.fn(),
-  signInWithEmailAndPassword: vi.fn(),
-}));
 
 interface IPostCall {
   readonly endpoint: string;
@@ -144,7 +137,7 @@ describe('RegisterSignInPageComponent', () => {
     expect(calls).toHaveLength(0);
   });
 
-  it('passes sign-in and signup to the host without creating the draft space', async () => {
+  it('keeps the draft and requires confirmation after Google sign-in', async () => {
     const { fixture, calls, authState } = setupSignIn();
     const host = fixture.nativeElement as HTMLElement;
     const actions = host.querySelector('sneat-sign-in')?.actions;
@@ -152,14 +145,6 @@ describe('RegisterSignInPageComponent', () => {
     const draft = loadRegistrationDraft();
     expect(draft).toBeDefined();
 
-    await actions?.signInWithEmail?.('visitor@example.test', 'test-password', signal);
-    expect(signInWithEmailAndPassword).toHaveBeenCalledWith(
-      authState.fbAuth, 'visitor@example.test', 'test-password',
-    );
-    await actions?.signUpWithEmail?.('visitor@example.test', 'test-password', signal);
-    expect(createUserWithEmailAndPassword).toHaveBeenCalledWith(
-      authState.fbAuth, 'visitor@example.test', 'test-password',
-    );
     await actions?.signInWithProvider?.('google.com', signal);
     expect(authState.signInWith).toHaveBeenCalledWith('google.com');
 

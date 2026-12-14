@@ -2,6 +2,10 @@ import { expect, test } from '@playwright/test';
 
 test('registration keeps the draft through sign-in and signup', async ({ page }) => {
   const name = 'Test Centre';
+  await page.route(/\/identitytoolkit\.googleapis\.com\//, (route) => route.abort());
+  await page.route(/\/identitytoolkit\.googleapis\.com\/v1\/accounts:signUp\?/, (route) =>
+    route.fulfill({ status: 400, json: { error: { code: 400, message: 'EMAIL_EXISTS' } } }),
+  );
   await page.goto('/register/start');
   const start = page.locator('communitycentrum-register-start-page');
   await start.locator('ion-input[label="Centre name"] input').fill(name);
@@ -19,7 +23,11 @@ test('registration keeps the draft through sign-in and signup', async ({ page })
   await signIn.getByRole('button', { name: "I'm new here — create an account" }).click();
   await expect(signIn.getByLabel('Password')).toHaveAttribute('autocomplete', 'new-password');
   await expect(signIn.getByLabel('Email address')).toHaveValue('visitor@example.test');
-  await expect(signIn.getByRole('button', { name: 'Create account & continue' })).toBeEnabled();
+  await signIn.getByLabel('Password').fill('test-password');
+  await signIn.getByRole('button', { name: 'Create account & continue' }).click();
+  await expect(signIn.getByRole('alert')).toHaveText(
+    'Sign in or reset your password if you already have an account.',
+  );
   await expect(signInPage.getByRole('button', { name: `Create ${name}`, exact: true })).toHaveCount(0);
 
   await page.reload();
