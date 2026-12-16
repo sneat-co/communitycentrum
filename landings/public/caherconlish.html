@@ -505,10 +505,10 @@ function visitGroup(i){
 function sportReply(date){
  const group=groups.find(g=>g.space==='social-basketball')
  const previous=group.requests.find(r=>r.date===date)
- openBox('RSVP.express','<div class="label">Social Basketball · Preview</div><h3>'+escapeText(date)+'</h3><p>21:00 – 22:00 · Sports Arena</p><form id="participate"><label>Are you coming?<select id="answer"><option value="yes">Yes, I’m coming</option><option value="no">I can’t make it</option></select></label><label id="roleLabel">Your role<select id="role"><option>Player</option><option>Spectator</option></select></label><p>Demo only. A real sports RSVP requires sign-in. This saves one reply per date in this browser. No one is notified and no place or court is reserved.</p><button class="btn primary">'+(previous?'Update':'Save')+' demo RSVP</button></form>')
- $('answer').value=previous?.answer==='no'?'no':'yes'
+ openBox('RSVP.express','<div class="label">Social Basketball · Preview</div><h3>'+escapeText(date)+'</h3><p>21:00 – 22:00 · Sports Arena</p><form id="participate"><label>Are you coming?<select id="answer"><option value="yes">Yes, I’m coming</option><option value="maybe">Maybe</option><option value="no">I can’t make it</option></select></label><label id="roleLabel">Your role<select id="role"><option>Player</option><option>Spectator</option></select></label><p>Demo only. A real sports RSVP requires sign-in. This saves one reply per date in this browser. No one is notified and no place or court is reserved.</p><button class="btn primary">'+(previous?'Update':'Save')+' demo RSVP</button></form>')
+ $('answer').value=previous?.answer||'yes'
  $('role').value=previous?.role==='Spectator'?'Spectator':'Player'
- $('answer').onchange=()=>{$('roleLabel').hidden=$('answer').value==='no'}
+ $('answer').onchange=()=>{$('roleLabel').hidden=$('answer').value!=='yes'}
  $('answer').onchange()
  $('participate').onsubmit=e=>{
  e.preventDefault()
@@ -517,7 +517,7 @@ function sportReply(date){
  group.requests=group.requests.filter(r=>r.date!==date)
  group.requests.push({date,answer,role})
  storeGroups()
- openBox('Demo RSVP saved','<p>'+escapeText(date)+' · '+(role||'Not attending')+'</p><p>'+(role?'Attendance only. The organiser still needs to confirm the session.':'You can change your reply from the timetable.')+'</p><button class="btn" id="changeReply">Edit reply</button>')
+ openBox('Demo RSVP saved','<p>'+escapeText(date)+' · '+(role||(answer==='maybe'?'Maybe':'Not attending'))+'</p><p>'+(role?'Attendance only. The organiser still needs to confirm the session.':'You can change your reply from the timetable.')+'</p><button class="btn" id="changeReply">Edit reply</button>')
  $('changeReply').onclick=()=>sportReply(date)
  }
 }
@@ -548,35 +548,61 @@ function socialPage(){
  </section>
  <section class="split" id="cost"><div><h2>Sharing the court cost</h2>
  <h3>€30 per hour · €4 minimum per player</h3>
- <p>For a one-hour session, this estimate divides €30 equally among everyone playing, with a €4 minimum each. The organiser still needs to confirm how rounding and any surplus are handled.</p>
- <small>Rates supplied for this prototype. No payment is collected.</small></div>
- <aside class="panel"><label>Total players, including you<input type="number" value="8" min="1" step="1" id="players"></label><h3 id="share" aria-live="polite"></h3><small id="explain"></small></aside></section>
+ <p>Count only players who can make it. Divide €30 by that number, apply the €4 minimum and round up to the next whole euro. Any extra goes into the group balance after the organiser records the actual figures.</p>
+ <small>Use the WhatsApp poll to confirm numbers. No card payment or automatic booking.</small></div>
+ <aside class="panel">
+ <label>Tuesday at 21:00<select id="costDate"></select></label>
+ <label>Confirmed players<input type="number" value="8" min="1" max="10000" inputmode="numeric" step="1" id="players"></label>
+ <h3 id="share" aria-live="polite"></h3><p id="explain"></p>
+ <a class="btn primary" id="splitLink">Split costs on ToGethered ↗</a>
+ <small style="margin-top:12px">Share a quote or close the session to update your browser’s cash summary.</small></aside></section>
  <section id="terms"><h2>Group terms</h2><p>Draft for organiser review. These are sample terms for the preview.</p>
  <details open><summary>Joining a session</summary><p>An RSVP covers one Tuesday. Wait for confirmation from the organiser before travelling. A request to join does not book the court or enrol you for future weeks.</p></details>
  <details><summary>Changes and cancellations</summary><p>Change or withdraw your reply under Upcoming Tuesdays. The group still needs to set a cancellation deadline, minimum turnout and refund policy.</p></details>
  <details><summary>Who can play?</summary><p>Age limits, ability level, equipment, player capacity and safeguarding arrangements await organiser confirmation.</p></details></section>
  <footer>Social Basketball · Independent group at the Millennium Centre · Prototype only. Photo from caherconlish.net.</footer>`
- function price(){
- const n=Number($('players').value)
- const valid=Number.isSafeInteger(n)&&n>0
- $('share').textContent=valid?'€'+Math.max(4,30/n).toFixed(2)+' per person':'Enter a whole number above zero.'
- $('explain').textContent=valid?(n>=8?'The €4 minimum applies.':'Estimated equal share of the court fee.'):''
- }
- $('players').oninput=price
- price()
  const next=new Date(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Dublin'}).format(new Date())+'T12:00Z')
+ if(next.getUTCDay()===2 && Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Dublin',hour:'2-digit',hourCycle:'h23'}).format(new Date()))<22)next.setUTCDate(next.getUTCDate()-1)
  for(let j=0;j<4;j++){
  do{next.setUTCDate(next.getUTCDate()+1)}while(next.getUTCDay()!==2)
  const date=next.toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
+ $('costDate').add(new Option(date,next.toISOString().slice(0,10)))
  const btn=document.createElement('button')
  btn.className='event'
  btn.style.gridTemplateColumns='1fr auto'
  btn.innerHTML='<span>'+date+'<small>21:00 – 22:00 · Sports Arena</small></span><span class="text">RSVP →</span>'
- btn.onclick=()=>sportReply(date)
+ btn.onclick=()=>{$('costDate').selectedIndex=j;price();sportReply(date)}
  $('dates').append(btn)
  }
+ function price(){
+ const count=$('players').valueAsNumber
+ const valid=$('players').validity.valid&&Number.isInteger(count)&&count>0
+ const link=$('splitLink')
+ if(!valid){
+ link.removeAttribute('href')
+ $('share').textContent='Enter a whole number from 1 to 10,000.'
+ $('explain').textContent=''
+ return
+ }
+ const inputs={from:'caherconlish',date:$('costDate').value,start:'21:00',cost:'30',fee:'4',count}
+ link.href='https://togethered.app/split/#'+new URLSearchParams(inputs)
+ if(!globalThis.activityQuote)return
+ const q=globalThis.activityQuote({count,cost:3000,minimum:400})
+ $('share').textContent='€'+q.each/100+' per person'
+ $('explain').textContent='€'+q.total/100+' total · €'+q.difference/100+' to the group balance after hire.'
+ }
+ $('players').oninput=price
+ $('costDate').onchange=price
+ price()
+ const pricing=document.createElement('script')
+ pricing.integrity='sha384-QHndPJFpKKGJGxYshL0twJyg8H53lDK16wrUiZNQslH25MzCXYK82ZR+HckK8rSp'
+ pricing.crossOrigin='anonymous'
+ pricing.src='https://togethered.app/split/quote-v1.js'
+ pricing.onload=price
+ pricing.onerror=()=>{$('explain').textContent='Open ToGethered to calculate your share.'}
+ document.head.append(pricing)
  function myRequests(){
- $('mine').innerHTML=group.requests.map((r,j)=>'<div class="panel"><b>'+escapeText(r.date)+'</b><p>'+escapeText(r.answer==='no'?'Not attending':r.role||'Pending')+' · Demo only</p><button class="text" data-withdraw="'+j+'">Withdraw reply</button></div>').join('')
+ $('mine').innerHTML=group.requests.map((r,j)=>'<div class="panel"><b>'+escapeText(r.date)+'</b><p>'+escapeText(r.answer==='no'?'Not attending':r.answer==='maybe'?'Maybe':r.role||'Pending')+' · Demo only</p><button class="text" data-withdraw="'+j+'">Withdraw reply</button></div>').join('')
  }
  $('mine').onclick=e=>{if(e.target.dataset.withdraw){group.requests.splice(+e.target.dataset.withdraw,1);localStorage.setItem(activityKey,JSON.stringify(groups));myRequests()}}
  modal.addEventListener('close',myRequests)
