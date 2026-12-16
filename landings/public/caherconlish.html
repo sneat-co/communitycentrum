@@ -166,7 +166,10 @@ document.body.classList.toggle('custom',standalone)
 <div class="quick"><button id="tour" data-icon="grid">Photo tour</button><a href="#join" data-icon="heart">Join a club</a><a href="#news" data-icon="book">Newsletters</a><a href="#visit" data-icon="pin">Find us</a></div>
 <section class="split">
 <div id="week"><div class="row"><h2>What’s on</h2><button class="text" id="showAll">Full week →</button></div>
-<div class="tabs" id="days"></div><div id="events"></div>
+<div id="community" style="padding:18px;background:var(--soft);border-radius:16px;margin-bottom:22px">
+<div class="row"><b>Community-led activities</b><button class="text" id="listGroup">+ List an activity</button></div>
+<div id="groupList"></div><small>Demo listings · Venue and costs to be confirmed</small>
+</div><div class="tabs" id="days"></div><div id="events"></div>
 <small>Regular weekly schedule · Irish local time. Check with the organiser before travelling. <a class="link" href="https://www.caherconlish.net/weekly-events">Class contacts ↗</a></small></div>
 <aside id="visit" class="panel"><h3>Plan your visit</h3>
 <div class="line" data-icon="pin">The Square, Caherconlish,<br>Co. Limerick, V94 CC60</div>
@@ -201,7 +204,7 @@ document.body.classList.toggle('custom',standalone)
 <footer><div class="actions">
 <a href="https://www.caherconlish.net/contact">Contact form ↗</a><a href="https://www.caherconlish.net/copy-of-contact">Feedback ↗</a><a href="https://www.caherconlish.net/_files/ugd/f993a5_a60f126f6dc746aa895a7cba6158d29d.pdf">Brochure (PDF)</a><a href="https://www.facebook.com/milcentre/">Facebook</a><a href="https://twitter.com/mccaher">X</a><a href="https://www.caherconlish.net/copy-of-terms-of-use">Privacy policy</a></div>
 Caherconlish Caherline Community Council CLG · Company 244904 · Registered charity 20143206<br>
-Design preview · Information and photographs from <a class="link" href="https://www.caherconlish.net/">caherconlish.net</a>. Confirm times and prices with reception.<div class="actions" style="margin-top:22px"><span id="mode">Preview</span><button id="edit">Edit profile</button></div></footer>
+Design preview · Information and photographs from <a class="link" href="https://www.caherconlish.net/">caherconlish.net</a>. Confirm times and prices with reception.<div class="actions" style="margin-top:22px"><span id="mode">Preview</span><button id="reviewGroups">Review listings</button><button id="edit">Edit profile</button></div></footer>
 </main>
 <dialog id="modal" aria-labelledby="heading"></dialog>
 <script>
@@ -244,29 +247,22 @@ function openBox(title,body,photo=false){
  modal.scrollTop=0
 }
 function bookingMenu(){
- openBox('Make a booking','<p>Choose a request. Reception confirms all dates and places.</p><div style="display:grid;gap:12px"><button class="btn primary" id="classBook">Join a class or activity</button><button class="btn" id="basket">Request a basketball session</button><button class="btn" id="roomBook">Hire a space for an event</button></div>')
+ openBox('Make a booking','<p>Choose a centre service or a community-led session.</p><div style="display:grid;gap:12px"><button class="btn primary" id="classBook">Join a class or activity</button><button class="btn" id="basket">Join a community activity</button><button class="btn" id="roomBook">Hire a space for an event</button></div>')
  $('classBook').onclick=()=>enquiry(0,schedule.findIndex(a=>a[2].startsWith('Ballroom')))
- $('basket').onclick=()=>enquiry(2,-1,true)
+ $('basket').onclick=()=>{modal.close();$('community').scrollIntoView()}
  $('roomBook').onclick=()=>enquiry()
 }
 $('book').onclick=bookingMenu
-function enquiry(i=0,activity=-1,basket=false){
+function enquiry(i=0,activity=-1){
  const session=activity>=0
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Dublin'}).format(new Date())
  const options=session?schedule.map(([ds,t,n],j)=>'<option value="'+j+'" '+(j===activity?'selected':'')+'>'+n+' · '+ds.split('').map(d=>week[d].slice(0,3)).join('/')+' '+t+'</option>').join(''):
  current.rooms.filter(j=>j!==6).map(j=>'<option value="'+j+'" '+(j===i?'selected':'')+'>'+rooms[j][0]+'</option>').join('')
- const heading=session?'Request class places':basket?'Basketball session':'Request a room'
- const picker=basket?'<p>Proposed session · Tuesday, 21:00–22:00 in the Sports Arena. Example rate of €30 per court-hour, minimum €4 per person. The centre has not confirmed this slot or pricing.</p>':'<label>'+(session?'Activity':'Space')+'<select id="choice">'+(session?'':'<option value="0">Ask reception to suggest a space</option>')+options+'</select></label>'
+ const heading=session?'Request class places':'Request a room'
+ const picker='<label>'+(session?'Activity':'Space')+'<select id="choice">'+(session?'':'<option value="0">Ask reception to suggest a space</option>')+options+'</select></label>'
  const when=session?'<label>Preferred session<select id="date"></select></label><small>Based on the weekly timetable. Holidays and cancellations may apply.</small>':
  '<label>Preferred date<input type="date" id="date" min="'+today+'" required></label><div class="actions"><label>Start time<input type="time" id="start" required></label><label>End time<input type="time" id="end" required></label></div>'
- openBox(heading,'<form id="request">'+picker+when+'<label>'+(session?'Places requested':'Group size')+'<input type="number" min="1" value="1" id="size" required></label>'+(!session&&!basket?'<label>Event and setup needs<input id="purpose" maxlength="160" placeholder="e.g. birthday party with catering" required></label>':'')+'<p>All times are local to Ireland. No booking is made until reception confirms.</p><button class="btn primary">Review request →</button><p role="alert" id="issue"></p></form>')
- if(basket){
- const tuesday=new Date(today+'T12:00Z')
- do{tuesday.setUTCDate(tuesday.getUTCDate()+1)}while(tuesday.getUTCDay()!==2)
- $('date').value=tuesday.toISOString().slice(0,10)
- $('start').value='21:00'
- $('end').value='22:00'
- }
+ openBox(heading,'<form id="request">'+picker+when+'<label>'+(session?'Places requested':'Group size')+'<input type="number" min="1" value="1" id="size" required></label>'+(!session?'<label>Event and setup needs<input id="purpose" maxlength="160" placeholder="e.g. birthday party with catering" required></label>':'')+'<p>All times are local to Ireland. No booking is made until reception confirms.</p><button class="btn primary">Review request →</button><p role="alert" id="issue"></p></form>')
  function dates(){
  const ds=schedule[+$('choice').value][0]
  const date=new Date(today+'T12:00Z')
@@ -280,14 +276,14 @@ function enquiry(i=0,activity=-1,basket=false){
  if(session){dates();$('choice').onchange=dates}
  $('request').onsubmit=e=>{
  e.preventDefault()
- const choice=basket?2:+$('choice').value
- const name=session?schedule[choice][2]:basket?'Basketball at the Sports Arena':choice?rooms[choice][0]:'Event space'
+ const choice=+$('choice').value
+ const name=session?schedule[choice][2]:choice?rooms[choice][0]:'Event space'
  if(!session){
  if($('end').value<=$('start').value){$('issue').textContent='Choose an end time after the start on the same day.';return}
  const limit=choice===1?350:choice===3?50:null
  if(limit&&+$('size').value>limit){$('issue').textContent='This space holds up to '+limit+'. Choose a different space.';return}
  }
- const body=['Hello, could you confirm availability for '+name+'?',$('date').value+' · '+(session?schedule[choice][1]:$('start').value+' – '+$('end').value),'People requested: '+$('size').value,basket?'Could you confirm the court hire rate and minimum charge per player?':$('purpose')?.value||'','Thank you.'].join('\n')
+ const body=['Hello, could you confirm availability for '+name+'?',$('date').value+' · '+(session?schedule[choice][1]:$('start').value+' – '+$('end').value),'People requested: '+$('size').value,$('purpose')?.value||'','Thank you.'].join('\n')
  $('request').hidden=true
  modal.insertAdjacentHTML('beforeend','<div id="review"><p id="summary" style="white-space:pre-line"></p><b>Request only · not yet sent</b><p>Send this from your email app to info@caherconlish.net. Reception can reply to confirm or offer another time. You can also call 061 351 141.</p><div class="actions"><button id="back">← Edit</button><a id="email" class="btn primary">Open email app ↗</a></div></div>')
  $('summary').textContent=body
@@ -337,11 +333,12 @@ function timetable(d){
  $('showAll').textContent=d===7?'Single day →':'Full week →'
  $('events').innerHTML=week.map((w,i)=>{
  if(d!==7&&d!==i)return ''
+ const communityRows=groups.map((g,j)=>g.state==='listed'&&g.day===i?'<button class="event" data-group="'+j+'"><span class="badge" style="background:#ffe5cb">'+icon('sport')+'</span><span>'+escapeText(g.name)+'<small>Community-led · Provisional</small></span><time>'+escapeText(g.start)+' – '+escapeText(g.end)+'</time>'+icon('next')+'</button>':'').join('')
  const rows=schedule.map(([ds,t,n,k],j)=>{
  const [symbol,cat,bg,fg]=types[k]
  return ds.includes(i)?'<button class="event" data-event="'+j+'"><span class="badge" style="background:'+bg+';color:'+fg+'">'+icon(symbol)+'</span><span>'+n+'<small>'+cat+'</small></span><time>'+t+'</time>'+icon('next')+'</button>':''
  }).join('')
- return (d===7?'<h3 style="margin-top:24px">'+w+'</h3>':'')+(rows||'<p>No regular activities listed for '+w+'.</p>')
+ return (d===7?'<h3 style="margin-top:24px">'+w+'</h3>':'')+(rows+communityRows||'<p>No regular activities listed for '+w+'.</p>')
  }).join('')
 }
 $('days').onclick=e=>{if(e.target.dataset.day)timetable(+e.target.dataset.day)}
@@ -349,6 +346,7 @@ $('showAll').onclick=()=>timetable(day===7?0:7)
 $('events').onclick=e=>{
  const b=e.target.closest('button')
  if(!b)return
+ if(b.dataset.group)return joinGroup(+b.dataset.group)
  const [ds,t,n,k,info]=schedule[b.dataset.event]
  openBox(n,'<b>'+ds.split('').map(i=>week[i]).join(', ')+'</b><p>'+t+'</p><p>'+(info||types[k][1])+ '</p><p>Confirm dates and places with the organiser.</p><a class="link" href="https://www.caherconlish.net/weekly-events">Find organiser details ↗</a><div class="actions"><button class="btn primary" id="reserve">Request places →</button></div>')
  $('reserve').onclick=()=>enquiry(0,+b.dataset.event)
@@ -393,7 +391,7 @@ function editor(){
  $('copy').value=current.intro
  $('update').value=current.notice
  $('colour').value=current.theme
- $('reset').onclick=()=>{try{localStorage.removeItem(key)}catch{}saved=initial;paint(saved);modal.close()}
+ $('reset').onclick=()=>{try{localStorage.removeItem(key)}catch{}groups=[structuredClone(example)];storeGroups();saved=initial;paint(saved);modal.close()}
  $('form').onsubmit=e=>{
  e.preventDefault()
  const data={title:$('nameField').value.trim(),intro:$('copy').value.trim(),notice:$('update').value.trim(),rooms:Array.from($('form').querySelectorAll('input:checked'),el=>+el.value),theme:$('colour').value}
@@ -406,6 +404,85 @@ function editor(){
  }
 }
 $('edit').onclick=editor
+// The review queue and participation requests are confined to this demo browser.
+const example={name:'Tuesday basketball',group:'Local players',day:1,start:'21:00',end:'22:00',room:2,price:'€30 per court-hour · €4 minimum per player',state:'listed',requests:[]}
+const activityKey='caherconlish-activities-demo-1'
+let groups=[structuredClone(example)]
+try{
+ const local=JSON.parse(localStorage.getItem(activityKey))
+ if(Array.isArray(local)&&local.every(g=>Array.isArray(g.requests)&&Number.isInteger(g.day)&&g.day>=0&&g.day<7&&Number.isInteger(g.room)&&g.room>0&&g.room<6))groups=local
+}catch{}
+const escapeText=value=>String(value).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+function storeGroups(){
+ try{localStorage.setItem(activityKey,JSON.stringify(groups))}catch{}
+ drawGroups()
+ timetable(day)
+}
+function detailsFor(g){
+ return '<b>'+escapeText(g.name)+'</b><small>'+week[g.day]+' · '+escapeText(g.start)+'–'+escapeText(g.end)+' · '+escapeText(rooms[g.room][0])+'</small><small>'+escapeText(g.group)+' · '+escapeText(g.price)+'</small>'
+}
+function drawGroups(){
+ $('groupList').innerHTML=groups.map((g,i)=>g.state==='listed'?'<button class="event" data-group="'+i+'"><span class="badge" style="background:#ffe5cb;color:#ae481c">'+icon('sport')+'</span><span>'+detailsFor(g)+'</span><span class="text">Join</span>'+icon('next')+'</button>':'').join('')||'<p>No groups listed yet.</p>'
+ $('reviewGroups').textContent='Review listings ('+groups.filter(g=>g.state==='pending').length+')'
+}
+function submitGroup(index=-1){
+ const g=groups[index]||{...example,name:'',group:'',price:''}
+ const field=(title,id,value,max=64)=>'<label>'+title+'<input maxlength="'+max+'" required id="'+id+'" value="'+escapeText(value)+'"></label>'
+ openBox('List a weekly activity','<p>Organiser demo · Enter your activity and send it to the centre’s review queue in this browser. Use a public group name, without personal details.</p><form id="listing">'+field('Activity','activity',g.name)+field('Organising group','organiser',g.group)+'<label>Requested space<select id="venue">'+rooms.slice(1,6).map(([name],i)=>'<option value="'+(i+1)+'" '+(i+1===g.room?'selected':'')+'>'+name+'</option>').join('')+'</select></label><label>Every<select id="weekday">'+week.map((w,i)=>'<option value="'+i+'" '+(i===g.day?'selected':'')+'>'+w+'</option>').join('')+'</select></label><div class="actions"><label>From<input type="time" required id="from"></label><label>Until<input type="time" required id="until"></label></div>'+field('Cost or contribution','price',g.price,100)+'<p>Listing approval does not reserve a room.</p><button class="btn primary">Submit for review</button><p role="alert" id="problem"></p></form>')
+ $('from').value=g.start
+ $('until').value=g.end
+ $('listing').onsubmit=e=>{
+ e.preventDefault()
+ const data={name:$('activity').value.trim(),group:$('organiser').value.trim(),price:$('price').value.trim(),room:+$('venue').value,day:+$('weekday').value,start:$('from').value,end:$('until').value,state:'pending',requests:[]}
+ if(!data.name||!data.group||!data.price||data.start>=data.end){$('problem').textContent='Fill in all fields and choose an end time after the start.';return}
+ const duplicate=groups.findIndex((a,i)=>i!==index&&a.name===data.name&&a.start===data.start&&a.day===data.day)
+ if(duplicate>=0){$('problem').textContent='This time and activity are already listed. Change the name or time, or unlist it in Review listings.';return}
+ if(index<0)groups.push(data)
+ else groups[index]=data
+ storeGroups()
+ openBox('Awaiting centre review','<p>Saved in this browser. Visitors will see the listing after approval. No space has been booked.</p><button class="btn primary" id="reviewNow">Try centre review →</button>')
+ $('reviewNow').onclick=reviewGroups
+ }
+}
+function reviewGroups(){
+ openBox('Review listings','<p>Centre demo · Approve publication only. Court hire and attendance still need confirmation.</p>'+groups.map((g,i)=>'<div class="panel">'+detailsFor(g)+'<p>'+({pending:'Awaiting review',listed:'Listed',returned:'Changes requested'}[g.state])+'</p><div class="actions">'+(g.state==='listed'?'<button data-action="remove">Unlist</button>':g.state==='pending'?'<button class="btn primary" data-action="approve">Approve listing</button><button data-action="return">Request changes</button>':'<button data-action="revise">Revise & resubmit</button>')+'</div><small>'+g.requests.length+' requests in this demo</small></div>').reverse().join(''))
+ modal.querySelectorAll('.panel').forEach((el,j)=>{
+ const i=groups.length-1-j
+ el.onclick=e=>{
+ const a=e.target.dataset.action
+ if(!a)return
+ if(a==='revise')return submitGroup(i)
+ if(a==='remove'){groups.splice(i,1);storeGroups();reviewGroups();return}
+ groups[i].state=a==='approve'?'listed':'returned'
+ storeGroups()
+ if(a==='approve'){modal.close();timetable(groups[i].day);$('community').scrollIntoView()}
+ else reviewGroups()
+ }
+ })
+}
+function joinGroup(i){
+ const g=groups[i]
+ if(!g||g.state!=='listed')return
+ const date=new Date(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Dublin'}).format(new Date())+'T12:00Z')
+ let options=''
+ for(let d=0;d<56;d++){
+ date.setUTCDate(date.getUTCDate()+1)
+ if(date.getUTCDay()===(g.day+1)%7)options+='<option>'+date.toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+'</option>'
+ }
+ openBox('Join a community group',detailsFor(g)+'<p>Organiser-led example. Venue and price need confirmation. No payment is taken.</p><form id="participate"><label>Preferred date<select id="sessionDate">'+options+'</select></label><label>Places<input type="number" min="1" required value="1" id="places"></label><p>This demo saves your request locally. It won’t contact anyone.</p><button class="btn primary">Request to join</button></form>')
+ $('participate').onsubmit=e=>{
+ e.preventDefault()
+ const request={date:$('sessionDate').value,places:+$('places').value}
+ g.requests.push(request)
+ storeGroups()
+ openBox('Awaiting organiser confirmation',detailsFor(g)+'<p>'+escapeText(request.date)+' · Places requested: '+request.places+'</p><p>Demo only. No places reserved.</p><button class="btn" id="withdraw">Withdraw request</button>')
+ $('withdraw').onclick=()=>{g.requests.pop();storeGroups();modal.close()}
+ }
+}
+$('listGroup').onclick=()=>submitGroup()
+$('reviewGroups').onclick=reviewGroups
+$('groupList').onclick=e=>{const b=e.target.closest('button');if(b)joinGroup(+b.dataset.group)}
+drawGroups()
 paint(saved)
 timetable(0)
 </script>
