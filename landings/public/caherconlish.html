@@ -346,7 +346,7 @@ $('showAll').onclick=()=>timetable(day===7?0:7)
 $('events').onclick=e=>{
  const b=e.target.closest('button')
  if(!b)return
- if(b.dataset.group)return joinGroup(+b.dataset.group)
+ if(b.dataset.group)return visitGroup(+b.dataset.group)
  const [ds,t,n,k,info]=schedule[b.dataset.event]
  openBox(n,'<b>'+ds.split('').map(i=>week[i]).join(', ')+'</b><p>'+t+'</p><p>'+(info||types[k][1])+ '</p><p>Confirm dates and places with the organiser.</p><a class="link" href="https://www.caherconlish.net/weekly-events">Find organiser details ↗</a><div class="actions"><button class="btn primary" id="reserve">Request places →</button></div>')
  $('reserve').onclick=()=>enquiry(0,+b.dataset.event)
@@ -405,8 +405,8 @@ function editor(){
 }
 $('edit').onclick=editor
 // The review queue and participation requests are confined to this demo browser.
-const example={name:'Tuesday basketball',group:'Local players',day:1,start:'21:00',end:'22:00',room:2,price:'€30 per court-hour · €4 minimum per player',state:'listed',requests:[]}
-const activityKey='caherconlish-activities-demo-1'
+const example={space:'social-basketball',name:'Social Basketball',group:'Community-led',day:1,start:'21:00',end:'22:00',room:2,price:'€30 per court-hour · €4 minimum per player',state:'listed',requests:[]}
+const activityKey='caherconlish-activities-demo-2'
 let groups=[structuredClone(example)]
 try{
  const local=JSON.parse(localStorage.getItem(activityKey))
@@ -415,14 +415,13 @@ try{
 const escapeText=value=>String(value).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 function storeGroups(){
  try{localStorage.setItem(activityKey,JSON.stringify(groups))}catch{}
- drawGroups()
- timetable(day)
+ if($('groupList')){drawGroups();timetable(day)}
 }
 function detailsFor(g){
  return '<b>'+escapeText(g.name)+'</b><small>'+week[g.day]+' · '+escapeText(g.start)+'–'+escapeText(g.end)+' · '+escapeText(rooms[g.room][0])+'</small><small>'+escapeText(g.group)+' · '+escapeText(g.price)+'</small>'
 }
 function drawGroups(){
- $('groupList').innerHTML=groups.map((g,i)=>g.state==='listed'?'<button class="event" data-group="'+i+'"><span class="badge" style="background:#ffe5cb;color:#ae481c">'+icon('sport')+'</span><span>'+detailsFor(g)+'</span><span class="text">Join</span>'+icon('next')+'</button>':'').join('')||'<p>No groups listed yet.</p>'
+ $('groupList').innerHTML=groups.map((g,i)=>g.state==='listed'?'<button class="event" data-group="'+i+'"><span class="badge" style="background:#ffe5cb;color:#ae481c">'+icon('sport')+'</span><span>'+detailsFor(g)+'</span><span class="text">View</span>'+icon('next')+'</button>':'').join('')||'<p>No groups listed yet.</p>'
  $('reviewGroups').textContent='Review listings ('+groups.filter(g=>g.state==='pending').length+')'
 }
 function submitGroup(index=-1){
@@ -481,10 +480,78 @@ function joinGroup(i){
 }
 $('listGroup').onclick=()=>submitGroup()
 $('reviewGroups').onclick=reviewGroups
-$('groupList').onclick=e=>{const b=e.target.closest('button');if(b)joinGroup(+b.dataset.group)}
+$('groupList').onclick=e=>{const b=e.target.closest('button');if(b)visitGroup(+b.dataset.group)}
 drawGroups()
 paint(saved)
 timetable(0)
+const groupRoute='/caherconlish/social-basketball'
+const isSocial=i=>groups[i]?.space==='social-basketball'
+function visitGroup(i){
+ if(isSocial(i))location.assign(groupRoute)
+ else joinGroup(i)
+}
+function socialPage(){
+ const index=groups.findIndex((g,i)=>isSocial(i)&&g.state==='listed')
+ document.title='Social Basketball · Caherconlish | NoticeBoard.cc preview'
+ $('brand').href='/caherconlish'
+ $('links').innerHTML='<a href="#sessions">Timetable</a><a href="#cost">Pricing</a><a href="#terms">Terms</a><a class="btn" href="/caherconlish">Centre profile →</a>'
+ const main=$('home')
+ if(index<0){main.innerHTML='<section><h2>This group is unlisted</h2><a href="/caherconlish">Return to the centre</a></section>';return}
+ const group=groups[index]
+ main.innerHTML=`
+ <div style="padding-top:24px;font-size:13px"><a class="link" href="/caherconlish">Caherconlish</a> &nbsp; / &nbsp; Social Basketball</div>
+ <div class="hero">
+ <div><div class="label">Community-led group · Preview</div><h1>Social Basketball</h1>
+ <p class="intro">Tuesday evenings in Caherconlish. Join the group for an hour on court at the Millennium Centre.</p>
+ <div class="line"><b>Every Tuesday · 21:00 – 22:00</b></div>
+ <div class="actions"><a href="#sessions" class="btn primary">Choose a session ↓</a><a href="#cost" class="btn">How much?</a></div>
+ </div>
+ <div style="border-radius:20px;overflow:hidden;aspect-ratio:1.75">${picture(2)}</div></div>
+ <section class="split">
+ <div id="sessions"><h2>Upcoming Tuesdays</h2><p>Irish local time · Proposed dates. The group needs to confirm court availability before you play.</p>
+ <div id="dates"></div><div id="mine"></div></div>
+ <aside class="panel"><div class="label">Hosted at</div><h3 style="margin-top:12px">Sports Arena</h3><b>The Millennium Centre</b>
+ <p>The Square, Caherconlish, Co. Limerick, V94 CC60</p>
+ <p>Changing rooms and showers are available. Social Basketball manages participation separately from venue hire.</p>
+ <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=V94+CC60+Ireland">Directions to the court ↗</a></aside>
+ </section>
+ <section class="split" id="cost"><div><h2>Sharing the court cost</h2>
+ <h3>€30 per hour · €4 minimum per player</h3>
+ <p>For a one-hour session, this estimate divides €30 equally among everyone playing, with a €4 minimum each. The organiser still needs to confirm how rounding and any surplus are handled.</p>
+ <small>Rates supplied for this prototype. No payment is collected.</small></div>
+ <aside class="panel"><label>Total players, including you<input type="number" value="8" min="1" step="1" id="players"></label><h3 id="share" aria-live="polite"></h3><small id="explain"></small></aside></section>
+ <section id="terms"><h2>Group terms</h2><p>Draft for organiser review. These are sample terms for the preview.</p>
+ <details open><summary>Joining a session</summary><p>A request covers one Tuesday. Wait for confirmation from the organiser before travelling. A request to join does not book the court or enrol you for future weeks.</p></details>
+ <details><summary>Changes and cancellations</summary><p>Withdraw a pending request under Upcoming Tuesdays. The group still needs to set a cancellation deadline, minimum turnout and refund policy.</p></details>
+ <details><summary>Who can play?</summary><p>Age limits, ability level, equipment, player capacity and safeguarding arrangements await organiser confirmation.</p></details></section>
+ <footer>Social Basketball · Independent group at the Millennium Centre · Prototype only. Photo from caherconlish.net.</footer>`
+ function price(){
+ const n=Number($('players').value)
+ const valid=Number.isSafeInteger(n)&&n>0
+ $('share').textContent=valid?'€'+Math.max(4,30/n).toFixed(2)+' per person':'Enter a whole number above zero.'
+ $('explain').textContent=valid?(n>=8?'The €4 minimum applies.':'Estimated equal share of the court fee.'):''
+ }
+ $('players').oninput=price
+ price()
+ const next=new Date(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Dublin'}).format(new Date())+'T12:00Z')
+ for(let j=0;j<4;j++){
+ do{next.setUTCDate(next.getUTCDate()+1)}while(next.getUTCDay()!==2)
+ const date=next.toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
+ const btn=document.createElement('button')
+ btn.className='event'
+ btn.style.gridTemplateColumns='1fr auto'
+ btn.innerHTML='<span>'+date+'<small>21:00 – 22:00 · Sports Arena</small></span><span class="text">Request places →</span>'
+ btn.onclick=()=>{joinGroup(index);$('sessionDate').value=date}
+ $('dates').append(btn)
+ }
+ function myRequests(){
+ $('mine').innerHTML=group.requests.map((r,j)=>'<div class="panel"><b>Pending · '+escapeText(r.date)+'</b><p>'+escapeText(r.places)+' requested · Demo only</p><button class="text" data-withdraw="'+j+'">Withdraw request</button></div>').join('')
+ }
+ $('mine').onclick=e=>{if(e.target.dataset.withdraw){group.requests.splice(+e.target.dataset.withdraw,1);localStorage.setItem(activityKey,JSON.stringify(groups));myRequests()}}
+ modal.addEventListener('close',myRequests)
+ myRequests()
+}
+if(location.pathname.replace(/\/$/,'')===groupRoute)socialPage()
 </script>
 </body>
 </html>
