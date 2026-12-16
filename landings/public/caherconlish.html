@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Millennium Centre · Caherconlish | NoticeBoard.cc preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Montserrat:wght@400;600;700&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#2a2118;--accent:#b73c28;--bg:#fbf7f0;--soft:#f4ebdf;--line:#e6dccc;--muted:#6e6154;--display:Fraunces,Georgia,serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 Montserrat,Arial,sans-serif}
+body.custom{--ink:#103c36;--accent:#116658;--bg:#f6faf6;--soft:#e1eee7;--line:#ccdfd6;--muted:#48635c;--display:Georgia,serif}
+html{scroll-padding-top:92px}
+a,button{color:inherit;text-decoration:none;cursor:pointer;font:inherit;font-weight:600}
+button{border:none;background:none;padding:0}
+a:hover,button:hover{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+button:focus-visible,a:focus-visible{outline:3px solid #3884cf;outline-offset:3px}
+.wrap{width:min(1160px,91%);margin:auto}
+header{background:var(--bg);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
+.row,nav,.actions,.logo,.btn,.bar,.label,.line,.tabs{display:flex;align-items:center;gap:12px}
+.row{justify-content:space-between}
+header .row{height:78px}
+.logo{font:700 26px var(--display);letter-spacing:-1px;gap:0}
+.logo span,a.link,.label,.text{color:var(--accent)}
+nav{gap:28px;font-size:14px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.btn{display:inline-flex;justify-content:center;gap:9px;padding:12px 21px;border-radius:30px;font-size:14px;border:1px solid var(--line);background:white;color:var(--ink)}
+.primary,.tabs .on{background:var(--accent);color:white;border-color:var(--accent)}
+.btn:hover,.tabs button:hover{filter:brightness(.93);text-decoration:none}
+.primary:hover,.tabs .on:hover{color:white}
+.hero{display:grid;grid-template-columns:46% 51%;justify-content:space-between;align-items:center;padding:46px 0}
+.label{text-transform:uppercase;letter-spacing:1.8px;font-size:12px;font-weight:700;gap:7px}
+h1,h2,h3{font:600 38px/1.09 var(--display);letter-spacing:-1.3px;margin:0 0 18px;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(54px,5.25vw,76px);margin:18px 0;letter-spacing:-3px;line-height:1.01}
+h3{font-size:25px;letter-spacing:-.6px;margin-bottom:10px}
+p{margin:0 0 18px;color:var(--muted);overflow-wrap:anywhere}
+.intro{font-size:17px;max-width:480px;margin-bottom:26px}
+.actions{flex-wrap:wrap}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:245px 116px;gap:6px;border-radius:23px;overflow:hidden}
+.photos button{position:relative;overflow:hidden}
+.photos button:first-child{grid-column:1/-1}
+img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.photos button:hover img,.room:hover img{transform:scale(1.04)}
+.photos span{position:absolute;inset:0;background:#160e0970;display:flex;align-items:center;justify-content:center;gap:7px;color:white;font-size:14px}
+.custom .hero{grid-template-columns:51% 45%}
+.custom .photos{order:-1;border-radius:110px 12px 12px}
+.custom h1{font-weight:400;font-style:italic}
+.custom .logo{font-style:italic}
+section,footer{border-top:1px solid var(--line);padding:44px 0}
+.split{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(335px,1fr);gap:6%;align-items:start}
+.panel,.room,details{border:1px solid var(--line);background:white;border-radius:18px;padding:26px}
+.line{align-items:flex-start;gap:14px;margin:17px 0;font-size:14px}
+.line svg{color:var(--accent);margin-top:2px}
+.line a{overflow-wrap:anywhere}
+aside .btn{width:100%;margin-top:6px;background:var(--soft);border:0}
+.tabs{gap:6px;margin:4px 0 14px;flex-wrap:wrap}
+.tabs button{font-size:13px;border-radius:25px;padding:8px 14px;border:1px solid var(--line)}
+.event{border-bottom:1px solid var(--line);padding:15px 0;display:grid;grid-template-columns:44px 1fr auto 20px;align-items:center;text-align:left;width:100%;gap:16px}
+.event:last-child{border:0}
+.event small,small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.badge{width:44px;height:44px;display:grid;place-items:center;border-radius:14px}
+time{font-size:14px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:24px}
+.room{padding:0;text-align:left;overflow:hidden;display:flex;flex-direction:column;font-weight:400}
+.room div{overflow:hidden;width:100%;aspect-ratio:1.75}
+.room h3{margin:20px 20px 8px}
+.room p{margin:0 20px 20px;font-size:14px}
+details{padding:16px 21px;border-radius:12px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0}
+.story{border-radius:18px;height:auto}
+footer{padding-bottom:105px;font-size:13px}
+footer .actions{margin-bottom:20px;gap:20px}
+dialog{background:var(--bg);color:inherit;border:0;border-radius:20px;padding:30px;width:min(540px,94%);max-height:90dvh}
+dialog::backdrop{background:#1714119e}
+dialog.photo{width:min(890px,95%)}
+dialog img{max-height:56vh;object-fit:contain;margin-bottom:18px;height:auto}
+dialog .row{margin-bottom:15px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0}
+input,textarea,select{background:white;border:1px solid #bcb4a8;border-radius:8px;font:inherit;padding:9px;width:100%;color:inherit}
+input[type=checkbox]{width:auto;margin-right:8px}
+dialog .actions{margin-top:20px}
+#menu{display:none}
+@media(max-width:980px){
+nav{gap:14px;font-size:12px}.hero{padding:32px 0}.photos{grid-template-rows:220px 115px}.split{gap:3%}.btn{padding:11px 15px}.tabs button{padding:7px 10px}.grid{gap:12px}
+}
+@media(max-width:840px){
+#menu{display:flex}header .row{height:65px}nav{display:none}nav.open{display:grid;position:absolute;top:64px;left:0;width:100%;background:var(--bg);padding:24px 5%;font-size:16px;border-bottom:1px solid var(--line)}
+.hero,.custom .hero,.split{grid-template-columns:100%;gap:28px}.hero{padding:28px 0}.intro{max-width:none}.custom .photos{order:0}
+.grid{grid-template-columns:1fr 1fr}.photos{grid-template-rows:clamp(160px,39vw,260px) 90px}.panel{padding:21px}
+}
+@media(max-width:550px){
+h1{font-size:46px;letter-spacing:-2px}h2{font-size:32px}.intro{font-size:15px}.label{font-size:10px}.grid{grid-template-columns:1fr}.actions{gap:8px}.btn{font-size:13px;padding:11px 14px}.bar button,.bar span{padding:6px 7px}.bar{font-size:11px;bottom:10px}.event{gap:9px;grid-template-columns:38px 1fr auto 14px;font-size:14px}.badge{width:38px;height:38px}.event small,time{font-size:12px}.tabs{gap:4px}.tabs button{font-size:12px;padding:7px 9px}.photos span{font-size:12px}.photos span svg{display:none}section{padding:30px 0}.row{flex-wrap:wrap}.photos{grid-template-rows:155px 75px}dialog{padding:18px}
+}
+body:not(.custom) :is(#join,#about,[href="#join"],[href="#about"],.quick,.ribbon),.custom .directory{display:none}
+.directory{padding:24px 0}
+.custom{--gold:#ffda8b}
+.ribbon{background:var(--ink);color:white;padding:8px 0;font-size:12px}
+.ribbon a:hover{color:var(--gold)}
+.custom header{background:#fffdf6}
+.custom .logo{display:flex;gap:10px;font:600 21px/1 Georgia,serif;letter-spacing:-.6px}
+.custom .logo svg{width:48px;height:48px;stroke-width:1.6}
+.custom .logo small{letter-spacing:3px;font:600 10px Montserrat,Arial,sans-serif;margin-top:6px;color:var(--accent)}
+.custom .hero{position:relative;display:block;margin-inline:calc(50% - 50vw);padding:85px max(4.5vw, (100vw - 1160px)/2) 108px;background:linear-gradient(90deg,#062e29fa 0%,#062e29e0 25%,#062e2950 65%,#062e290d),url(https://static.wixstatic.com/media/f993a5_ce7da40a54464de79cd9aa91a1b87c5b~mv2.jpg) center/cover;color:white}
+.custom .hero h1{max-width:660px;font-size:clamp(65px,6.6vw,94px);line-height:.98;font-style:normal;text-wrap:initial}
+.custom .hero h1 em{font-weight:400;color:var(--gold)}
+.custom .label{color:var(--gold)}
+.custom .intro{color:white;max-width:530px}
+.custom .hero .btn{border-radius:8px;background:transparent;color:white;border:1px solid #fff9}
+.custom .hero .primary{background:var(--gold);color:#103c36;border-color:var(--gold)}
+.custom .photos{display:none}
+.quick{position:relative;margin:-42px 0 15px;display:grid;grid-template-columns:repeat(4,1fr);background:white;box-shadow:0 10px 24px #103c3612;border-radius:12px;padding:20px 0}
+.quick a,.quick button{display:flex;gap:12px;align-items:center;justify-content:center;padding:11px 0;font-size:15px;border-right:1px solid var(--line)}
+.quick svg{color:var(--accent);width:25px;height:25px}
+.custom .quick+section{border:0}
+.custom section{padding-block:58px}
+.custom h2{font-size:44px;font-weight:400}
+.custom .panel{border-radius:10px}
+.custom #visit{background:var(--ink);color:white;border:none}
+.custom #visit svg{color:var(--gold)}
+.custom #visit .btn{background:var(--gold);border-radius:6px}
+.custom #visit .btn svg{color:var(--ink)}
+.custom #visit .line a:hover{color:var(--gold)}
+.custom footer{background:var(--ink);color:white;margin-inline:calc(50% - 50vw);padding-inline:max(4.5vw, (100vw - 1160px)/2)}
+.custom footer a,.custom footer button{color:var(--gold)}
+body{overflow-x:clip}
+#edit{border:1px solid currentColor;padding:5px 14px;border-radius:30px}
+#mode{font-weight:600}
+@media(max-width:980px){
+.custom .logo{font-size:17px}
+.custom .logo svg{width:36px}
+.quick a,.quick button{font-size:13px}
+}
+@media(max-width:720px){
+.ribbon{display:none}
+.custom .hero{padding-block:60px 85px;background-position:55% center;background-image:linear-gradient(90deg,#062e29ec,#062e2980),url(https://static.wixstatic.com/media/f993a5_ce7da40a54464de79cd9aa91a1b87c5b~mv2.jpg)}
+.custom .hero h1{font-size:clamp(43px,11vw,60px);letter-spacing:-1.6px}
+.quick{grid-template-columns:1fr 1fr;padding:10px 0;gap:4px 0}
+.quick a,.quick button{gap:7px;font-size:12px}
+.quick svg{width:19px}
+.custom section{padding-block:26px}
+.custom h2{font-size:32px}
+}
+</style>
+</head>
+<body>
+<script>
+const standalone=location.pathname.replace(/\/$/,'').endsWith('/caherconlish-centre')
+document.body.classList.toggle('custom',standalone)
+</script>
+<div class="ribbon"><div class="row wrap"><span>Serving Caherconlish & Caherline since 1999</span><div class="actions"><a href="tel:+35361351141">061 351 141</a> · <a href="mailto:info@caherconlish.net">info@caherconlish.net</a></div></div></div>
+<header><div class="wrap row">
+<a href="#home" id="brand" class="logo">NoticeBoard<span>.cc</span></a>
+<button id="menu" aria-expanded="false">Menu ☰</button>
+<nav id="links"><a href="#week">What’s on</a><a href="#rooms">Facilities</a><a href="#join">Membership</a><a href="#news">News</a><a href="#about">About</a><a href="#visit" class="btn">Contact us</a></nav>
+</div></header>
+<main class="wrap" id="home">
+<div class="hero">
+<div><div class="label" data-icon="pin">Caherconlish, Co. Limerick</div>
+<h1 id="title"></h1><p class="intro" id="intro"></p>
+<div class="actions"><a href="#week" class="btn primary" data-icon="calendar">What’s on</a><button id="book" class="btn" data-icon="house">Make a booking</button></div></div>
+<div class="photos" id="photos"></div>
+</div>
+<div class="quick"><button id="tour" data-icon="grid">Photo tour</button><a href="#join" data-icon="heart">Join a club</a><a href="#news" data-icon="book">Newsletters</a><a href="#visit" data-icon="pin">Find us</a></div>
+<section class="split">
+<div id="week"><div class="row"><h2>What’s on</h2><button class="text" id="showAll">Full week →</button></div>
+<div class="tabs" id="days"></div><div id="events"></div>
+<small>Regular weekly schedule · Irish local time. Check with the organiser before travelling. <a class="link" href="https://www.caherconlish.net/weekly-events">Class contacts ↗</a></small></div>
+<aside id="visit" class="panel"><h3>Plan your visit</h3>
+<div class="line" data-icon="pin">The Square, Caherconlish,<br>Co. Limerick, V94 CC60</div>
+<div class="line" data-icon="phone"><div><a href="tel:+35361351141">061 351 141</a> · <a href="tel:+353852885181">085 288 5181</a></div></div>
+<div class="line" data-icon="mail"><a href="mailto:info@caherconlish.net">info@caherconlish.net</a></div>
+<a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=V94+CC60+Ireland" data-icon="arrow">Get directions</a>
+</aside></section>
+<section id="rooms"><div class="row"><h2>Spaces & facilities</h2><button class="btn primary" id="hire">Request a room →</button></div>
+<p>From a training session to a wedding for 350. Ask reception about room setup, equipment and catering.</p>
+<div class="grid" id="cards"></div>
+<details><summary>Functions & outside catering</summary><p>Plan a family party, theatre night, conference or club meeting. The kitchen team also prepares home-cooked food for events off site. Call reception to discuss menus and your budget.</p><a class="link" href="https://www.caherconlish.net/services-1">See sample setups ↗</a></details>
+</section>
+<div class="directory actions"><a class="btn" href="https://www.caherconlish.net/">Centre website ↗</a><a class="btn" href="https://www.caherconlish.net/memberships">Club memberships ↗</a><a class="btn" href="https://www.caherconlish.net/child-welfare-and-protection">Safeguarding ↗</a></div>
+<section id="join"><h2>Join a club or support the centre</h2>
+<div class="grid">
+<article class="panel"><h3>Tennis Club</h3><p>Family €50, adult €20, junior, student or senior €15 a year. Join online or at reception. Courts are on <a class="link" href="https://maps.google.com/?q=V94+E5AK">Ballyneety Road, V94 E5AK</a>, away from the centre.</p><a class="link" href="https://www.caherconlish.net/tennis-club">Tennis membership & terms ↗</a></article>
+<article class="panel"><h3>Sports & Social Club</h3><p>€5 for the calendar year, January to December. Pick up a form at reception or join online through the centre.</p><a class="link" href="https://www.caherconlish.net/services-1">Join the club ↗</a></article>
+<article class="panel"><h3>Become a patron</h3><p>€100 includes lifetime Sports & Social membership and an inscribed plaque. Pay in multiples of €10. Your plaque goes up once it’s paid in full.</p><a class="link" href="https://www.caherconlish.net/become-a-patron">Choose an inscription ↗</a></article>
+</div></section>
+<section id="news" class="split"><div><h2>Community news</h2>
+<div id="notice"></div>
+<div id="issues"></div>
+<a class="link" href="https://www.caherconlish.net/services">Browse all news & newsletters ↗</a></div>
+<article class="panel"><h3>Have a local story?</h3><p>Send your news to reception before 3 pm on Thursday for the community newsletter.</p><a class="link" href="mailto:info@caherconlish.net?subject=Newsletter%20notes">Submit a note →</a></article></section>
+<section class="split" id="about"><div><h2>Our centre since 1999</h2>
+<p>In 1992, local volunteers set out to create a meeting place for Caherconlish and Caherline. Seven years of planning and fundraising brought the Millennium Centre to The Square.</p>
+<p>Today a voluntary board, staff and neighbours keep the centre running. Their aim is to make sport, learning, culture and everyday support accessible to everyone in the district.</p>
+<details><summary>Board, volunteering & donations</summary><p>Meet the <a class="link" href="https://www.caherconlish.net/about-us">board of directors</a>, <a class="link" href="tel:+35361351141">call about volunteering</a> or use the PayPal donation option on the <a class="link" href="https://www.caherconlish.net/">centre website ↗</a>.</p></details>
+<details><summary>Child welfare & safeguarding</summary><p>For child protection or vulnerable adult concerns, <a class="link" href="https://www.caherconlish.net/child-welfare-and-protection">contact the designated liaison person privately ↗</a>.</p></details>
+<details><summary>Sustainable Energy Community</summary><p>The local group works with SEAI on an energy master plan for Caherconlish and Caherline. <a class="link" href="https://www.caherconlish.net/sustainable-energy">Explore the project ↗</a></p></details>
+</div><img class="story" alt="Millennium Centre community group" loading="lazy" src="https://static.wixstatic.com/media/f993a5_0e9ac7dcd9f543c89918d0a9096a4edc~mv2.jpg"></section>
+<footer><div class="actions">
+<a href="https://www.caherconlish.net/contact">Contact form ↗</a><a href="https://www.caherconlish.net/copy-of-contact">Feedback ↗</a><a href="https://www.caherconlish.net/_files/ugd/f993a5_a60f126f6dc746aa895a7cba6158d29d.pdf">Brochure (PDF)</a><a href="https://www.facebook.com/milcentre/">Facebook</a><a href="https://twitter.com/mccaher">X</a><a href="https://www.caherconlish.net/copy-of-terms-of-use">Privacy policy</a></div>
+Caherconlish Caherline Community Council CLG · Company 244904 · Registered charity 20143206<br>
+Design preview · Information and photographs from <a class="link" href="https://www.caherconlish.net/">caherconlish.net</a>. Confirm times and prices with reception.<div class="actions" style="margin-top:22px"><span id="mode">Preview</span><button id="edit">Edit profile</button></div></footer>
+</main>
+<dialog id="modal" aria-labelledby="heading"></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const paths={
+ pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ calendar:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2',
+ house:'M2 11l10-8 10 8M5 10v11h14V10M10 21v-7h4v7',
+ phone:'M3 4Q3 21 20 21l1-5-5-2-2 2-6-6 2-2-2-5z',
+ mail:'M2 5h20v14H2zM2 5l10 8L22 5',
+ arrow:'M3 10l18-7-7 18-3-8z',
+ next:'M9 6l6 6-6 6',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ music:'M9 17V6l12-3v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+ heart:'M12 21L3 12C-2 4 8 1 12 7c4-6 14-3 9 5z',
+ sport:'M2 12h20M5 7v10M8 5v14M16 5v14M19 7v10',
+ art:'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4M4 16l4 4'
+}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
+document.querySelectorAll('[data-icon]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.icon)))
+$('menu').onclick=()=>$('menu').setAttribute('aria-expanded',$('links').classList.toggle('open'))
+$('links').onclick=()=>{$('links').classList.remove('open');$('menu').setAttribute('aria-expanded','false')}
+const rooms=[
+ ['The Millennium Centre','The Square, Caherconlish','ce7da40a54464de79cd9aa91a1b87c5b~mv2'],
+ ['Steeple Hall','Up to 350 people · Stage, dance floor, HD screen, sound and lighting.','58de7a3e15954a0c99ba63059f330b03~mv2'],
+ ['Sports Arena','Basketball, indoor team sports and badminton, with changing rooms and showers.','e26a55d676554bcb9c56bd797356fab1~mv2'],
+ ['Heritage Suite','Up to 50 people · Interactive whiteboard, Wi-Fi and HD screen.','fe4cc0e43ffc4f998e33650ac8d20b95~mv2'],
+ ['Meeting Rooms','First-floor training rooms with Wi-Fi and screens. One has ten laptop positions.','b6cf1b1f3f424c8ca07b20a257163c8d~mv2_d_2632_1974_s_2'],
+ ['Commercial Kitchen','On-site catering for family and corporate functions, plus outside catering.','11473da92a894e0795ce446b8777b059~mv2'],
+ ['Playground','Enclosed play area behind the centre. Open to the public during centre hours.','0d978d2735bf49388ec45e0103d02d67~mv2_d_2618_1778_s_2']
+]
+const picture=i=>'<img alt="'+rooms[i][0]+'" src="https://static.wixstatic.com/media/f993a5_'+rooms[i][2]+'.jpg">'
+const modal=$('modal')
+function openBox(title,body,photo=false){
+ modal.className=photo?'photo':''
+ modal.innerHTML='<div class="row"><h3 id="heading">'+title+'</h3><button aria-label="Close" id="closeBox">Close ×</button></div>'+body
+ $('closeBox').onclick=()=>modal.close()
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+}
+function bookingMenu(){
+ openBox('Make a booking','<p>Choose a request. Reception confirms all dates and places.</p><div style="display:grid;gap:12px"><button class="btn primary" id="classBook">Join a class or activity</button><button class="btn" id="basket">Request a basketball session</button><button class="btn" id="roomBook">Hire a space for an event</button></div>')
+ $('classBook').onclick=()=>enquiry(0,schedule.findIndex(a=>a[2].startsWith('Ballroom')))
+ $('basket').onclick=()=>enquiry(2,-1,true)
+ $('roomBook').onclick=()=>enquiry()
+}
+$('book').onclick=bookingMenu
+function enquiry(i=0,activity=-1,basket=false){
+ const session=activity>=0
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Dublin'}).format(new Date())
+ const options=session?schedule.map(([ds,t,n],j)=>'<option value="'+j+'" '+(j===activity?'selected':'')+'>'+n+' · '+ds.split('').map(d=>week[d].slice(0,3)).join('/')+' '+t+'</option>').join(''):
+ current.rooms.filter(j=>j!==6).map(j=>'<option value="'+j+'" '+(j===i?'selected':'')+'>'+rooms[j][0]+'</option>').join('')
+ const heading=session?'Request class places':basket?'Basketball session':'Request a room'
+ const picker=basket?'<p>Proposed session · Tuesday, 21:00–22:00 in the Sports Arena. Example rate of €30 per court-hour, minimum €4 per person. The centre has not confirmed this slot or pricing.</p>':'<label>'+(session?'Activity':'Space')+'<select id="choice">'+(session?'':'<option value="0">Ask reception to suggest a space</option>')+options+'</select></label>'
+ const when=session?'<label>Preferred session<select id="date"></select></label><small>Based on the weekly timetable. Holidays and cancellations may apply.</small>':
+ '<label>Preferred date<input type="date" id="date" min="'+today+'" required></label><div class="actions"><label>Start time<input type="time" id="start" required></label><label>End time<input type="time" id="end" required></label></div>'
+ openBox(heading,'<form id="request">'+picker+when+'<label>'+(session?'Places requested':'Group size')+'<input type="number" min="1" value="1" id="size" required></label>'+(!session&&!basket?'<label>Event and setup needs<input id="purpose" maxlength="160" placeholder="e.g. birthday party with catering" required></label>':'')+'<p>All times are local to Ireland. No booking is made until reception confirms.</p><button class="btn primary">Review request →</button><p role="alert" id="issue"></p></form>')
+ if(basket){
+ const tuesday=new Date(today+'T12:00Z')
+ do{tuesday.setUTCDate(tuesday.getUTCDate()+1)}while(tuesday.getUTCDay()!==2)
+ $('date').value=tuesday.toISOString().slice(0,10)
+ $('start').value='21:00'
+ $('end').value='22:00'
+ }
+ function dates(){
+ const ds=schedule[+$('choice').value][0]
+ const date=new Date(today+'T12:00Z')
+ let html=''
+ for(let d=0;d<56;d++){
+ date.setUTCDate(date.getUTCDate()+1)
+ if(ds.includes((date.getUTCDay()+6)%7))html+='<option>'+date.toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+'</option>'
+ }
+ $('date').innerHTML=html
+ }
+ if(session){dates();$('choice').onchange=dates}
+ $('request').onsubmit=e=>{
+ e.preventDefault()
+ const choice=basket?2:+$('choice').value
+ const name=session?schedule[choice][2]:basket?'Basketball at the Sports Arena':choice?rooms[choice][0]:'Event space'
+ if(!session){
+ if($('end').value<=$('start').value){$('issue').textContent='Choose an end time after the start on the same day.';return}
+ const limit=choice===1?350:choice===3?50:null
+ if(limit&&+$('size').value>limit){$('issue').textContent='This space holds up to '+limit+'. Choose a different space.';return}
+ }
+ const body=['Hello, could you confirm availability for '+name+'?',$('date').value+' · '+(session?schedule[choice][1]:$('start').value+' – '+$('end').value),'People requested: '+$('size').value,basket?'Could you confirm the court hire rate and minimum charge per player?':$('purpose')?.value||'','Thank you.'].join('\n')
+ $('request').hidden=true
+ modal.insertAdjacentHTML('beforeend','<div id="review"><p id="summary" style="white-space:pre-line"></p><b>Request only · not yet sent</b><p>Send this from your email app to info@caherconlish.net. Reception can reply to confirm or offer another time. You can also call 061 351 141.</p><div class="actions"><button id="back">← Edit</button><a id="email" class="btn primary">Open email app ↗</a></div></div>')
+ $('summary').textContent=body
+ $('email').href='mailto:info@caherconlish.net?subject='+encodeURIComponent('Booking request – '+name)+'&body='+encodeURIComponent(body)
+ $('back').onclick=()=>{$('review').remove();$('request').hidden=false}
+ modal.scrollTop=0
+ }
+}
+$('hire').onclick=()=>enquiry()
+function gallery(i){
+ const list=[0,...current.rooms]
+ const pos=list.indexOf(i)
+ openBox(rooms[i][0],picture(i)+'<p>'+rooms[i][1]+'</p><div class="row"><button id="prev">← Previous</button>'+(i&&i!==6?'<button class="btn primary" id="ask">Request booking</button>':'')+'<button id="next">Next →</button></div>',true)
+ if($('ask'))$('ask').onclick=()=>enquiry(i)
+ $('prev').onclick=()=>gallery(list[(pos+list.length-1)%list.length])
+ $('next').onclick=()=>gallery(list[(pos+1)%list.length])
+}
+const week=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
+const types=[
+ ['book','Children & families','#e3edf8','#345783'],
+ ['art','Arts & crafts','#f7e6d4','#a34523'],
+ ['music','Music & dance','#eee4fc','#754a95'],
+ ['sport','Health & fitness','#dfefe6','#226747'],
+ ['heart','Community','#fae2e4','#953b50']
+]
+const schedule=[
+ ['01234','09:00 – 12:00','Sunnydays Preschool',0],
+ ['0','10:00 – 12:30','Crafty Angels',1,'A Monday sewing group. Everyone is welcome.'],
+ ['01234','15:00 – 18:00','Afterschools Club',0],
+ ['01234','15:00 – 20:30','Valerie’s Music School',2,'A choice of instruments for beginners through to advanced students.'],
+ ['02','19:00 – 20:00','Boot Camp',3,'All fitness levels welcome.'],
+ ['0','19:00 – 20:00','Pilates4All',3,'Booking is essential.'],
+ ['1','19:00 – 20:00','Yoga',3],
+ ['1','20:00 – 23:00','Ballroom Dancing Classes',2],
+ ['2','14:00 – 17:00','Wednesday Club',4,'Food and company for older members of the community.'],
+ ['2','15:00 – 16:00','Youth Club',0],
+ ...['09:30','17:30','19:30'].map(t=>['2',t,'Slimming World',3]),
+ ['3','10:00 – 12:00','Parent & Toddler Group',0,'All welcome.'],
+ ['3','20:00 – 21:00','Badminton',3,'For ages 8 to 16.'],
+ ['4','20:30 – 23:30','45 Card Game',4,'Joker draw around 22:00.'],
+ ['5','10:00 – 13:00','Gemstars',2,'Saturday morning performing arts school.']
+].sort((a,b)=>a[1].localeCompare(b[1]))
+let day=0
+function timetable(d){
+ day=d
+ $('days').innerHTML=week.map((w,i)=>'<button data-day="'+i+'" aria-pressed="'+(d===i)+'" class="'+(d===i?'on':'')+'">'+w.slice(0,3)+'</button>').join('')
+ $('showAll').textContent=d===7?'Single day →':'Full week →'
+ $('events').innerHTML=week.map((w,i)=>{
+ if(d!==7&&d!==i)return ''
+ const rows=schedule.map(([ds,t,n,k],j)=>{
+ const [symbol,cat,bg,fg]=types[k]
+ return ds.includes(i)?'<button class="event" data-event="'+j+'"><span class="badge" style="background:'+bg+';color:'+fg+'">'+icon(symbol)+'</span><span>'+n+'<small>'+cat+'</small></span><time>'+t+'</time>'+icon('next')+'</button>':''
+ }).join('')
+ return (d===7?'<h3 style="margin-top:24px">'+w+'</h3>':'')+(rows||'<p>No regular activities listed for '+w+'.</p>')
+ }).join('')
+}
+$('days').onclick=e=>{if(e.target.dataset.day)timetable(+e.target.dataset.day)}
+$('showAll').onclick=()=>timetable(day===7?0:7)
+$('events').onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ const [ds,t,n,k,info]=schedule[b.dataset.event]
+ openBox(n,'<b>'+ds.split('').map(i=>week[i]).join(', ')+'</b><p>'+t+'</p><p>'+(info||types[k][1])+ '</p><p>Confirm dates and places with the organiser.</p><a class="link" href="https://www.caherconlish.net/weekly-events">Find organiser details ↗</a><div class="actions"><button class="btn primary" id="reserve">Request places →</button></div>')
+ $('reserve').onclick=()=>enquiry(0,+b.dataset.event)
+}
+$('issues').innerHTML=['4th-december','27th-november','20th-november'].map((s,i)=>'<a class="event" style="grid-template-columns:1fr auto" href="https://www.caherconlish.net/post/issue-'+(49-i)+'-'+s+'-2026"><span>Newsletter · Issue '+(49-i)+'<small>'+['4 December','27 November','20 November'][i]+' 2026</small></span>↗</a>').join('')
+const initial={title:'The Millennium Centre',intro:'A place to meet, play and celebrate in the heart of Caherconlish. Find a weekly class, hire a hall or join a local club.',rooms:[1,2,3,4,5,6],notice:'',theme:'green'}
+const key='cc-preview-caherconlish-v1'
+let saved=initial,current
+try{
+ const stored=JSON.parse(localStorage.getItem(key))
+ if(stored && Array.isArray(stored.rooms) && stored.rooms.every(i=>Number.isInteger(i) && i>0 && i<rooms.length))saved=stored
+}catch{}
+function paint(data){
+ current=data
+ $('title').textContent=data.title
+ $('intro').textContent=data.intro
+ $('notice').textContent=data.notice
+ $('notice').className=data.notice?'panel':''
+ $('notice').style.overflowWrap='anywhere'
+ $('cards').innerHTML=data.rooms.map(i=>'<button class="room" data-room="'+i+'"><div>'+picture(i)+'</div><h3>'+rooms[i][0]+' ↗</h3><p>'+rooms[i][1]+'</p></button>').join('')
+ const group=[0,...data.rooms.slice(0,3)]
+ $('photos').innerHTML=group.map((i,j)=>'<button data-room="'+i+'">'+picture(i)+(j===group.length-1?'<span>'+icon('grid')+' '+(data.rooms.length+1)+' photos</span>':'')+'</button>').join('')
+ $('photos').style.gridTemplateColumns='repeat('+Math.max(1,group.length-1)+',1fr)'
+ $('photos').style.gridTemplateRows=group.length===1?'340px':''
+ $('mode').textContent=data===saved?'Preview':'Draft'
+ if(standalone && data.title===initial.title)$('title').innerHTML='The Millennium <br><em>Centre</em>'
+ document.body.style.setProperty('--accent',standalone&&data.theme==='blue'?'#215584':'')
+ document.body.style.setProperty('--ink',standalone&&data.theme==='blue'?'#123454':'')
+}
+for(const id of ['cards','photos'])$(id).onclick=e=>{
+ const b=e.target.closest('button')
+ if(b)gallery(+b.dataset.room)
+}
+if(standalone){
+ document.title='The Millennium Centre | Caherconlish & Caherline · Preview'
+ $('brand').innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M2 40h44M5 36V17h10v19m18 0V17h10v19M15 36V12h18v24M20 36V22h8v14M9 22v3m0 4v3m30-10v3m0 4v3M24 3v5M13 6l3 3m19-3-3 3M20 17h8"/></svg><div>Millennium Centre<small>CAHERCONLISH</small></div>'
+}
+$('tour').onclick=()=>gallery(0)
+function editor(){
+ openBox('Edit profile','<small>Prototype only. Publishing updates both designs in this browser. No changes are sent to the centre.</small><form id="form"><label>Centre name<input id="nameField" required maxlength="70"></label><label>Introduction<textarea id="copy" rows="3" required maxlength="250"></textarea></label><label>Community notice<textarea id="update" rows="2" maxlength="300" placeholder="Add a short announcement"></textarea></label><details><summary>Public facilities · Assetus</summary>'+rooms.slice(1).map(([name],i)=>'<label><input type="checkbox" value="'+(i+1)+'" '+(current.rooms.includes(i+1)?'checked':'')+'>'+name+'</label>').join('')+'</details><label>Standalone site colour<select id="colour"><option value="green">Forest green</option><option value="blue">Atlantic blue</option></select></label><small>Timetable and reception details are read-only samples.</small><div class="actions"><button class="btn" value="draft">Preview draft</button><button class="btn primary" value="publish">Publish locally</button><button type="button" id="reset">Reset demo</button></div><p role="status" id="status"></p></form>')
+ $('nameField').value=current.title
+ $('copy').value=current.intro
+ $('update').value=current.notice
+ $('colour').value=current.theme
+ $('reset').onclick=()=>{try{localStorage.removeItem(key)}catch{}saved=initial;paint(saved);modal.close()}
+ $('form').onsubmit=e=>{
+ e.preventDefault()
+ const data={title:$('nameField').value.trim(),intro:$('copy').value.trim(),notice:$('update').value.trim(),rooms:Array.from($('form').querySelectorAll('input:checked'),el=>+el.value),theme:$('colour').value}
+ if(!data.title||!data.intro){$('status').textContent='Enter a name and introduction.';return}
+ if(e.submitter.value==='publish'){
+ try{localStorage.setItem(key,JSON.stringify(data))}catch{$('status').textContent='Storage unavailable. Use Preview draft instead.';return}
+ saved=data
+ }
+ paint(data);modal.close();window.scrollTo(0,0)
+ }
+}
+$('edit').onclick=editor
+paint(saved)
+timetable(0)
+</script>
+</body>
+</html>

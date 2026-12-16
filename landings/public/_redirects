@@ -41,3 +41,7 @@
 /church-hall-booking-system/          /en/church-hall-booking-system/           301
 # Bare /app -> /app/ so the SPA's <base href="/app/"> resolves its assets.
 /app            /app/                             301
+
+# Unlisted standalone design. Keep the requested URL for theme selection.
+/caherconlish-centre   /caherconlish   200
+/caherconlish-centre/  /caherconlish   200
