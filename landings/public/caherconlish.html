@@ -262,7 +262,7 @@ function enquiry(i=0,activity=-1){
  const picker='<label>'+(session?'Activity':'Space')+'<select id="choice">'+(session?'':'<option value="0">Ask reception to suggest a space</option>')+options+'</select></label>'
  const when=session?'<label>Preferred session<select id="date"></select></label><small>Based on the weekly timetable. Holidays and cancellations may apply.</small>':
  '<label>Preferred date<input type="date" id="date" min="'+today+'" required></label><div class="actions"><label>Start time<input type="time" id="start" required></label><label>End time<input type="time" id="end" required></label></div>'
- openBox(heading,'<form id="request">'+picker+when+'<label>'+(session?'Places requested':'Group size')+'<input type="number" min="1" value="1" id="size" required></label>'+(!session?'<label>Event and setup needs<input id="purpose" maxlength="160" placeholder="e.g. birthday party with catering" required></label>':'')+'<p>All times are local to Ireland. No booking is made until reception confirms.</p><button class="btn primary">Review request →</button><p role="alert" id="issue"></p></form>')
+ openBox(heading,'<div class="label">Book Online · Preview</div><p>Check your request before emailing reception. Live availability is not connected.</p><form id="request">'+picker+when+'<label>'+(session?'Places requested':'Group size')+'<input type="number" min="1" value="1" id="size" required></label>'+(!session?'<label>Event and setup needs<input id="purpose" maxlength="160" placeholder="e.g. birthday party with catering" required></label>':'')+'<p>All times are local to Ireland. No booking is made until reception confirms.</p><button class="btn primary">Review request →</button><p role="alert" id="issue"></p></form>')
  function dates(){
  const ds=schedule[+$('choice').value][0]
  const date=new Date(today+'T12:00Z')
@@ -283,10 +283,22 @@ function enquiry(i=0,activity=-1){
  const limit=choice===1?350:choice===3?50:null
  if(limit&&+$('size').value>limit){$('issue').textContent='This space holds up to '+limit+'. Choose a different space.';return}
  }
+ const draft=Array.from($('request').querySelectorAll('input,select'),el=>[el.id,el.value])
  const body=['Hello, could you confirm availability for '+name+'?',$('date').value+' · '+(session?schedule[choice][1]:$('start').value+' – '+$('end').value),'People requested: '+$('size').value,$('purpose')?.value||'','Thank you.'].join('\n')
  $('request').hidden=true
  modal.insertAdjacentHTML('beforeend','<div id="review"><p id="summary" style="white-space:pre-line"></p><b>Request only · not yet sent</b><p>Send this from your email app to info@caherconlish.net. Reception can reply to confirm or offer another time. You can also call 061 351 141.</p><div class="actions"><button id="back">← Edit</button><a id="email" class="btn primary">Open email app ↗</a></div></div>')
  $('summary').textContent=body
+ if(choice||session){
+ const demo=document.createElement('details')
+ demo.innerHTML='<summary>Try Book Online in demo mode</summary><p>Preview a sign-in and approval request. There is no live availability check. This won’t send email or hold a slot.</p><button class="btn" id="simulate">Simulate sign-in and request</button>'
+ $('review').append(demo)
+ $('simulate').onclick=()=>{
+ openBox('Book Online · Demo','<h3>Awaiting approval</h3><p id="draftDetails" style="white-space:pre-line"></p><p>Sample status only. No booking was created. '+(session?'A confirmed place would apply only to this class date.':'Reception would check the space, setup time and any deposit before confirming.')+'</p><button id="leaveDemo" class="btn">Return to enquiry</button>')
+ $('draftDetails').textContent=body
+ $('leaveDemo').onclick=()=>{enquiry(session?0:choice,session?choice:-1);for(const [id,value] of draft)$(id).value=value}
+ }
+ }
+
  $('email').href='mailto:info@caherconlish.net?subject='+encodeURIComponent('Booking request – '+name)+'&body='+encodeURIComponent(body)
  $('back').onclick=()=>{$('review').remove();$('request').hidden=false}
  modal.scrollTop=0
@@ -490,6 +502,25 @@ function visitGroup(i){
  if(isSocial(i))location.assign(groupRoute)
  else joinGroup(i)
 }
+function sportReply(date){
+ const group=groups.find(g=>g.space==='social-basketball')
+ const previous=group.requests.find(r=>r.date===date)
+ openBox('RSVP.express','<div class="label">Social Basketball · Preview</div><h3>'+escapeText(date)+'</h3><p>21:00 – 22:00 · Sports Arena</p><form id="participate"><label>Are you coming?<select id="answer"><option value="yes">Yes, I’m coming</option><option value="no">I can’t make it</option></select></label><label id="roleLabel">Your role<select id="role"><option>Player</option><option>Spectator</option></select></label><p>Demo only. A real sports RSVP requires sign-in. This saves one reply per date in this browser. No one is notified and no place or court is reserved.</p><button class="btn primary">'+(previous?'Update':'Save')+' demo RSVP</button></form>')
+ $('answer').value=previous?.answer==='no'?'no':'yes'
+ $('role').value=previous?.role==='Spectator'?'Spectator':'Player'
+ $('answer').onchange=()=>{$('roleLabel').hidden=$('answer').value==='no'}
+ $('answer').onchange()
+ $('participate').onsubmit=e=>{
+ e.preventDefault()
+ const answer=$('answer').value
+ const role=answer==='yes'?$('role').value:''
+ group.requests=group.requests.filter(r=>r.date!==date)
+ group.requests.push({date,answer,role})
+ storeGroups()
+ openBox('Demo RSVP saved','<p>'+escapeText(date)+' · '+(role||'Not attending')+'</p><p>'+(role?'Attendance only. The organiser still needs to confirm the session.':'You can change your reply from the timetable.')+'</p><button class="btn" id="changeReply">Edit reply</button>')
+ $('changeReply').onclick=()=>sportReply(date)
+ }
+}
 function socialPage(){
  const index=groups.findIndex((g,i)=>isSocial(i)&&g.state==='listed')
  document.title='Social Basketball · Caherconlish | NoticeBoard.cc preview'
@@ -508,7 +539,7 @@ function socialPage(){
  </div>
  <div style="border-radius:20px;overflow:hidden;aspect-ratio:1.75">${picture(2)}</div></div>
  <section class="split">
- <div id="sessions"><h2>Upcoming Tuesdays</h2><p>Irish local time · Proposed dates. The group needs to confirm court availability before you play.</p>
+ <div id="sessions"><h2>Upcoming Tuesdays</h2><p>Irish local time · RSVP.express preview · Proposed dates. The group needs to confirm court availability before you play.</p>
  <div id="dates"></div><div id="mine"></div></div>
  <aside class="panel"><div class="label">Hosted at</div><h3 style="margin-top:12px">Sports Arena</h3><b>The Millennium Centre</b>
  <p>The Square, Caherconlish, Co. Limerick, V94 CC60</p>
@@ -521,8 +552,8 @@ function socialPage(){
  <small>Rates supplied for this prototype. No payment is collected.</small></div>
  <aside class="panel"><label>Total players, including you<input type="number" value="8" min="1" step="1" id="players"></label><h3 id="share" aria-live="polite"></h3><small id="explain"></small></aside></section>
  <section id="terms"><h2>Group terms</h2><p>Draft for organiser review. These are sample terms for the preview.</p>
- <details open><summary>Joining a session</summary><p>A request covers one Tuesday. Wait for confirmation from the organiser before travelling. A request to join does not book the court or enrol you for future weeks.</p></details>
- <details><summary>Changes and cancellations</summary><p>Withdraw a pending request under Upcoming Tuesdays. The group still needs to set a cancellation deadline, minimum turnout and refund policy.</p></details>
+ <details open><summary>Joining a session</summary><p>An RSVP covers one Tuesday. Wait for confirmation from the organiser before travelling. A request to join does not book the court or enrol you for future weeks.</p></details>
+ <details><summary>Changes and cancellations</summary><p>Change or withdraw your reply under Upcoming Tuesdays. The group still needs to set a cancellation deadline, minimum turnout and refund policy.</p></details>
  <details><summary>Who can play?</summary><p>Age limits, ability level, equipment, player capacity and safeguarding arrangements await organiser confirmation.</p></details></section>
  <footer>Social Basketball · Independent group at the Millennium Centre · Prototype only. Photo from caherconlish.net.</footer>`
  function price(){
@@ -540,12 +571,12 @@ function socialPage(){
  const btn=document.createElement('button')
  btn.className='event'
  btn.style.gridTemplateColumns='1fr auto'
- btn.innerHTML='<span>'+date+'<small>21:00 – 22:00 · Sports Arena</small></span><span class="text">Request places →</span>'
- btn.onclick=()=>{joinGroup(index);$('sessionDate').value=date}
+ btn.innerHTML='<span>'+date+'<small>21:00 – 22:00 · Sports Arena</small></span><span class="text">RSVP →</span>'
+ btn.onclick=()=>sportReply(date)
  $('dates').append(btn)
  }
  function myRequests(){
- $('mine').innerHTML=group.requests.map((r,j)=>'<div class="panel"><b>Pending · '+escapeText(r.date)+'</b><p>'+escapeText(r.places)+' requested · Demo only</p><button class="text" data-withdraw="'+j+'">Withdraw request</button></div>').join('')
+ $('mine').innerHTML=group.requests.map((r,j)=>'<div class="panel"><b>'+escapeText(r.date)+'</b><p>'+escapeText(r.answer==='no'?'Not attending':r.role||'Pending')+' · Demo only</p><button class="text" data-withdraw="'+j+'">Withdraw reply</button></div>').join('')
  }
  $('mine').onclick=e=>{if(e.target.dataset.withdraw){group.requests.splice(+e.target.dataset.withdraw,1);localStorage.setItem(activityKey,JSON.stringify(groups));myRequests()}}
  modal.addEventListener('close',myRequests)
