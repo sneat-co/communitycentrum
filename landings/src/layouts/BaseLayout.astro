@@ -13,7 +13,7 @@
 import '../styles/tokens.css';
 import '../styles/global.css';
 import SharedLayout from '@sneat/astro/layouts/BaseLayout.astro';
-import { i18n, type LangCode } from '../i18n/languages';
+import { i18nForPage, type LangCode } from '../i18n/languages';
 import { siteMeta, getChrome } from '../i18n/site';
 import { getCopy } from '../i18n/copy';
 
@@ -35,7 +35,9 @@ interface Props {
   jsonld?: Record<string, unknown>[];
   /**
    * This page exists in one language only, so it has no hreflang cluster —
-   * see @sneat/astro's SeoHead. The per-segment SEO pages set it.
+   * see @sneat/astro's SeoHead. The per-segment SEO pages set it. The shared
+   * language switcher has no equivalent prop; `i18nForPage` sends its other
+   * locales to each locale's home instead of a missing `/<locale>/<route>`.
    */
   localeIndependent?: boolean;
 }
@@ -47,7 +49,7 @@ const { title = copy.site.seoTitle, description = copy.site.seoDescription } = A
 ---
 
 <SharedLayout
-  i18n={i18n}
+  i18n={i18nForPage(locale, localeIndependent)}
   site={siteMeta}
   chrome={getChrome(locale)}
   locale={locale}

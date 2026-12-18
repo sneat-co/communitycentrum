@@ -19,7 +19,9 @@
  * English institutions, and the French equivalent is a salle des fêtes, a
  * different segment needing its own copy rather than a translation. So the page
  * sets `localeIndependent` to suppress an hreflang cluster it has no siblings
- * for. Locale-prefixed URL, no locale alternates: both are true at once.
+ * for, and the layout sends the header language switcher's other locales to
+ * each locale's home rather than a missing `/<locale>/<slug>/`. Locale-prefixed
+ * URL, no locale alternates: both are true at once.
  *
  * Adding /fr/<french-slug> later is now a matter of adding a page under that
  * locale, with no structural change — which is the other reason this shape is
