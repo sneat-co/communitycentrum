@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/decision-specification
+format: https://specscore.org/decision-specification
 status: Draft
 ---
 
@@ -124,4 +124,4 @@ None observed yet.
 - `communitycentrum/slot-booking` — offered slots respect buffers.
 
 ---
-*This document follows the https://specscore.md/decision-specification*
+*This document follows the https://specscore.org/decision-specification*

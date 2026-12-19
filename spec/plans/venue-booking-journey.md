@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/plan-specification
+format: https://specscore.org/plan-specification
 status: Draft
 ---
 # Plan: Venue booking journey
@@ -548,4 +548,4 @@ and in the Features they affect.
   rather than the time silently not being there? Blocks nothing; affects Task 13.
 
 ---
-*This document follows the https://specscore.md/plan-specification*
+*This document follows the https://specscore.org/plan-specification*
