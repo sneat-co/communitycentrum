@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/decision-specification
+format: https://specscore.org/decision-specification
 status: Draft
 ---
 
@@ -158,4 +158,4 @@ None observed yet.
 - `communitycentrum/public-venue-calendar` — availability is published, not inferred.
 
 ---
-*This document follows the https://specscore.md/decision-specification*
+*This document follows the https://specscore.org/decision-specification*

@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/idea-specification
+format: https://specscore.org/idea-specification
 status: Draft
 ---
 
@@ -244,3 +244,6 @@ Two hard entry conditions, both external to this Idea:
 4. **Would the Xero/QuickBooks push (Tier 1.5) be better as a shared platform
    capability** than a NoticeBoard feature? Other Sneat products bill
    customers too; this may belong beside `paymentus` rather than here.
+
+---
+*This document follows the https://specscore.org/idea-specification*
