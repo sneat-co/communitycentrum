@@ -14,3 +14,7 @@
   X-Robots-Tag: noindex, nofollow, noarchive, noimageindex
 /caherconlish/social-basketball/
   X-Robots-Tag: noindex, nofollow, noarchive, noimageindex
+/app
+  X-Robots-Tag: noindex, nofollow
+/app/*
+  X-Robots-Tag: noindex, nofollow
