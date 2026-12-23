@@ -59,7 +59,7 @@ export function getChrome(locale: LangCode): SiteChrome {
         { title: c.footer.productTitle, links: c.footer.product },
         {
           title: c.footer.moreTitle,
-          links: [...c.footer.more, { label: techStackCopy[locale].footerLabel, href: '/about/tech-stack' }],
+          links: [...c.footer.more, { label: techStackCopy[locale].footerLabel, href: '/about/tech-stack/' }],
         },
       ],
       owner: fullName(locale),

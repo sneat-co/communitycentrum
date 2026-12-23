@@ -46,6 +46,8 @@ const { locale, image = '/og.png', transparentNav = false, jsonld = [], localeIn
   Astro.props;
 const copy = getCopy(locale);
 const { title = copy.site.seoTitle, description = copy.site.seoDescription } = Astro.props;
+const GOOGLE_FONTS_URL =
+  'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Montserrat:wght@400;600;700&display=swap';
 ---
 
 <SharedLayout
@@ -73,9 +75,14 @@ const { title = copy.site.seoTitle, description = copy.site.seoDescription } = A
         Cyrillic, so adding a Cyrillic locale means gating the headline face,
         not just adding a copy module. See styles/tokens.css. */}
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Montserrat:wght@400;600;700&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href={GOOGLE_FONTS_URL}
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
+    </noscript>
   </Fragment>
   <slot />
 </SharedLayout>
