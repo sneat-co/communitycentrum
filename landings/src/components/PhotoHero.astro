@@ -46,11 +46,12 @@ const { headlineBefore, headlineAccent, headlineAfter, lede, ctaPrimary, ctaSeco
     <Image
       src={photo.src}
       alt={photo.alt}
-      widths={[640, 960, 1440, 2000]}
+      widths={[480, 640, 960, 1440, 2000]}
       sizes="100vw"
       format="webp"
       quality={72}
       loading="eager"
+      decoding="sync"
       fetchpriority="high"
     />
   </div>

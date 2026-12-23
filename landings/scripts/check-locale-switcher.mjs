@@ -94,10 +94,10 @@ for (const slug of slugs) {
     // Same-locale chrome is untouched: anchors stay on the English home, and
     // the footer still points at the English segment, legal, and app routes.
     assertIncludes(rel, html, 'href="/#how-it-works"');
-    assertIncludes(rel, html, `href="/en/${slug}"`);
-    assertIncludes(rel, html, 'href="/en/privacy"');
-    assertIncludes(rel, html, 'href="/en/terms"');
-    assertIncludes(rel, html, 'href="/en/about/tech-stack"');
+    assertIncludes(rel, html, `href="/en/${slug}/"`);
+    assertIncludes(rel, html, 'href="/en/privacy/"');
+    assertIncludes(rel, html, 'href="/en/terms/"');
+    assertIncludes(rel, html, 'href="/en/about/tech-stack/"');
     assertIncludes(rel, html, 'href="/app/login"');
   });
 }
@@ -109,8 +109,8 @@ check(() => {
   assertIncludes(rel, html, 'rel="alternate"');
   assertIncludes(rel, html, 'hreflang="x-default"');
   if (canonicalPath(html, rel) !== '/') throw new Error(`${rel}: canonical is not /`);
-  assertIncludes(rel, html, 'href="/en/privacy"');
-  assertIncludes(rel, html, 'href="/en/village-hall-booking-system"');
+  assertIncludes(rel, html, 'href="/en/privacy/"');
+  assertIncludes(rel, html, 'href="/en/village-hall-booking-system/"');
 });
 
 check(() => {
@@ -122,9 +122,9 @@ check(() => {
   // segment links (those are English-only copy); the legal and anchor links
   // are the ones that would move if same-locale hrefs were rewritten.
   assertIncludes(rel, html, 'href="/pl/#how-it-works"');
-  assertIncludes(rel, html, 'href="/pl/privacy"');
-  assertIncludes(rel, html, 'href="/pl/terms"');
-  assertIncludes(rel, html, 'href="/pl/about/tech-stack"');
+  assertIncludes(rel, html, 'href="/pl/privacy/"');
+  assertIncludes(rel, html, 'href="/pl/terms/"');
+  assertIncludes(rel, html, 'href="/pl/about/tech-stack/"');
   assertIncludes(rel, html, 'href="/app/login"');
 });
 

@@ -87,9 +87,37 @@
    * added, re-check Fraunces (it has NO Cyrillic subset) and gate the headline
    * face per script rather than shipping a silent system-ui fallback.
    */
-  --brand-font-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --brand-font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --brand-font-sans: "Montserrat", "Montserrat Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --brand-font-display: "Fraunces", "Fraunces Fallback", Georgia, "Times New Roman", serif;
   --brand-radius: 14px;
   --brand-radius-pill: 999px;
   --brand-shadow: 0 14px 34px rgba(42, 33, 24, 0.14);
+}
+
+/*
+ * Metric-adjusted system fallbacks for Fraunces and Montserrat.
+ *
+ * Google Fonts loads non-blocking with display=swap, so the first paint uses a
+ * local serif/sans face until the webfont arrives. Without metric overrides,
+ * Fraunces is noticeably wider than Georgia/Noto Serif, causing the hero H1 to
+ * wrap onto an extra line on mobile and shifting .photo-hero-body upward
+ * (CLS ~0.13-0.14 on /en/village-hall-booking-system/ and /). Matching advance
+ * width and vertical metrics keeps line breaks stable across the font swap.
+ */
+@font-face {
+  font-family: "Fraunces Fallback";
+  src: local("Georgia"), local("Times New Roman"), local("Noto Serif"), local("Liberation Serif"), local("DejaVu Serif");
+  size-adjust: 114%;
+  ascent-override: 90%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Montserrat Fallback";
+  src: local("Arial"), local("Roboto"), local("Liberation Sans"), local("DejaVu Sans");
+  size-adjust: 110%;
+  ascent-override: 85%;
+  descent-override: 22%;
+  line-gap-override: 0%;
 }

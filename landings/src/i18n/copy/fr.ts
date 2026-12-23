@@ -216,8 +216,8 @@ export const fr: Copy = {
     ],
     moreTitle: 'Plus',
     more: [
-      { label: 'Confidentialité', href: '/privacy' },
-      { label: 'Conditions', href: '/terms' },
+      { label: 'Confidentialité', href: '/privacy/' },
+      { label: 'Conditions', href: '/terms/' },
     ],
     legal: { before: 'construit sur la ', link: 'plateforme Sneat', after: '.' },
   },

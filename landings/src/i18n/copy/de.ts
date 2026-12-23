@@ -217,8 +217,8 @@ export const de: Copy = {
     ],
     moreTitle: 'Mehr',
     more: [
-      { label: 'Datenschutz', href: '/privacy' },
-      { label: 'Bedingungen', href: '/terms' },
+      { label: 'Datenschutz', href: '/privacy/' },
+      { label: 'Bedingungen', href: '/terms/' },
     ],
     legal: { before: 'basiert auf der ', link: 'Sneat-Plattform', after: '.' },
   },
