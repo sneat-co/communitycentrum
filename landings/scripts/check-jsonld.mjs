@@ -81,13 +81,22 @@ function collectUrls(value, owner, out) {
   }
   if (!value || typeof value !== 'object') return;
   for (const [k, v] of Object.entries(value)) {
-    if (typeof v === 'string' && (k === 'url' || k === 'item' || k === '@id') && v.startsWith(SITE)) {
+    if (typeof v === 'string' && (k === 'url' || k === 'item' || k === '@id') && isSiteUrl(v)) {
       if (k === 'url' && SITE_LEVEL.has(owner)) continue;
       if (k === '@id' && v.includes('#')) continue;
       out.push({ key: k, url: v });
     } else if (typeof v === 'object') {
       collectUrls(v, owner, out);
     }
+  }
+}
+
+/** True only when `value` is an absolute URL whose origin is exactly SITE. */
+function isSiteUrl(value) {
+  try {
+    return new URL(value).origin === SITE;
+  } catch {
+    return false;
   }
 }
 
@@ -163,7 +172,7 @@ for (const rel of pages) {
     items.forEach((li, i) => {
       const item = typeof li.item === 'string' ? li.item : li.item?.['@id'];
       if (!item) fail(`BreadcrumbList item ${i + 1} has no URL`);
-      else if (!item.startsWith(`${SITE}/`) || !hasTrailingSlash(item)) {
+      else if (!isSiteUrl(item) || !hasTrailingSlash(item)) {
         fail(`BreadcrumbList item ${i + 1} URL lacks trailing slash: ${item}`);
       }
       if (li.position !== i + 1) fail(`BreadcrumbList position ${li.position} at index ${i}`);
