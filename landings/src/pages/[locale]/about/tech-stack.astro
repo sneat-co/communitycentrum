@@ -2,6 +2,7 @@
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { langs, localeHref, type LangCode } from "../../../i18n/languages";
 import { techStackCopy } from "../../../i18n/tech-stack";
+import { breadcrumbListJsonLd } from "../../../lib/jsonld";
 
 export function getStaticPaths() {
   return langs.map(({ code }) => ({ params: { locale: code } }));
@@ -27,7 +28,10 @@ const schema = {
 };
 ---
 
-<BaseLayout locale={locale} title={c.title} description={c.description} jsonld={[schema]}>
+<BaseLayout locale={locale} title={c.title} description={c.description} jsonld={[
+    schema,
+    breadcrumbListJsonLd(schema.breadcrumb.itemListElement.map((li) => ({ name: li.name, url: li.item }))),
+  ]}>
   <section class="section">
     <div class="container prose">
       <nav aria-label="Breadcrumb"><a href={localeHref(locale)}>{c.home}</a> / {c.h1}</nav>

@@ -7,10 +7,12 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Legal from "../../components/Legal.astro";
 import { getCopy } from "../../i18n/copy";
+import { absoluteLocaleUrl, pageBreadcrumbJsonLd } from "../../lib/jsonld";
 
 const c = getCopy("en").termsPage;
+const jsonld = [pageBreadcrumbJsonLd("en", c.eyebrow, absoluteLocaleUrl("en", "/terms/"))];
 ---
 
-<BaseLayout locale="en" title={c.seoTitle} description={c.seoDescription}>
+<BaseLayout locale="en" title={c.seoTitle} description={c.seoDescription} jsonld={jsonld}>
   <Legal locale="en" copy={c} />
 </BaseLayout>

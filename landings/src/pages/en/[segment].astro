@@ -36,6 +36,12 @@ import PricingTiers from '@sneat/astro/components/PricingTiers.astro';
 import { segments } from '../../data/segments';
 import { photos } from '../../data/photos';
 import { getCopy } from '../../i18n/copy';
+import {
+  absoluteLocaleUrl,
+  breadcrumbListJsonLd,
+  homeLabel,
+  softwareApplicationJsonLd,
+} from '../../lib/jsonld';
 
 export function getStaticPaths() {
   return segments.map((segment) => ({ params: { segment: segment.slug }, props: { segment } }));
@@ -49,7 +55,13 @@ const copy = getCopy('en');
  * questions ARE the long-tail queries this page is trying to answer, and the
  * answers are already written honestly, including the ones that say "not yet".
  */
+const segmentUrl = absoluteLocaleUrl('en', `/${segment.slug}/`);
 const jsonld = [
+  breadcrumbListJsonLd([
+    { name: homeLabel('en'), url: absoluteLocaleUrl('en') },
+    { name: segment.seoTitle.split(' — ')[0], url: segmentUrl },
+  ]),
+  softwareApplicationJsonLd('en', segment.seoDescription),
   {
     '@type': 'FAQPage',
     mainEntity: segment.faq.map((f) => ({

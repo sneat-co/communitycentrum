@@ -5,8 +5,12 @@
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Home from "../../components/Home.astro";
+import { getCopy } from "../../i18n/copy";
+import { softwareApplicationJsonLd } from "../../lib/jsonld";
+
+const jsonld = [softwareApplicationJsonLd("fr", getCopy("fr").site.seoDescription)];
 ---
 
-<BaseLayout locale="fr" transparentNav>
+<BaseLayout locale="fr" transparentNav jsonld={jsonld}>
   <Home locale="fr" />
 </BaseLayout>
