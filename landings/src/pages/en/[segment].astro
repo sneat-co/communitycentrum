@@ -50,6 +50,12 @@ export function getStaticPaths() {
 const { segment } = Astro.props;
 const copy = getCopy('en');
 
+const otherVenues = segments.filter((s) => s.slug !== segment.slug);
+const venueLabel = (seoTitle: string) => {
+  const name = seoTitle.split(' — ')[0].split(' & ')[0];
+  return name.charAt(0).toUpperCase() + name.slice(1);
+};
+
 /*
  * FAQPage structured data. Worth emitting on these pages specifically: the
  * questions ARE the long-tail queries this page is trying to answer, and the
@@ -130,6 +136,28 @@ const jsonld = [
     note={copy.rooms.note}
   />
 
+  {
+    segment.capabilities && (
+      <section id="capabilities" class="section">
+        <div class="container">
+          <div class="text-center section-head">
+            <p class="eyebrow">{segment.capabilities.eyebrow}</p>
+            <h2>{segment.capabilities.title}</h2>
+            {segment.capabilities.lede && <p>{segment.capabilities.lede}</p>}
+          </div>
+          <ul class="grid grid-2 capabilities">
+            {segment.capabilities.items.map((item) => (
+              <li class="capability">
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
   <!-- FAQ -->
   <section id="faq" class="section">
     <div class="container">
@@ -173,6 +201,22 @@ const jsonld = [
       />
     </div>
   </section>
+
+  <!-- Other venues — cross-links between the three English segment pages. -->
+  <nav class="section other-venues" aria-label="Other venues">
+    <div class="container text-center">
+      <p class="eyebrow">Other venues</p>
+      <ul>
+        {
+          otherVenues.map((s) => (
+            <li>
+              <a href={`/en/${s.slug}/`}>{venueLabel(s.seoTitle)}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </nav>
 
   <section class="section cta-band">
     <div class="container text-center">
@@ -262,5 +306,43 @@ const jsonld = [
   }
   .back a {
     color: rgba(255, 255, 255, 0.78);
+  }
+
+  .capabilities {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .capability {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--brand-radius);
+    padding: var(--space-3);
+  }
+  .capability h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.2rem;
+    margin: 0 0 0.4rem;
+  }
+  .capability p {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .other-venues {
+    padding-block: var(--space-4);
+  }
+  .other-venues ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2) var(--space-4);
+  }
+  .other-venues a {
+    font-weight: 600;
   }
 </style>

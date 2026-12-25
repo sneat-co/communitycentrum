@@ -61,6 +61,17 @@ export interface Segment {
   notes: string[];
   /** Rooms this venue actually has, named the way it names them. */
   rooms: { photo: PhotoKey; name: string; detail: string }[];
+  /**
+   * Optional practical-topics section, rendered only when present. Only the
+   * village hall page sets it, so the three segment pages stay distinct.
+   * Live features only — see the features list on the homepage.
+   */
+  capabilities?: {
+    eyebrow: string;
+    title: string;
+    lede?: string;
+    items: { title: string; text: string }[];
+  };
   faq: SegmentFaq[];
 }
 
@@ -82,15 +93,15 @@ const SHARED_FAQ: SegmentFaq[] = [
 export const segments: Segment[] = [
   {
     slug: 'village-hall-booking-system',
-    seoTitle: 'Village hall booking system — NoticeBoard.cc',
+    seoTitle: 'Village hall booking system & software — NoticeBoard.cc',
     seoDescription:
-      'A booking system and shared calendar for village halls — so the diary is not stuck in the booking secretary’s head. $15 a month per hall, whole committee included.',
+      'Village hall booking software for village hall hire management: one shared diary for trustees and keyholders. $15/month per hall, whole committee included.',
     eyebrow: 'For village halls',
     h1Before: 'A',
     h1Accent: 'village hall',
     h1After: 'booking system that outlives its booking secretary',
     lede:
-      'Most village halls are run by volunteers, and the diary usually lives with one of them. That works right up until the week they are away — or the year they stand down.',
+      'A village hall booking system keeps the hall’s diary, rooms and hirer contacts in one shared place, so any trustee can see what is booked. Most village halls are run by volunteers, and the diary usually lives with one of them. That works right up until the week they are away — or the year they stand down.',
     photo: 'mainHall',
     hook: 'Your booking secretary is a volunteer. The hall’s diary should not retire when they do.',
     notes: [
@@ -106,6 +117,30 @@ export const segments: Segment[] = [
       { photo: 'meetingRoom', name: 'Committee Room', detail: 'The small room for trustees, tutorials and clubs.' },
       { photo: 'kitchen', name: 'Kitchen', detail: 'Hired with the hall, or on its own for community meals.' },
     ],
+    capabilities: {
+      eyebrow: 'Village hall hire management',
+      title: 'What the committee gets on day one',
+      lede:
+        'Four everyday jobs a village hall committee shares out between volunteers, and how NoticeBoard.cc handles each of them today.',
+      items: [
+        {
+          title: 'One shared diary for the whole committee',
+          text: 'Trustees, the booking secretary and the keyholders all look at the same live calendar. Nobody has to pass a paper book or a spreadsheet around, or ring the one person who keeps it.',
+        },
+        {
+          title: 'Every room and facility in one place',
+          text: 'The Main Hall, the Committee Room and the Kitchen are listed once, with capacity and facilities, and every hire sits on the calendar against its room. A regular club and a one-off party wanting the same space on the same evening are easy to spot side by side.',
+        },
+        {
+          title: 'Hirers and contacts kept with the hall',
+          text: 'Club organisers, parish contacts and regular hirers are kept as the hall’s own contacts, next to the rooms and the calendar, so anyone on the committee can find who booked what and answer “is it free?” on the spot.',
+        },
+        {
+          title: 'Handovers without lost bookings, at one flat price',
+          text: 'When a booking secretary stands down, the diary stays in the hall’s own space for whoever takes over. It costs US$15 a month or US$99 a year per hall, with every trustee included and no per-person fees.',
+        },
+      ],
+    },
     faq: [
       {
         q: 'We are a charity run entirely by volunteers. Is this overkill?',
@@ -114,6 +149,22 @@ export const segments: Segment[] = [
       {
         q: 'What happens when our booking secretary stands down?',
         a: 'Nothing. The diary is in the hall’s own space rather than in a personal notebook or inbox, so the next person inherits it complete instead of rebuilding it from memory.',
+      },
+      {
+        q: 'How do we move from a paper diary or a spreadsheet to village hall booking software?',
+        a: 'Start by listing the hall’s rooms, then add the regular clubs and the hires already agreed, with their dates and rooms, to the shared calendar. From then on the diary lives in the hall’s own space, and every trustee and keyholder can check it instead of asking whoever keeps the book.',
+      },
+      {
+        q: 'Can we manage the Main Hall, the Committee Room and the Kitchen in one place?',
+        a: 'Yes. Each space is listed with its capacity and facilities, and each hire goes on the shared calendar against the room it uses. A tutorial in the Committee Room and a wedding reception in the Main Hall show up side by side, so the committee can see at a glance which rooms are taken.',
+      },
+      {
+        q: 'Can volunteer trustees and keyholders all share the hire management without extra fees?',
+        a: 'Yes. NoticeBoard.cc is priced per hall, not per person, so every trustee, the booking secretary and the keyholders can be included for US$15 a month or US$99 a year. Adding another volunteer does not change the price.',
+      },
+      {
+        q: 'What happens to the hall’s data if the committee decides to leave?',
+        a: 'The hall owns its data. The terms say you can leave whenever you like and take your data with you, and there is a 30-day money-back guarantee on the monthly plan and 90 days on the annual plan.',
       },
       ...SHARED_FAQ,
     ],
