@@ -10,7 +10,10 @@
  * Facts on this page are limited to:
  *   - NoticeBoard.cc live features and pricing on https://noticeboard.cc/
  *   - Hallmaster prices on https://www.hallmaster.co.uk/pricing/, checked
- *     28 December 2026
+ *     28 December 2026, including the Multi Venue £165 setup fee
+ *   - Hallmaster homepage 90-day free trial and “Manage Customers”
+ *   - Hallmaster village hall page: store customer information securely
+ *   - Hallmaster licence agreement §7.1: the Administrator owns the User Data
  * Public booking requests and invoicing are left out of the NoticeBoard.cc
  * column except as "Not included" in the table.
  */
@@ -28,6 +31,9 @@ const seoDescription =
 
 const pageUrl = absoluteLocaleUrl('en', '/noticeboard-vs-hallmaster/');
 const hallmasterPricingUrl = 'https://www.hallmaster.co.uk/pricing/';
+const hallmasterHomeUrl = 'https://www.hallmaster.co.uk/';
+const hallmasterVillageUrl = 'https://www.hallmaster.co.uk/where-its-used/village-hall-booking-system/';
+const hallmasterLicenceUrl = 'https://www.hallmaster.co.uk/Docs/Hallmaster-Licence-Agreement.pdf';
 
 const faq = [
   {
@@ -36,7 +42,7 @@ const faq = [
   },
   {
     q: 'How much does Hallmaster cost compared with NoticeBoard.cc?',
-    a: 'Hallmaster prices on hallmaster.co.uk/pricing, checked 28 December 2026, start at £195 per year including Value Added Tax (VAT) for the Booking System Only, per venue or organisation. NoticeBoard.cc is US$15 a month or US$99 a year per centre, with the whole team included and no per-seat charge. Each product is priced in its own currency.',
+    a: 'Hallmaster prices on hallmaster.co.uk/pricing, checked 28 December 2026, start at £195 per year including VAT for the Booking System Only, per venue or organisation. NoticeBoard.cc is US$15 a month or US$99 a year per centre, with the whole team included and no per-seat charge. Each product is priced in its own currency.',
   },
   {
     q: 'Can hirers send booking requests through NoticeBoard.cc?',
@@ -48,7 +54,7 @@ const faq = [
   },
   {
     q: 'Who is NoticeBoard.cc a better fit for?',
-    a: 'Small volunteer-run halls that mainly need one shared diary and a rooms list, with the whole team able to look without seat fees, and a monthly option at US$15 a month. If you need online requests from the public, invoicing, payments, several venues on one account, or phone support, Hallmaster is the better fit today.',
+    a: 'Small halls run by volunteers that mainly need one shared diary and a rooms list, with the whole team able to look without seat fees, and a monthly plan for US$15. If you need online requests from the public, invoicing, payments, several venues on one account, or phone support, Hallmaster is the better fit today.',
   },
 ];
 
@@ -91,7 +97,8 @@ const rows = [
   },
   {
     topic: 'Contacts',
-    hallmaster: '—',
+    hallmaster: 'Stores customer information',
+    hallmasterSource: { href: hallmasterVillageUrl, label: 'Hallmaster village hall page' },
     noticeboard: 'Members, volunteers, tutors and local groups as contacts',
   },
   {
@@ -111,22 +118,24 @@ const rows = [
   },
   {
     topic: 'Multi-venue',
-    hallmaster: 'Multi Venue System from £695.40 per year including VAT',
+    hallmaster: 'Multi Venue System from £695.40 per year including VAT, plus a one-time setup fee of £165',
     noticeboard: 'Not included — priced per centre',
   },
   {
     topic: 'Languages',
-    hallmaster: '—',
+    hallmaster: 'Not stated on Hallmaster’s pricing page',
     noticeboard: 'English, Polish, French and German',
   },
   {
     topic: 'Money-back guarantee',
-    hallmaster: '—',
+    hallmaster: 'Not stated on Hallmaster’s pricing page; 90-day free trial offered',
+    hallmasterSource: { href: hallmasterHomeUrl, label: 'Hallmaster homepage' },
     noticeboard: '30 days on monthly; 90 days on yearly',
   },
   {
     topic: 'Data ownership',
-    hallmaster: '—',
+    hallmaster: 'The customer owns its user data',
+    hallmasterSource: { href: hallmasterLicenceUrl, label: 'licence agreement' },
     noticeboard: 'The centre owns its data',
   },
 ];
@@ -151,10 +160,9 @@ const rows = [
         <h1>NoticeBoard.cc vs Hallmaster</h1>
         <p class="lede">
           A hall booking system is the diary a village hall, community centre or church hall
-          uses to record which room is hired, and when. Hallmaster is UK venue booking
-          software for village halls, community centres and church halls. NoticeBoard.cc is
-          a shared calendar, rooms list and contacts book for the same kinds of centres, so
-          the diary is not kept in one person’s head.
+          uses to record which room is hired, and when. Hallmaster is a UK system for these
+          venues. NoticeBoard.cc gives the same kinds of centres a shared calendar, rooms
+          list and contacts book, so the diary is not kept in one person’s head.
         </p>
       </div>
     </header>
@@ -164,18 +172,22 @@ const rows = [
         <h2>Who each one suits</h2>
         <p>
           Hallmaster suits a hall that wants hirers to see availability and send booking
-          requests, and that needs invoices, payment tracking, or several venues on one
-          account. Its published prices include support, training, backups and system
-          upgrades, and the booking system lists telephone and email support.
+          requests, and that needs invoices, payments through PayPal, Stripe or Square,
+          accounting software, or several venues on one account. Its yearly price includes
+          telephone and email support, training, backups and system upgrades. NoticeBoard.cc
+          does not take public booking requests or invoice hirers.
         </p>
         <p>
-          NoticeBoard.cc suits a small volunteer-run hall or a single centre whose first
-          problem is simpler: the diary lives with one person. The live product is a shared
-          calendar, a rooms list, and contacts for members, volunteers, tutors and local
-          groups. The whole team is included in one price per centre.
+          NoticeBoard.cc suits a small hall run by volunteers, or a single centre, whose
+          main problem is that the diary lives with one person. NoticeBoard.cc gives you a
+          shared calendar, a rooms list, and contacts for members, volunteers, tutors and
+          local groups, so every trustee can open the same diary. It costs US$15 a month or
+          US$99 a year per centre, with the whole team included and no seat fees. The site
+          is available in English, Polish, French and German, and the centre owns its data.
+          See the <a href="/#pricing">pricing section</a> for the two plans and the money-back guarantee.
         </p>
         <p>
-          If you are still choosing a <a href="/en/village-hall-booking-system/">village hall booking system</a>, a <a href="/en/community-centre-booking-system/">community centre booking system</a> or a <a href="/en/church-hall-booking-system/">church hall booking system</a>, those pages describe NoticeBoard.cc for each kind of venue.
+          See how NoticeBoard.cc works for a <a href="/en/village-hall-booking-system/">village hall</a>, <a href="/en/community-centre-booking-system/">community centre</a> or <a href="/en/church-hall-booking-system/">church hall</a>.
         </p>
       </div>
     </section>
@@ -185,11 +197,9 @@ const rows = [
         <div class="prose">
           <h2>Side by side</h2>
           <p>
-            Hallmaster prices as published on <a href={hallmasterPricingUrl}>hallmaster.co.uk/pricing</a>,
-            checked 28 December 2026. Prices are per year, per venue or organisation, and
-            include support, training, backups and system upgrades. They include Value Added
-            Tax (VAT). NoticeBoard.cc prices are in US dollars, as shown on the <a href="/#pricing">pricing section</a>.
-            A dash means that detail is not stated on the Hallmaster pricing page.
+            Hallmaster prices are from <a href={hallmasterPricingUrl}>hallmaster.co.uk/pricing</a>,
+            checked 28 December 2026. They are annual prices per venue or organisation and
+            include Value Added Tax (VAT). NoticeBoard.cc prices are in US dollars; see the <a href="/#pricing">pricing section</a>.
           </p>
         </div>
         <p class="table-hint">On a narrow screen, swipe the table sideways to see both products.</p>
@@ -210,7 +220,15 @@ const rows = [
                 rows.map((row) => (
                   <tr>
                     <th scope="row">{row.topic}</th>
-                    <td>{row.hallmaster}</td>
+                    <td>
+                      {row.hallmaster}
+                      {row.hallmasterSource && (
+                        <>
+                          {' '}
+                          (<a href={row.hallmasterSource.href}>{row.hallmasterSource.label}</a>)
+                        </>
+                      )}
+                    </td>
                     <td>{row.noticeboard}</td>
                   </tr>
                 ))
@@ -218,47 +236,16 @@ const rows = [
             </tbody>
           </table>
         </div>
-        <p class="price-note">
-          Hallmaster prices as published on <a href={hallmasterPricingUrl}>hallmaster.co.uk/pricing</a>,
-          checked 28 December 2026.
-        </p>
         <ul class="price-list">
           <li>Booking System Only: £195 per year including VAT.</li>
           <li>Booking &amp; Invoicing System: £279 per year including VAT.</li>
-          <li>Multi Venue System: from £695.40 per year including VAT.</li>
+          <li>Multi Venue System: from £695.40 per year including VAT, plus a one-time setup fee of £165.</li>
           <li>
             Optional Payment Integration (PayPal, Stripe or Square) and Accounting Software
             Integration: £30 a year including VAT each, and each requires the invoicing
             module.
           </li>
         </ul>
-      </div>
-    </section>
-
-    <section class="section" id="when-hallmaster">
-      <div class="container prose">
-        <h2>When Hallmaster is the better fit</h2>
-        <p>
-          Choose Hallmaster if hirers need to send booking requests themselves, if you
-          invoice people for hall hire, or if you want payments through PayPal, Stripe or
-          Square, or a link to accounting software. It is also the better fit if one
-          organisation runs several venues and needs them on one account, or if you want
-          telephone support as part of the yearly fee. Those jobs are part of Hallmaster
-          today. NoticeBoard.cc does not take public booking requests or invoice hirers.
-        </p>
-      </div>
-    </section>
-
-    <section class="section" id="when-noticeboard">
-      <div class="container prose">
-        <h2>When NoticeBoard.cc is the better fit</h2>
-        <p>
-          Choose NoticeBoard.cc if you run a small volunteer-run hall and mainly need one
-          shared diary and a rooms list that every trustee can open. The whole team is
-          included, with no seat fees, and there is a monthly option at US$15 a month as
-          well as US$99 a year. The site is available in English, Polish, French and German,
-          and the centre owns its data. See the <a href="/#pricing">pricing section</a> for the two plans and the money-back guarantee.
-        </p>
       </div>
     </section>
 
@@ -285,7 +272,7 @@ const rows = [
       <div class="container">
         <div class="text-center section-head">
           <p class="eyebrow">Questions</p>
-          <h2>Hallmaster alternatives, answered plainly</h2>
+          <h2>Questions about NoticeBoard.cc and Hallmaster</h2>
         </div>
         <dl class="faq">
           {
