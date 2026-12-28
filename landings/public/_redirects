@@ -39,6 +39,9 @@
 /community-centre-booking-system/     /en/community-centre-booking-system/      301
 /church-hall-booking-system           /en/church-hall-booking-system/           301
 /church-hall-booking-system/          /en/church-hall-booking-system/           301
+# English-only Hallmaster comparison, same unprefixed → /en/<slug>/ pattern.
+/noticeboard-vs-hallmaster            /en/noticeboard-vs-hallmaster/            301
+/noticeboard-vs-hallmaster/           /en/noticeboard-vs-hallmaster/            301
 # Bare /app -> /app/ so the SPA's <base href="/app/"> resolves its assets.
 /app            /app/                             301
 

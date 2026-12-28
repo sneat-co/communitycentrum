@@ -137,6 +137,7 @@ for (const rel of pages) {
   const faqs = nodes.filter((n) => hasType(n, 'FAQPage'));
   const isHome = HOMES.has(rel);
   const isSegment = /^en\/[a-z-]+-booking-system\/index\.html$/.test(rel);
+  const isComparison = rel === 'en/noticeboard-vs-hallmaster/index.html';
 
   if (containsKey(nodes, ['aggregateRating', 'review', 'reviews'])) {
     fail('unexpected aggregateRating/review in JSON-LD');
@@ -164,6 +165,12 @@ for (const rel of pages) {
   if (isSegment) {
     if (!faqs.length) fail('segment page missing FAQPage');
     if (!crumbs.length) fail('segment page missing BreadcrumbList');
+  }
+
+  if (isComparison) {
+    if (!faqs.length) fail('comparison page missing FAQPage');
+    if (!crumbs.length) fail('comparison page missing BreadcrumbList');
+    if (!apps.length) fail('comparison page missing SoftwareApplication');
   }
 
   for (const crumb of crumbs) {

@@ -1,0 +1,454 @@
+---
+/**
+ * English-only comparison: NoticeBoard.cc vs Hallmaster.
+ *
+ * Served at /en/noticeboard-vs-hallmaster/, like the segment pages. Hallmaster
+ * is a UK product and the comparison is written in British English, so there
+ * are no /pl/, /fr/ or /de/ siblings. `localeIndependent` suppresses hreflang
+ * and sends the language switcher to each locale's home.
+ *
+ * Facts on this page are limited to:
+ *   - NoticeBoard.cc live features and pricing on https://noticeboard.cc/
+ *   - Hallmaster prices on https://www.hallmaster.co.uk/pricing/, checked
+ *     28 December 2026
+ * Public booking requests and invoicing are left out of the NoticeBoard.cc
+ * column except as "Not included" in the table.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  absoluteLocaleUrl,
+  breadcrumbListJsonLd,
+  homeLabel,
+  softwareApplicationJsonLd,
+} from '../../lib/jsonld';
+
+const seoTitle = 'NoticeBoard.cc vs Hallmaster — a Hallmaster alternative';
+const seoDescription =
+  'Hallmaster alternative for village halls and community centres: NoticeBoard.cc keeps one shared diary and rooms list, at a flat US$15 a month per centre.';
+
+const pageUrl = absoluteLocaleUrl('en', '/noticeboard-vs-hallmaster/');
+const hallmasterPricingUrl = 'https://www.hallmaster.co.uk/pricing/';
+
+const faq = [
+  {
+    q: 'Is NoticeBoard.cc a Hallmaster alternative?',
+    a: 'It can be, if what you need is one shared diary, a rooms list and a contacts book for a single hall or centre. Hallmaster is UK venue booking software that also takes online booking requests from the public, invoices hirers, and offers payment and accounting integrations. NoticeBoard.cc does not do those jobs today.',
+  },
+  {
+    q: 'How much does Hallmaster cost compared with NoticeBoard.cc?',
+    a: 'Hallmaster prices on hallmaster.co.uk/pricing, checked 28 December 2026, start at £195 per year including Value Added Tax (VAT) for the Booking System Only, per venue or organisation. NoticeBoard.cc is US$15 a month or US$99 a year per centre, with the whole team included and no per-seat charge. Each product is priced in its own currency.',
+  },
+  {
+    q: 'Can hirers send booking requests through NoticeBoard.cc?',
+    a: 'No. NoticeBoard.cc does not take public booking requests today. The shared calendar is for the people who run the centre, so anyone on the team can see whether a room is free. Hallmaster’s booking system includes integration with your own website and a real-time availability calendar.',
+  },
+  {
+    q: 'Does NoticeBoard.cc invoice hirers or take payments?',
+    a: 'No. Invoicing and payment integrations are not included. Hallmaster’s Booking & Invoicing System is £279 per year including VAT, and Payment Integration or Accounting Software Integration is £30 a year including VAT each, and each requires the invoicing module.',
+  },
+  {
+    q: 'Who is NoticeBoard.cc a better fit for?',
+    a: 'Small volunteer-run halls that mainly need one shared diary and a rooms list, with the whole team able to look without seat fees, and a monthly option at US$15 a month. If you need online requests from the public, invoicing, payments, several venues on one account, or phone support, Hallmaster is the better fit today.',
+  },
+];
+
+const jsonld = [
+  breadcrumbListJsonLd([
+    { name: homeLabel('en'), url: absoluteLocaleUrl('en') },
+    { name: 'NoticeBoard.cc vs Hallmaster', url: pageUrl },
+  ]),
+  softwareApplicationJsonLd('en', seoDescription),
+  {
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+
+const rows = [
+  {
+    topic: 'Price',
+    hallmaster: 'From £195 per year including VAT (Booking System Only)',
+    noticeboard: 'US$15 a month, or US$99 a year',
+  },
+  {
+    topic: 'Billing',
+    hallmaster: 'Per year, per venue or organisation',
+    noticeboard: 'Monthly or yearly, per centre; whole team included',
+  },
+  {
+    topic: 'Rooms',
+    hallmaster: 'Unlimited rooms per venue',
+    noticeboard: 'Halls, studios, meeting rooms and the kitchen, with capacity and facilities',
+  },
+  {
+    topic: 'Shared calendar',
+    hallmaster: 'Real-time availability calendar',
+    noticeboard: 'One shared calendar the whole team sees',
+  },
+  {
+    topic: 'Contacts',
+    hallmaster: '—',
+    noticeboard: 'Members, volunteers, tutors and local groups as contacts',
+  },
+  {
+    topic: 'Public booking requests',
+    hallmaster: 'Yes — integration with your own website; unlimited bookings',
+    noticeboard: 'Not included',
+  },
+  {
+    topic: 'Invoicing',
+    hallmaster: 'On the Booking & Invoicing System (£279 per year including VAT)',
+    noticeboard: 'Not included',
+  },
+  {
+    topic: 'Payments',
+    hallmaster: 'Optional Payment Integration (PayPal, Stripe or Square), £30 a year including VAT; needs invoicing',
+    noticeboard: 'Not included',
+  },
+  {
+    topic: 'Multi-venue',
+    hallmaster: 'Multi Venue System from £695.40 per year including VAT',
+    noticeboard: 'Not included — priced per centre',
+  },
+  {
+    topic: 'Languages',
+    hallmaster: '—',
+    noticeboard: 'English, Polish, French and German',
+  },
+  {
+    topic: 'Money-back guarantee',
+    hallmaster: '—',
+    noticeboard: '30 days on monthly; 90 days on yearly',
+  },
+  {
+    topic: 'Data ownership',
+    hallmaster: '—',
+    noticeboard: 'The centre owns its data',
+  },
+];
+---
+
+<BaseLayout
+  locale="en"
+  title={seoTitle}
+  description={seoDescription}
+  jsonld={jsonld}
+  localeIndependent
+>
+  <article class="compare">
+    <header class="section compare-hero">
+      <div class="container prose">
+        <nav class="crumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true"> › </span>
+          <span>NoticeBoard.cc vs Hallmaster</span>
+        </nav>
+        <p class="eyebrow">Hallmaster alternative</p>
+        <h1>NoticeBoard.cc vs Hallmaster</h1>
+        <p class="lede">
+          A hall booking system is the diary a village hall, community centre or church hall
+          uses to record which room is hired, and when. Hallmaster is UK venue booking
+          software for village halls, community centres and church halls. NoticeBoard.cc is
+          a shared calendar, rooms list and contacts book for the same kinds of centres, so
+          the diary is not kept in one person’s head.
+        </p>
+      </div>
+    </header>
+
+    <section class="section" id="who-each-suits">
+      <div class="container prose">
+        <h2>Who each one suits</h2>
+        <p>
+          Hallmaster suits a hall that wants hirers to see availability and send booking
+          requests, and that needs invoices, payment tracking, or several venues on one
+          account. Its published prices include support, training, backups and system
+          upgrades, and the booking system lists telephone and email support.
+        </p>
+        <p>
+          NoticeBoard.cc suits a small volunteer-run hall or a single centre whose first
+          problem is simpler: the diary lives with one person. The live product is a shared
+          calendar, a rooms list, and contacts for members, volunteers, tutors and local
+          groups. The whole team is included in one price per centre.
+        </p>
+        <p>
+          If you are still choosing a <a href="/en/village-hall-booking-system/">village hall booking system</a>, a <a href="/en/community-centre-booking-system/">community centre booking system</a> or a <a href="/en/church-hall-booking-system/">church hall booking system</a>, those pages describe NoticeBoard.cc for each kind of venue.
+        </p>
+      </div>
+    </section>
+
+    <section class="section soft" id="side-by-side">
+      <div class="container">
+        <div class="prose">
+          <h2>Side by side</h2>
+          <p>
+            Hallmaster prices as published on <a href={hallmasterPricingUrl}>hallmaster.co.uk/pricing</a>,
+            checked 28 December 2026. Prices are per year, per venue or organisation, and
+            include support, training, backups and system upgrades. They include Value Added
+            Tax (VAT). NoticeBoard.cc prices are in US dollars, as shown on the <a href="/#pricing">pricing section</a>.
+            A dash means that detail is not stated on the Hallmaster pricing page.
+          </p>
+        </div>
+        <p class="table-hint">On a narrow screen, swipe the table sideways to see both products.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="NoticeBoard.cc compared with Hallmaster">
+          <table>
+            <caption class="visually-hidden">
+              NoticeBoard.cc compared with Hallmaster
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col"> </th>
+                <th scope="col">Hallmaster</th>
+                <th scope="col">NoticeBoard.cc</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                rows.map((row) => (
+                  <tr>
+                    <th scope="row">{row.topic}</th>
+                    <td>{row.hallmaster}</td>
+                    <td>{row.noticeboard}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="price-note">
+          Hallmaster prices as published on <a href={hallmasterPricingUrl}>hallmaster.co.uk/pricing</a>,
+          checked 28 December 2026.
+        </p>
+        <ul class="price-list">
+          <li>Booking System Only: £195 per year including VAT.</li>
+          <li>Booking &amp; Invoicing System: £279 per year including VAT.</li>
+          <li>Multi Venue System: from £695.40 per year including VAT.</li>
+          <li>
+            Optional Payment Integration (PayPal, Stripe or Square) and Accounting Software
+            Integration: £30 a year including VAT each, and each requires the invoicing
+            module.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="when-hallmaster">
+      <div class="container prose">
+        <h2>When Hallmaster is the better fit</h2>
+        <p>
+          Choose Hallmaster if hirers need to send booking requests themselves, if you
+          invoice people for hall hire, or if you want payments through PayPal, Stripe or
+          Square, or a link to accounting software. It is also the better fit if one
+          organisation runs several venues and needs them on one account, or if you want
+          telephone support as part of the yearly fee. Those jobs are part of Hallmaster
+          today. NoticeBoard.cc does not take public booking requests or invoice hirers.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="when-noticeboard">
+      <div class="container prose">
+        <h2>When NoticeBoard.cc is the better fit</h2>
+        <p>
+          Choose NoticeBoard.cc if you run a small volunteer-run hall and mainly need one
+          shared diary and a rooms list that every trustee can open. The whole team is
+          included, with no seat fees, and there is a monthly option at US$15 a month as
+          well as US$99 a year. The site is available in English, Polish, French and German,
+          and the centre owns its data. See the <a href="/#pricing">pricing section</a> for the two plans and the money-back guarantee.
+        </p>
+      </div>
+    </section>
+
+    <section class="section soft" id="switching">
+      <div class="container prose">
+        <h2>Switching from a paper diary or another system</h2>
+        <p>
+          If you move the diary into NoticeBoard.cc, start with the jobs that are live
+          today:
+        </p>
+        <ol>
+          <li>List the rooms you hire out, with capacity and facilities.</li>
+          <li>Add the regular hires to the shared calendar, against the room they use.</li>
+          <li>Add the people and organisations you already deal with as contacts.</li>
+        </ol>
+        <p>
+          After that, anyone on the team can answer “is it free?” from the same calendar,
+          instead of ringing the person who keeps the book.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="text-center section-head">
+          <p class="eyebrow">Questions</p>
+          <h2>Hallmaster alternatives, answered plainly</h2>
+        </div>
+        <dl class="faq">
+          {
+            faq.map((f) => (
+              <div class="faq-item">
+                <dt>{f.q}</dt>
+                <dd>{f.a}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </section>
+
+    <nav class="section other-venues" aria-label="Related pages">
+      <div class="container text-center">
+        <p class="eyebrow">On this site</p>
+        <ul>
+          <li><a href="/en/village-hall-booking-system/">Village hall booking system</a></li>
+          <li><a href="/en/community-centre-booking-system/">Community centre booking system</a></li>
+          <li><a href="/en/church-hall-booking-system/">Church hall booking system</a></li>
+          <li><a href="/#pricing">Pricing</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <section class="section cta-band">
+      <div class="container text-center">
+        <h2>Get the diary out of one person’s head</h2>
+        <p>Set up your centre with a shared calendar, a rooms list and contacts the whole team can see.</p>
+        <a class="btn btn-primary" href="/app/login">Get started</a>
+        <p class="back"><a href="/">← NoticeBoard.cc home</a></p>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .compare-hero {
+    padding-bottom: var(--space-3);
+  }
+  .prose {
+    max-width: 46rem;
+  }
+  .prose h1 {
+    font-size: clamp(1.9rem, 5vw, 2.6rem);
+  }
+  .prose h2 {
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+  }
+  .lede {
+    font-size: 1.1rem;
+  }
+  .crumb {
+    margin-bottom: var(--space-3);
+    font-size: 0.95rem;
+  }
+  .table-hint {
+    display: none;
+    max-width: 46rem;
+    margin-top: var(--space-2);
+    font-size: 0.95rem;
+  }
+  @media (max-width: 720px) {
+    .table-hint {
+      display: block;
+    }
+  }
+  .table-wrap {
+    overflow-x: auto;
+    margin-top: var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--brand-radius);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 40rem;
+  }
+  th,
+  td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  thead th {
+    font-family: var(--font-display);
+    font-weight: 600;
+    background: var(--color-soft);
+  }
+  tbody th {
+    font-weight: 600;
+    width: 12rem;
+    color: var(--color-text);
+  }
+  td {
+    color: var(--color-text-muted);
+  }
+  .price-note,
+  .price-list {
+    max-width: 46rem;
+    margin-top: var(--space-3);
+  }
+  .price-list {
+    padding-left: 1.2rem;
+    color: var(--color-text-muted);
+  }
+  .faq {
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+  .faq-item + .faq-item {
+    margin-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-3);
+  }
+  .faq dt {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.15rem;
+    margin-bottom: 0.4rem;
+  }
+  .faq dd {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+  .other-venues {
+    padding-block: var(--space-4);
+  }
+  .other-venues ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2) var(--space-4);
+  }
+  .other-venues a {
+    font-weight: 600;
+  }
+  .cta-band {
+    background: var(--brand-ink);
+    text-align: center;
+  }
+  .cta-band h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: #fff;
+  }
+  .cta-band p {
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .cta-band .btn {
+    margin-top: var(--space-1);
+  }
+  .back {
+    margin-top: var(--space-3);
+    font-size: 0.9rem;
+  }
+  .back a {
+    color: rgba(255, 255, 255, 0.78);
+  }
+</style>
