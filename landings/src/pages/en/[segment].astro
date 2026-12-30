@@ -55,11 +55,14 @@ const venueLabel = (seoTitle: string) => {
   const name = seoTitle.split(' — ')[0].split(' & ')[0];
   return name.charAt(0).toUpperCase() + name.slice(1);
 };
+const howItWorks = segment.howItWorks ?? copy.howItWorks;
+const roomsLede = segment.roomsCopy?.lede ?? copy.rooms.lede;
+const roomsNote = segment.roomsCopy?.note ?? copy.rooms.note;
 
 /*
  * FAQPage structured data. Worth emitting on these pages specifically: the
  * questions ARE the long-tail queries this page is trying to answer, and the
- * answers are already written honestly, including the ones that say "not yet".
+ * visible FAQ and this JSON-LD are generated from the same `segment.faq` list.
  */
 const segmentUrl = absoluteLocaleUrl('en', `/${segment.slug}/`);
 const jsonld = [
@@ -96,6 +99,7 @@ const jsonld = [
     ctaSecondary={{ label: copy.site.ctaSecondary, href: '#how-it-works' }}
     microcopy={copy.site.microcopy}
     photo={photos[segment.photo]}
+    compact={segment.slug === 'community-centre-booking-system'}
   />
 
   <PainPoints
@@ -105,16 +109,16 @@ const jsonld = [
     conclusion={segment.hook}
   />
 
-  <!-- How it works — the remedy is the same everywhere, so it is shared copy. -->
+  <!-- How it works — shared copy unless a segment supplies its own live-only steps. -->
   <section id="how-it-works" class="section">
     <div class="container">
       <div class="text-center section-head">
-        <p class="eyebrow">{copy.howItWorks.eyebrow}</p>
-        <h2>{copy.howItWorks.title}</h2>
+        <p class="eyebrow">{howItWorks.eyebrow}</p>
+        <h2>{howItWorks.title}</h2>
       </div>
       <ol class="grid grid-4 steps">
         {
-          copy.howItWorks.steps.map((s, i) => (
+          howItWorks.steps.map((s, i) => (
             <li class="step">
               <span class="step-num" aria-hidden="true">{i + 1}</span>
               <h3>{s.title}</h3>
@@ -131,9 +135,9 @@ const jsonld = [
   <RoomGallery
     eyebrow={copy.rooms.eyebrow}
     title="The rooms you hire out"
-    lede={copy.rooms.lede}
+    lede={roomsLede}
     rooms={segment.rooms}
-    note={copy.rooms.note}
+    note={roomsNote}
   />
 
   {
@@ -206,6 +210,13 @@ const jsonld = [
   <nav class="section other-venues" aria-label="Other venues">
     <div class="container text-center">
       <p class="eyebrow">Other venues</p>
+      <p class="other-venues-lede">
+        {
+          segment.slug === 'community-centre-booking-system'
+            ? 'If you run a village hall or a church hall, those pages cover the same product for those venues.'
+            : 'If you run a community centre, that page covers the same product for a staffed centre with several rooms.'
+        }
+      </p>
       <ul>
         {
           otherVenues.map((s) => (
@@ -332,6 +343,11 @@ const jsonld = [
 
   .other-venues {
     padding-block: var(--space-4);
+  }
+  .other-venues-lede {
+    max-width: 46rem;
+    margin: 0 auto var(--space-2);
+    color: var(--color-text-muted);
   }
   .other-venues ul {
     list-style: none;
