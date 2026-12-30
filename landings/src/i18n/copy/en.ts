@@ -214,6 +214,7 @@ export const en: Copy = {
       { label: 'For village halls', href: '/village-hall-booking-system/' },
       { label: 'For community centres', href: '/community-centre-booking-system/' },
       { label: 'For church halls', href: '/church-hall-booking-system/' },
+      { label: 'Compare with Hallmaster', href: '/noticeboard-vs-hallmaster/' },
       { label: 'Features', href: '#features' },
       { label: 'Pricing', href: '#pricing' },
       { label: 'Sign in', href: '/app/login' },

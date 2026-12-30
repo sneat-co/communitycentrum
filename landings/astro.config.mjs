@@ -25,11 +25,13 @@ export default defineConfig({
         site: SITE_URL,
         locales: ["en", "pl", "fr", "de"],
         defaultLocale: "en",
-        // The per-segment SEO pages exist in English only — "village hall" and
-        // "church hall" are English institutions, so there are no siblings to
-        // advertise. Must stay in step with `localeIndependent` on the page
-        // itself; a page whose head and sitemap disagree is its own error.
-        localeIndependent: [/-booking-system\/?$/],
+        // The per-segment SEO pages and the Hallmaster comparison exist in
+        // English only — "village hall" and "church hall" are English
+        // institutions, and the comparison is written for that UK product — so
+        // there are no siblings to advertise. Must stay in step with
+        // `localeIndependent` on the page itself; a page whose head and sitemap
+        // disagree is its own error.
+        localeIndependent: [/-booking-system\/?$/, /noticeboard-vs-hallmaster\/?$/],
       }),
     ),
   ],

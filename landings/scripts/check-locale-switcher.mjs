@@ -77,6 +77,7 @@ const slugs = [
   'village-hall-booking-system',
   'community-centre-booking-system',
   'church-hall-booking-system',
+  'noticeboard-vs-hallmaster',
 ];
 
 for (const slug of slugs) {
@@ -111,6 +112,7 @@ check(() => {
   if (canonicalPath(html, rel) !== '/') throw new Error(`${rel}: canonical is not /`);
   assertIncludes(rel, html, 'href="/en/privacy/"');
   assertIncludes(rel, html, 'href="/en/village-hall-booking-system/"');
+  assertIncludes(rel, html, 'href="/en/noticeboard-vs-hallmaster/"');
 });
 
 check(() => {

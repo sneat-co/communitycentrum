@@ -190,7 +190,7 @@ against the Workers request quota.
 | `/app/*` with a file (JS, CSS, assets, `/app/`) | that file from `dist/app/` |
 | `/app/<deep link>` with no file | SPA fallback: `dist/index.html` (the app shell), 200, URL kept |
 | legacy root deep link (`/login`, `/space/...`) | same fallback; a one-line script in the shell sends it to `/app/<path>` |
-| `/en`, `/privacy`, `/terms`, the three `*-booking-system` pages, `/pwa/*`, `/app` | 301s in `landings/public/_redirects` |
+| `/en`, `/privacy`, `/terms`, the three `*-booking-system` pages, `/noticeboard-vs-hallmaster`, `/pwa/*`, `/app` | 301s in `landings/public/_redirects` |
 | `/__/*` (Firebase Auth handler) | **not this deployment**: zone routes send it to the shared `sneat-firebase-auth-proxy` Worker. Never list `/__` in `_redirects`. |
 | `www.noticeboard.cc` | zone Redirect Rule to the apex |
 
