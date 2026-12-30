@@ -180,7 +180,7 @@ export const segments: Segment[] = [
     h1Accent: 'community centre',
     h1After: 'booking system your whole team can answer from',
     lede:
-      'A community centre booking system is one shared diary of which rooms are in use and when. NoticeBoard.cc puts that calendar, your room list and your contacts where reception, the manager and the caretaker can all see them.',
+      'A community centre booking system keeps the centre’s events, rooms and contacts in one place, so staff aren’t relying on one person’s diary. With NoticeBoard.cc, reception, the manager and the caretaker can all open the same calendar, room list and contacts.',
     photo: 'hero',
     hook: 'Three people answer the phone. They should not have to ask each other.',
     notes: [
@@ -201,8 +201,8 @@ export const segments: Segment[] = [
     ],
     capabilities: {
       eyebrow: 'For your whole team',
-      title: 'What the staff can see on day one',
-      lede: 'Four things a busy centre needs every day.',
+      title: 'What your team can see',
+      lede: 'Everyone at the centre works from the same information.',
       items: [
         {
           title: 'One shared calendar',
@@ -232,12 +232,8 @@ export const segments: Segment[] = [
         a: 'The shared calendar shows every room side by side, so the empty Thursday afternoon is visible rather than something you find out about afterwards. Reporting on utilisation over time is not built yet.',
       },
       {
-        q: 'Is a neighbourhood centre booking system the same thing?',
-        a: 'Yes. A neighbourhood centre and a community centre are the same kind of local venue under two names. This community centre booking system is for that venue: one shared calendar, the centre’s rooms and the centre’s contacts, open to the whole staff.',
-      },
-      {
-        q: 'Can reception and the manager both see which rooms are booked?',
-        a: 'Yes. Anyone signed in as a member of the centre can open the shared calendar and the room list. Reception can check what is on without asking the manager, and the manager can check without asking reception.',
+        q: 'Can reception and the manager see the same calendar?',
+        a: 'Yes. Anyone signed in as a member of the centre can open the shared calendar and the room list.',
       },
       ...SHARED_FAQ,
     ],
