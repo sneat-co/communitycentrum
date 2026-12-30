@@ -174,7 +174,7 @@ export const segments: Segment[] = [
     slug: 'community-centre-booking-system',
     seoTitle: 'Community centre booking system — NoticeBoard.cc',
     seoDescription:
-      'A community centre booking system your whole team can see: one shared calendar, room list and contacts for US$15 a month per centre.',
+      'A booking system and shared calendar for community centres — so every member of staff can answer “is the hall free?”. $15 a month per centre, whole team included.',
     eyebrow: 'For community centres',
     h1Before: 'A',
     h1Accent: 'community centre',
