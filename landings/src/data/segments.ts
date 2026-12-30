@@ -73,24 +73,6 @@ export interface Segment {
     lede?: string;
     items: { title: string; text: string }[];
   };
-  /**
-   * Optional override of the shared "how it works" steps. Used when a page
-   * must describe only what the live app can do today, without changing the
-   * homepage or the other segment pages.
-   */
-  howItWorks?: {
-    eyebrow: string;
-    title: string;
-    steps: { title: string; text: string }[];
-  };
-  /**
-   * Optional override of the shared rooms gallery lede and note, for the same
-   * reason as `howItWorks`.
-   */
-  roomsCopy?: {
-    lede: string;
-    note: string;
-  };
   faq: SegmentFaq[];
 }
 
@@ -192,13 +174,13 @@ export const segments: Segment[] = [
     slug: 'community-centre-booking-system',
     seoTitle: 'Community centre booking system — NoticeBoard.cc',
     seoDescription:
-      'Community centre booking system for staffed centres: one shared calendar, the room list and contacts. US$15 a month per centre, whole team included.',
+      'A community centre booking system your whole team can see: one shared calendar, room list and contacts for US$15 a month per centre.',
     eyebrow: 'For community centres',
     h1Before: 'A',
     h1Accent: 'community centre',
     h1After: 'booking system your whole team can answer from',
     lede:
-      'A community centre booking system is the shared diary of which rooms are in use and when, so reception, the manager and the caretaker can all see what is on. A neighbourhood centre booking system is the same tool under the name many councils and residents use. Community centre room booking is matching a club, class or one-off hire to a hall, studio or meeting room. Community centre venue management is keeping that diary, the room list and the centre’s people in one place the whole team can open. In the United States people often call this a community center booking system.',
+      'A community centre booking system is one shared diary of which rooms are in use and when. NoticeBoard.cc puts that calendar, your room list and your contacts where reception, the manager and the caretaker can all see them.',
     photo: 'hero',
     hook: 'Three people answer the phone. They should not have to ask each other.',
     notes: [
@@ -217,60 +199,37 @@ export const segments: Segment[] = [
       { photo: 'classroom', name: 'Classroom', detail: 'Craft, courses and children’s activities.' },
       { photo: 'kitchen', name: 'Kitchen', detail: 'Community meals, catering and volunteer sessions.' },
     ],
-    howItWorks: {
-      eyebrow: 'The remedy',
-      title: 'Get the diary out of one person’s head',
-      steps: [
-        {
-          title: 'Open the centre’s rooms',
-          text: 'Halls, studios, meeting rooms and the kitchen registered for the centre sit in one list. Anyone on the staff can open a room and see its name and details.',
-        },
-        {
-          title: 'Check the shared calendar',
-          text: 'Upcoming events and the weekly schedule sit on one calendar the whole team can open, so a class, a club night and a one-off hire are visible in the same place.',
-        },
-        {
-          title: '“Is it free?” stops needing one person',
-          text: 'Reception, the manager and the caretaker can all look at the same diary, without finding whoever usually keeps it.',
-        },
-        {
-          title: 'Keep people with the centre',
-          text: 'Members, staff, tutors and partner organisations stay in the centre’s own contacts, next to the rooms and the calendar.',
-        },
-      ],
-    },
-    roomsCopy: {
-      lede: 'A community centre usually hires more than one space. These are the kinds of rooms a busy centre runs side by side.',
-      note: 'The photographs show typical community-centre rooms. In the app, staff open the centre’s own room list.',
-    },
     capabilities: {
-      eyebrow: 'Community centre venue management',
+      eyebrow: 'For your whole team',
       title: 'What the staff can see on day one',
-      lede:
-        'Four everyday jobs at a staffed centre, and how NoticeBoard.cc handles each of them today.',
+      lede: 'Four things a busy centre needs every day.',
       items: [
         {
-          title: 'One shared calendar for the whole staff',
-          text: 'Reception, the manager and the caretaker all look at the same live calendar: upcoming events and the weekly schedule. Nobody has to ring the one person who keeps the diary to answer “is the hall free?”.',
+          title: 'One shared calendar',
+          text: 'Upcoming events and the weekly schedule sit on one calendar the whole team can open.',
         },
         {
           title: 'The centre’s rooms in one list',
-          text: 'Rooms registered for the centre appear together. Open a room to see its name and details. The Main Hall, Sports Hall, Studio, Meeting Room, Classroom and Kitchen are the kinds of spaces a community centre typically hires, and the whole team can see the same list.',
+          text: 'Rooms registered for the centre appear together. Open a room to see its name and details.',
         },
         {
-          title: 'People and organisations kept with the centre',
-          text: 'Members, staff, tutors and partner organisations sit in the centre’s contacts, next to the rooms and the calendar, so the person on reception can see who the centre already knows.',
+          title: 'People and organisations',
+          text: 'Members, staff, tutors and partner organisations sit in the centre’s contacts, next to the rooms and the calendar.',
         },
         {
-          title: 'One flat price for the whole team',
-          text: 'It costs US$15 a month or US$99 a year per centre, with reception, the caretaker, the manager and every trustee included and no per-person fees. There is a 30-day money-back guarantee on the monthly plan and 90 days on the annual plan.',
+          title: 'One flat price',
+          text: 'It costs US$15 a month or US$99 a year per centre, with the whole team included.',
         },
       ],
     },
     faq: [
       {
         q: 'We have several staff. Do we pay per person?',
-        a: 'No. Pricing is per centre, so reception, the caretaker, the manager and every trustee can all be on it for the same price. Charging per seat would work against the point of a shared diary.',
+        a: 'No. Pricing is per centre, so reception, the caretaker, the manager and every trustee can all be on it for the same price. Charging per seat would work directly against the thing the product is for.',
+      },
+      {
+        q: 'Can we see which rooms are underused?',
+        a: 'The shared calendar shows every room side by side, so the empty Thursday afternoon is visible rather than something you find out about afterwards. Reporting on utilisation over time is not built yet.',
       },
       {
         q: 'Is a neighbourhood centre booking system the same thing?',
@@ -280,18 +239,7 @@ export const segments: Segment[] = [
         q: 'Can reception and the manager both see which rooms are booked?',
         a: 'Yes. Anyone signed in as a member of the centre can open the shared calendar and the room list. Reception can check what is on without asking the manager, and the manager can check without asking reception.',
       },
-      {
-        q: 'What does community centre venue management cover today?',
-        a: 'Today NoticeBoard.cc shows the centre’s shared calendar, its room list and its people and organisations. Staff sign in and read the same diary, rooms and contacts. Pricing is US$15 a month or US$99 a year per centre.',
-      },
-      {
-        q: 'What does it cost?',
-        a: 'US$15 a month, or US$99 a year, per centre — not per person, so your whole team and every trustee is included. There is a 30-day money-back guarantee on the monthly plan and 90 days on the annual one.',
-      },
-      {
-        q: 'What happens to the centre’s data if we decide to leave?',
-        a: 'The centre owns its data. The terms say you can leave whenever you like and take your data with you, and there is a 30-day money-back guarantee on the monthly plan and 90 days on the annual plan.',
-      },
+      ...SHARED_FAQ,
     ],
   },
   {
