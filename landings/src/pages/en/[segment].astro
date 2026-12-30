@@ -206,6 +206,14 @@ const jsonld = [
   <nav class="section other-venues" aria-label="Other venues">
     <div class="container text-center">
       <p class="eyebrow">Other venues</p>
+      {
+        segment.slug === 'community-centre-booking-system' && (
+          <p class="other-venues-lede">
+            Running a <a href="/en/village-hall-booking-system/">village hall</a> or{' '}
+            <a href="/en/church-hall-booking-system/">church hall</a>? See how NoticeBoard.cc works for them.
+          </p>
+        )
+      }
       <ul>
         {
           otherVenues.map((s) => (
@@ -332,6 +340,11 @@ const jsonld = [
 
   .other-venues {
     padding-block: var(--space-4);
+  }
+  .other-venues-lede {
+    max-width: 46rem;
+    margin: 0 auto var(--space-2);
+    color: var(--color-text-muted);
   }
   .other-venues ul {
     list-style: none;

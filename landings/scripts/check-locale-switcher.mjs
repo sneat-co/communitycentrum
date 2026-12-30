@@ -111,7 +111,19 @@ check(() => {
   if (canonicalPath(html, rel) !== '/') throw new Error(`${rel}: canonical is not /`);
   assertIncludes(rel, html, 'href="/en/privacy/"');
   assertIncludes(rel, html, 'href="/en/village-hall-booking-system/"');
+  assertIncludes(rel, html, 'href="/en/community-centre-booking-system/"');
 });
+
+for (const slug of slugs) {
+  check(() => {
+    const rel = `en/${slug}/index.html`;
+    const html = readPage(rel);
+    for (const other of slugs) {
+      if (other === slug) continue;
+      assertIncludes(rel, html, `href="/en/${other}/"`);
+    }
+  });
+}
 
 check(() => {
   const rel = 'pl/index.html';

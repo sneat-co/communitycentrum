@@ -62,9 +62,10 @@ export interface Segment {
   /** Rooms this venue actually has, named the way it names them. */
   rooms: { photo: PhotoKey; name: string; detail: string }[];
   /**
-   * Optional practical-topics section, rendered only when present. Only the
-   * village hall page sets it, so the three segment pages stay distinct.
-   * Live features only — see the features list on the homepage.
+   * Optional practical-topics section, rendered only when present. The village
+   * hall and community centre pages set it, each with its own jobs, so the
+   * three segment pages stay distinct. Live features only — see the features
+   * list on the homepage.
    */
   capabilities?: {
     eyebrow: string;
@@ -179,7 +180,7 @@ export const segments: Segment[] = [
     h1Accent: 'community centre',
     h1After: 'booking system your whole team can answer from',
     lede:
-      'A busy centre has several rooms, dozens of regular hirers and more than one person answering the phone. The problem is not the building — it is that only one of those people can say what is free.',
+      'A community centre booking system keeps the centre’s events, rooms and contacts in one place, so staff aren’t relying on one person’s diary. With NoticeBoard.cc, reception, the manager and the caretaker can all open the same calendar, room list and contacts.',
     photo: 'hero',
     hook: 'Three people answer the phone. They should not have to ask each other.',
     notes: [
@@ -198,6 +199,29 @@ export const segments: Segment[] = [
       { photo: 'classroom', name: 'Classroom', detail: 'Craft, courses and children’s activities.' },
       { photo: 'kitchen', name: 'Kitchen', detail: 'Community meals, catering and volunteer sessions.' },
     ],
+    capabilities: {
+      eyebrow: 'For your whole team',
+      title: 'What your team can see',
+      lede: 'Everyone at the centre works from the same information.',
+      items: [
+        {
+          title: 'One shared calendar',
+          text: 'Upcoming events and the weekly schedule sit on one calendar the whole team can open.',
+        },
+        {
+          title: 'The centre’s rooms in one list',
+          text: 'Rooms registered for the centre appear together. Open a room to see its name and details.',
+        },
+        {
+          title: 'People and organisations',
+          text: 'Members, staff, tutors and partner organisations sit in the centre’s contacts, next to the rooms and the calendar.',
+        },
+        {
+          title: 'One flat price',
+          text: 'It costs US$15 a month or US$99 a year per centre, with the whole team included.',
+        },
+      ],
+    },
     faq: [
       {
         q: 'We have several staff. Do we pay per person?',
@@ -206,6 +230,10 @@ export const segments: Segment[] = [
       {
         q: 'Can we see which rooms are underused?',
         a: 'The shared calendar shows every room side by side, so the empty Thursday afternoon is visible rather than something you find out about afterwards. Reporting on utilisation over time is not built yet.',
+      },
+      {
+        q: 'Can reception and the manager see the same calendar?',
+        a: 'Yes. Anyone signed in as a member of the centre can open the shared calendar and the room list.',
       },
       ...SHARED_FAQ,
     ],
