@@ -112,6 +112,36 @@ const home = localeHref(locale, "/");
   note={copy.rooms.note}
 />
 
+{
+  copy.planning && (
+    <section id="planning" class="section">
+      <div class="container">
+        <div class="text-center section-head">
+          <p class="eyebrow">{copy.planning.eyebrow}</p>
+          <h2>{copy.planning.title}</h2>
+          <p>{copy.planning.lede}</p>
+        </div>
+        <ul class="grid grid-3 planning">
+          {copy.planning.items.map((item) => (
+            <li class="planning-item">
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="planning-links">
+          {copy.planning.links.map((link, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a href={link.href}>{link.label}</a>
+            </>
+          ))}
+        </p>
+      </div>
+    </section>
+  )
+}
+
 <!-- Features -->
 <section id="features" class="section">
   <div class="container">
@@ -269,6 +299,35 @@ const home = localeHref(locale, "/");
     max-width: 54ch;
     margin-inline: auto;
     color: var(--color-text-muted);
+  }
+
+  .planning {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .planning-item {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--brand-radius);
+    padding: var(--space-3);
+  }
+
+  .planning-item h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.15rem;
+    margin: 0 0 0.4rem;
+  }
+
+  .planning-item p {
+    margin: 0;
+  }
+
+  .planning-links {
+    margin: var(--space-3) 0 0;
+    text-align: center;
   }
 
   /* The closing CTA is the page's one flat dark block — after two photographic

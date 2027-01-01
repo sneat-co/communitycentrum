@@ -207,6 +207,19 @@ export interface Copy {
   rooms: { eyebrow: string; title: string; lede: string; items: RoomCopy[]; note: string };
 
   /**
+   * Optional homepage section. Only locales that set it render the block, so a
+   * French SEO section can land without rewriting the other languages.
+   * Claims here must match what the signed-in app actually shows today.
+   */
+  planning?: {
+    eyebrow: string;
+    title: string;
+    lede: string;
+    items: { title: string; text: string }[];
+    links: LinkCopy[];
+  };
+
+  /**
    * The full-bleed photographic bands. One line each — if a band needs a
    * paragraph it wants to be a section instead.
    */
