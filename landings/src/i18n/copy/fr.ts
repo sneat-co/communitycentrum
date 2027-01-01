@@ -17,16 +17,16 @@ export const fr: Copy = {
     headlineBefore: 'Gérez votre',
     headlineAccent: 'centre communautaire',
     headlineAfter: 'sans en être le calendrier.',
-    lede: 'Une salle des fêtes est la salle qu’une commune ou un centre loue pour les fêtes, les réunions et les associations. Les salles communales sont les salles que cette commune met à disposition. Un planning de salles est le calendrier partagé que l’équipe consulte pour voir ce qui est prévu au centre. NoticeBoard.cc affiche ce calendrier et la liste des salles déjà enregistrées aux membres connectés.',
+    lede: 'La location de salles fait vivre un centre — et aujourd’hui chaque « est-ce libre ? » doit passer par une seule personne. Un planning de salles est le calendrier partagé des salles d’un centre. NoticeBoard.cc réunit vos salles et tout votre planning dans un calendrier partagé par l’équipe : la réponse est à l’écran, plus dans la tête de quelqu’un.',
     navCta: 'Se connecter',
     navCtaShort: 'Connexion',
     ctaPrimary: 'Commencer',
     ctaSecondary: 'Voir comment ça marche',
     microcopy: 'Un calendrier partagé, déjà disponible · Vos données appartiennent à votre centre · Garantie satisfait ou remboursé 30 jours',
     seoTitle:
-      'Planning de salles et salle des fêtes — NoticeBoard.cc',
+      'Planning et réservation de salles des fêtes — NoticeBoard.cc',
     seoDescription:
-      'Planning de salles pour une salle des fêtes ou des salles communales. Calendrier du centre et liste des salles, consultables par les membres connectés.',
+      'Planning de salles et réservations, calendrier partagé pour salles des fêtes et centres communautaires. « La salle est libre ? » ne passe plus par une seule personne.',
   },
 
   nav: [
@@ -95,19 +95,19 @@ export const fr: Copy = {
   planning: {
     eyebrow: 'Salles communales',
     title: 'Planning des salles communales',
-    lede: 'Pour le planning d’une salle des fêtes, les membres connectés du centre ouvrent le calendrier et la liste des salles. Aujourd’hui, NoticeBoard.cc sert à consulter ce qui est déjà enregistré.',
+    lede: 'Le planning d’une salle des fêtes se lit dans le calendrier du centre et dans la liste de ses salles.',
     items: [
       {
         title: 'Le calendrier du centre',
-        text: 'Les membres connectés voient les événements à venir et le programme hebdomadaire, avec le titre, l’horaire et le tarif lorsqu’il est indiqué.',
+        text: 'Les événements à venir et le programme hebdomadaire s’affichent avec le titre, l’horaire et le tarif lorsqu’il est indiqué.',
       },
       {
         title: 'La liste des salles',
-        text: 'Les membres connectés voient les salles déjà enregistrées. En ouvrant une salle, ils lisent son nom et, s’ils existent, sa description et son type.',
+        text: 'Les salles du centre apparaissent ensemble. En ouvrir une montre son nom et, s’ils existent, sa description et son type.',
       },
       {
         title: 'Les contacts du centre',
-        text: 'Les membres connectés peuvent ouvrir la liste des contacts du centre, à côté du calendrier et des salles.',
+        text: 'La liste des contacts du centre se trouve à côté du calendrier et des salles.',
       },
     ],
     links: [
