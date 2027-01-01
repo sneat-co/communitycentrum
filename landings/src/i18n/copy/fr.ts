@@ -17,7 +17,7 @@ export const fr: Copy = {
     headlineBefore: 'Gérez votre',
     headlineAccent: 'centre communautaire',
     headlineAfter: 'sans en être le calendrier.',
-    lede: 'La location de salles fait vivre un centre — et aujourd’hui chaque « est-ce libre ? » doit passer par une seule personne. Un planning de salles est le calendrier partagé des salles d’un centre. NoticeBoard.cc réunit vos salles et tout votre planning dans un calendrier partagé par l’équipe : la réponse est à l’écran, plus dans la tête de quelqu’un.',
+    lede: 'La location de salles fait vivre un centre — et aujourd’hui chaque « est-ce libre ? » doit passer par une seule personne. Un planning de salles rassemble les événements et les activités régulières d’un centre. NoticeBoard.cc réunit vos salles et tout votre planning dans un calendrier partagé par l’équipe : la réponse est à l’écran, plus dans la tête de quelqu’un.',
     navCta: 'Se connecter',
     navCtaShort: 'Connexion',
     ctaPrimary: 'Commencer',
@@ -26,7 +26,7 @@ export const fr: Copy = {
     seoTitle:
       'Planning et réservation de salles des fêtes — NoticeBoard.cc',
     seoDescription:
-      'Planning de salles et réservations, calendrier partagé pour salles des fêtes et centres communautaires. « La salle est libre ? » ne passe plus par une seule personne.',
+      'Planning de salles, réservations et calendrier partagé pour salles des fêtes et centres communautaires. Toute l’équipe peut répondre à « la salle est libre ? ».',
   },
 
   nav: [
@@ -93,21 +93,21 @@ export const fr: Copy = {
   },
 
   planning: {
-    eyebrow: 'Salles communales',
+    eyebrow: 'Pour toute l’équipe',
     title: 'Planning des salles communales',
-    lede: 'Le planning d’une salle des fêtes se lit dans le calendrier du centre et dans la liste de ses salles.',
+    lede: 'Dans NoticeBoard.cc, vous retrouvez le calendrier, les salles et les contacts de votre centre.',
     items: [
       {
         title: 'Le calendrier du centre',
-        text: 'Les événements à venir et le programme hebdomadaire s’affichent avec le titre, l’horaire et le tarif lorsqu’il est indiqué.',
+        text: 'Le calendrier présente les événements à venir et le programme hebdomadaire : pour chacun, vous voyez le titre, l’heure et le tarif, s’il est renseigné.',
       },
       {
         title: 'La liste des salles',
-        text: 'Les salles du centre apparaissent ensemble. En ouvrir une montre son nom et, s’ils existent, sa description et son type.',
+        text: 'Les salles du centre figurent toutes dans la même liste. Ouvrez une salle pour voir son nom, ainsi que sa description et son type s’ils sont renseignés.',
       },
       {
         title: 'Les contacts du centre',
-        text: 'La liste des contacts du centre se trouve à côté du calendrier et des salles.',
+        text: 'Vous accédez aussi à la liste des contacts du centre depuis le même menu.',
       },
     ],
     links: [
