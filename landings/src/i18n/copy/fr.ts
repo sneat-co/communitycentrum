@@ -17,16 +17,16 @@ export const fr: Copy = {
     headlineBefore: 'Gérez votre',
     headlineAccent: 'centre communautaire',
     headlineAfter: 'sans en être le calendrier.',
-    lede: 'La location de salles fait vivre un centre — et aujourd’hui chaque « est-ce libre ? » doit passer par une seule personne. NoticeBoard.cc réunit vos salles et tout votre planning dans un calendrier partagé par l’équipe : la réponse est à l’écran, plus dans la tête de quelqu’un.',
+    lede: 'La location de salles fait vivre un centre — et aujourd’hui chaque « est-ce libre ? » doit passer par une seule personne. Un planning de salles rassemble les événements et les activités régulières d’un centre. NoticeBoard.cc réunit vos salles et tout votre planning dans un calendrier partagé par l’équipe : la réponse est à l’écran, plus dans la tête de quelqu’un.',
     navCta: 'Se connecter',
     navCtaShort: 'Connexion',
     ctaPrimary: 'Commencer',
     ctaSecondary: 'Voir comment ça marche',
     microcopy: 'Un calendrier partagé, déjà disponible · Vos données appartiennent à votre centre · Garantie satisfait ou remboursé 30 jours',
     seoTitle:
-      'Logiciel de réservation de salle des fêtes — NoticeBoard.cc',
+      'Planning et réservation de salles des fêtes — NoticeBoard.cc',
     seoDescription:
-      'Réservations et calendrier partagé pour salles des fêtes et centres communautaires — pour que « la salle est libre ? » ne passe plus par une seule personne.',
+      'Planning de salles, réservations et calendrier partagé pour salles des fêtes et centres communautaires. Toute l’équipe peut répondre à « la salle est libre ? ».',
   },
 
   nav: [
@@ -90,6 +90,31 @@ export const fr: Copy = {
       { photo: 'kitchen', name: 'Cuisine', detail: 'Repas partagés, traiteur et permanences de bénévoles.' },
     ],
     note: 'Ces six types de salles sont créés pour vous à l’ouverture d’un centre. Renommez-les, supprimez-les ou ajoutez les vôtres.',
+  },
+
+  planning: {
+    eyebrow: 'Pour toute l’équipe',
+    title: 'Planning des salles communales',
+    lede: 'Dans NoticeBoard.cc, vous retrouvez le calendrier, les salles et les contacts de votre centre.',
+    items: [
+      {
+        title: 'Le calendrier du centre',
+        text: 'Le calendrier présente les événements à venir et le programme hebdomadaire : pour chacun, vous voyez le titre, l’heure et le tarif, s’il est renseigné.',
+      },
+      {
+        title: 'La liste des salles',
+        text: 'Les salles du centre figurent toutes dans la même liste. Ouvrez une salle pour voir son nom, ainsi que sa description et son type s’ils sont renseignés.',
+      },
+      {
+        title: 'Les contacts du centre',
+        text: 'Vous accédez aussi à la liste des contacts du centre depuis le même menu.',
+      },
+    ],
+    links: [
+      { label: 'Voir les salles', href: '#rooms' },
+      { label: 'Voir les fonctionnalités', href: '#features' },
+      { label: 'Voir les tarifs', href: '#pricing' },
+    ],
   },
 
   bands: {
